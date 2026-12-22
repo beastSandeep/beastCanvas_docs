@@ -1,0 +1,406 @@
+extends ../layout-api
+
+block content
+  div(class="mb-8")
+    div(class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30 mb-3")
+      span Hand-Written Guide
+      span ·
+      span Simple Language
+    h1(class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white mb-3") API Guide
+    p(class="text-base text-slate-600 dark:text-slate-400 leading-relaxed")
+      | Every important class, method, and helper in Beast Canvas explained in plain English — what it does, why it exists, when to reach for it, and a real example you can copy straight into a scene.
+    p(class="mt-2 text-xs text-slate-500 dark:text-slate-400")
+      | Need every raw TypeScript interface and option type? Open the 
+      a(href="/api-reference" class="text-sky-500 hover:underline font-medium") Full Symbol Index
+      | .
+
+  div(class="space-y-14")
+    // ------------------------------------------------------------------
+    // 1. QUICK CHEAT SHEET
+    // ------------------------------------------------------------------
+    section(id="what-should-i-use")
+      h2(class="text-2xl font-bold text-slate-900 dark:text-white mb-2") What should I use?
+      p(class="text-sm text-slate-600 dark:text-slate-400 mb-4")
+        | Start here when you know 
+        strong what you want to make
+        |  but forgot the exact class or method name.
+
+      +table(
+        ["I want to...", "Use this", "Why it is the best choice"],
+        [
+          ["Show a live preview editor & export video", "createStudio({...})", "Gives you play/pause, timeline, audio, camera orbit, debug HUD, and PNG/video export out of the box."],
+          ["Run Beast Canvas without the Studio UI", "createEngine({...})", "Headless backend-agnostic engine (WebGL2 or optional WebGPU) that only renders frames."],
+          ["Move, fade, or scale anything over time", "shape.position.x(300, 1)", "Every property is a signal. Passing a value sets it immediately; adding a duration animates it smoothly."],
+          ["Run multiple animations at the same time", "yield* all(a, b, c)", "Starts them together and waits until the longest one finishes."],
+          ["Play animations one after another", "yield* chain(a, b, c)", "Waits for each step to finish before starting the next."],
+          ["Drive hundreds of items with math each frame", "yield* play(duration, fn)", "Calls your callback with (time, progress, dt) on every frame — works perfectly with scrubbing and export."],
+          ["Animate text typing in and erasing out", "txt.write(1.2) / txt.unwrite(0.8)", "Built directly onto Txt so you never have to slice strings manually."],
+          ["Cut one 2D shape out of another", "shape.subtract(cutter)", "Supports union, subtract, and intersect directly on Shape."],
+          ["Bend, twist, or morph a 3D mesh", "mesh.bend(...) / mesh.morphTo(...)", "Deformers and morphing live right on Mesh3D — no separate helper module needed."],
+          ["Create an iPhone-style refracting glass sphere", "new GlassMaterial({...})", "Blurs and refracts the real live scene behind the object using destinationTexture."],
+          ["Make 1,000+ cubes wave or react to a controller", "Grid + Field + InstancedMesh", "Evaluates math on a reusable pool of states and draws everything in a single GPU draw call."],
+          ["Point a camera or crystal at a moving target", "node.lookAt(target)", "Attaches a live constraint that updates automatically every frame."],
+          ["Orbit or pan the camera from code", "camera.orbitBy() / camera.panBy()", "Moves the camera smoothly around its target; pairs with the Studio Orbit & Reset buttons."],
+        ]
+      )
+
+    // ------------------------------------------------------------------
+    // 2. SCENES & STUDIO
+    // ------------------------------------------------------------------
+    section(id="scenes-and-studio")
+      h2(class="text-2xl font-bold text-slate-900 dark:text-white mb-2") Scenes &amp; Studio
+      p(class="text-sm text-slate-600 dark:text-slate-400 mb-5")
+        | A Beast Canvas project is just a list of scenes. Each scene is a generator function (
+        code.inline function*
+        | ) that builds objects and 
+        code.inline yield*
+        | s animations over time.
+
+      h3(class="text-lg font-semibold text-slate-900 dark:text-white mt-6 mb-2") createStudio(options)
+      p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+        | Launches the complete browser-based Studio: dual-canvas preview, timeline scrubbing, audio tracks, Camera panel, Scene Graph, Debug HUD, and video/PNG export. Use this during development and for rendering your final video.
+      +table(
+        ["Option", "Plain-English Meaning"],
+        [
+          ["canvas", "CSS selector (like '#beast-canvas') or HTMLCanvasElement where the preview renders."],
+          ["scenes", "Array of scene definitions created with makeScene(). They play in order on the timeline."],
+          ["width / height", "Final export resolution (for example 1920 × 1080)."],
+          ["previewScale", "Scales the live preview window (e.g. 0.5) so your GPU stays cool while exports stay full resolution."],
+          ["fps", "Frames per second (usually 60 or 30). Animations stay deterministic regardless of FPS."],
+          ["background", "Default background color as a hex string (e.g. '#0b1120')."],
+          ["debug", "Enables the Debug & Stats panel with live draw calls, frame time, Null controllers, and overlays."],
+        ]
+      )
+      +code("ts", `import { createStudio } from "beast-canvas";
+import intro from "./scenes/intro";
+import outro from "./scenes/outro";
+
+createStudio({
+  canvas: "#beast-canvas",
+  scenes: [intro, outro],
+  width: 1920,
+  height: 1080,
+  previewScale: 0.5,
+  fps: 60,
+  background: "#0d1117",
+  debug: true,
+});`, "src/main.ts")
+
+      h3(class="text-lg font-semibold text-slate-900 dark:text-white mt-6 mb-2") createEngine(options)
+      p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+        | Want to embed Beast Canvas inside your own React/Vue/vanilla app without the Studio UI? 
+        code.inline createEngine()
+        |  gives you a minimal, backend-independent engine (supports 
+        code.inline "webgl2"
+        | , 
+        code.inline "webgpu"
+        | , or 
+        code.inline "auto"
+        | ) with just 
+        code.inline render()
+        | , 
+        code.inline resize()
+        | , 
+        code.inline getStats()
+        | , and 
+        code.inline dispose()
+        | .
+
+      h3(class="text-lg font-semibold text-slate-900 dark:text-white mt-6 mb-2") makeScene(name, generator)
+      p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+        | Defines a single scene. Inside the generator, you receive 
+        code.inline view
+        |  (where you call 
+        code.inline view.add(node)
+        | ) and you can use 
+        code.inline yield*
+        |  to pause, wait, or play animations in order.
+      +code("ts", `import { makeScene, Circle, all } from "beast-canvas";
+
+export default makeScene("hello", function* (view) {
+  const ball = new Circle({ radius: 90, fill: "#38bdf8" });
+  view.add(ball);
+
+  // Instant set: no duration argument
+  ball.position.x(-200);
+
+  // Animated over 0.8 seconds
+  yield* all(
+    ball.position.x(200, 0.8),
+    ball.scale(1.4, 0.8),
+  );
+});`, "src/scenes/hello.ts")
+
+    // ------------------------------------------------------------------
+    // 3. SIGNALS & FLOW CONTROL
+    // ------------------------------------------------------------------
+    section(id="signals-and-timing")
+      h2(class="text-2xl font-bold text-slate-900 dark:text-white mb-2") Signals &amp; Animation Flow
+      p(class="text-sm text-slate-600 dark:text-slate-400 mb-5")
+        | Signals are the secret that makes Beast Canvas simple. A signal is a smart value that can either 
+        strong be read/set immediately
+        |  or 
+        strong animated smoothly over time
+        | .
+
+      +table(
+        ["Helper", "What it does in plain English"],
+        [
+          ["createSignal(initial)", "Creates your own reactive number, color, or vector. Call sig() to read, sig(10) to set, sig(10, 0.6) to animate."],
+          ["yield* all(...tasks)", "Runs several animations in parallel and waits until ALL of them finish."],
+          ["yield* chain(...tasks)", "Runs animations one right after another (step 1 → step 2 → step 3)."],
+          ["yield* sequence(gap, ...tasks)", "Starts each animation with a tiny delay (stagger) between them — great for lists and grids."],
+          ["yield* waitFor(seconds)", "Pauses the scene cleanly for a given number of seconds."],
+          ["yield* play(duration, fn)", "Calls fn(time, progress, dt) on every frame for the full duration. Use this for continuous motion, orbits, and waves."],
+          ["useRandom(seed)", "Gives you repeatable random numbers so jumping to frame 120 always looks the same as playing from frame 0."],
+        ]
+      )
+      +code("ts", `// 1. Read & write a signal
+const speed = createSignal(1);
+console.log(speed()); // reads: 1
+speed(3);             // sets immediately to 3
+yield* speed(10, 1);  // animates 3 -> 10 over 1 second
+
+// 2. Run a fade-in AND continuous motion at the same time (no freeze!)
+yield* all(
+  chain(fadeIn(0.6), waitFor(4.8), fadeOut(0.6)),
+  play(6, (time, progress, dt) => {
+    orb.position.x(Math.sin(time * 1.5) * 300);
+    orb.rotation.z(progress * 360);
+  }),
+);`)
+      +callout("Common Gotcha: Transitions freezing motion", "Never put yield* fadeTransition() BEFORE yield* play() if you want objects already moving during the fade. Wrap them together in yield* all(chain(fadeIn, waitFor, fadeOut), play(...)) so motion is smooth from frame 0.", "tip")
+
+    // ------------------------------------------------------------------
+    // 4. NODE & SHAPE (BASE CLASSES)
+    // ------------------------------------------------------------------
+    section(id="node-and-shape")
+      h2(class="text-2xl font-bold text-slate-900 dark:text-white mb-2") Node &amp; Shape (Core Building Blocks)
+      p(class="text-sm text-slate-600 dark:text-slate-400 mb-5")
+        | Almost everything you add to a scene inherits from 
+        code.inline Node
+        |  (which handles position, rotation, scale, parenting, constraints, and idle motion). Visible 2D objects inherit from 
+        code.inline Shape
+        |  (which adds fill, stroke, opacity, textures, and boolean operations).
+
+      h3(class="text-lg font-semibold text-slate-900 dark:text-white mt-6 mb-2") Node — Transforms, Idle Motions &amp; Constraints
+      +table(
+        ["Property / Method", "What it does"],
+        [
+          ["position / rotation / scale", "3D transform signals. Move with node.position.x(100, 0.5) or set with node.position.set(x, y, z)."],
+          ["opacity", "Controls transparency from 0 (invisible) to 1 (solid)."],
+          ["add(child) / remove(child)", "Attaches child objects so they move, rotate, and scale with their parent."],
+          ["renderOrder", "Controls draw order. Use negative values like -100 for custom shader backdrops so they stay behind 3D objects."],
+          ["lookAt(target)", "Points this node toward another object or coordinate every frame."],
+          ["addConstraint(c)", "Attaches a live constraint (LookAt, Aim, FollowPath, Clamp, etc.) that evaluates automatically."],
+          ["float() / oscillate() / wobble()", "One-line built-in idle motions so objects feel alive without writing manual sine waves."],
+          ["orbit() / pendulum() / drift()", "Continuous circular, swinging, or drifting motion helpers built directly onto Node."],
+          ["wiggle() / vibrate()", "Deterministic subtle jitter/shake animations powered by seeded noise."],
+        ]
+      )
+
+      h3(class="text-lg font-semibold text-slate-900 dark:text-white mt-6 mb-2") Shape — Color, Transitions &amp; Boolean Ops
+      +table(
+        ["Method", "What it does"],
+        [
+          ["fill / stroke / lineWidth", "Sets surface color, outline color, and border thickness."],
+          ["fillTo(color, duration)", "Smoothly transitions the fill color over time."],
+          ["dissolveIn() / dissolveOut()", "Fades a shape in or out with a crisp dissolve effect."],
+          ["reveal() / wipe()", "Sweeps a shape onto or off the screen."],
+          ["flicker() / colorCycle() / colorShift()", "Built-in rhythmic appearance animations directly on Shape."],
+          ["subtract(other)", "Cuts the other shape's area out of this shape (cookie-cutter hole)."],
+          ["intersect(other)", "Keeps only the overlapping area shared by both shapes."],
+          ["boolean(mode, other)", "General boolean operation: 'union', 'subtract', or 'intersect'. Call clearBoolean() to undo."],
+        ]
+      )
+      +code("ts", `const base = new Circle({ radius: 140, fill: "#38bdf8" });
+const hole = new Rect({ width: 120, height: 120, position: [50, 0] });
+
+// Cut a square bite out of the circle
+base.subtract(hole);
+
+// Later, reset back to the normal circle
+base.clearBoolean();`)
+
+    // ------------------------------------------------------------------
+    // 5. 2D SHAPES, TEXT & MEDIA
+    // ------------------------------------------------------------------
+    section(id="2d-text-media")
+      h2(class="text-2xl font-bold text-slate-900 dark:text-white mb-2") 2D Shapes, Text &amp; Media
+      p(class="text-sm text-slate-600 dark:text-slate-400 mb-5")
+        | Simple classes for drawing clean vector graphics, animated typography, math equations, SVGs, images, and videos.
+
+      +table(
+        ["Class", "Plain-English Explanation", "Key Extras"],
+        [
+          ["Rect", "A rectangle or square. Supports rounded corners via radius.", "width, height, radius"],
+          ["Circle", "A smooth circle or arc.", "radius, startAngle, endAngle"],
+          ["Triangle / Line / BezierCurve", "A triangle, multi-point path, or smooth Bezier curve with dash/trim animation.", "points, lineWidth, start/end"],
+          ["Txt", "Text rendered on the canvas with crisp typography.", "write(dur), unwrite(dur), fontSize, fontFamily"],
+          ["Code", "Syntax-highlighted code block shape with per-line bounding boxes.", "code, fontSize, line highlights"],
+          ["Latex", "Renders real mathematical formulas cleanly.", "tex string, color, fontSize"],
+          ["Svg / SvgPath", "Displays an SVG or decomposes it with parseSvgToGroup() into animatable paths.", "drawReveal(), tintTo(), write()"],
+          ["Img", "Displays a PNG/JPG/WebP/canvas image texture with GPU caching.", "src, fit, radius, markTextureDirty()"],
+          ["Video", "Plays video synced to the exact animation timeline & final export.", "src, startAt, offsetSeconds, volume, seekFrame()"],
+        ]
+      )
+      +code("ts", `const title = new Txt({
+  text: "Hello, Beast Canvas!",
+  fontSize: 72,
+  fill: "#ffffff",
+});
+view.add(title);
+
+// Type on, pause, then erase off
+yield* title.write(1.2);
+yield* waitFor(1.0);
+yield* title.unwrite(0.8);`)
+
+    // ------------------------------------------------------------------
+    // 6. 3D MESHES & GLASS MATERIAL
+    // ------------------------------------------------------------------
+    section(id="3d-and-glass")
+      h2(class="text-2xl font-bold text-slate-900 dark:text-white mb-2") 3D Meshes &amp; GlassMaterial
+      p(class="text-sm text-slate-600 dark:text-slate-400 mb-5")
+        | Mix 2D graphics and 3D objects in the exact same scene. Every 3D primitive works with lights, custom materials, deformers, and morphing.
+
+      h3(class="text-lg font-semibold text-slate-900 dark:text-white mt-6 mb-2") 3D Primitives &amp; Mesh3D
+      +table(
+        ["Class / Method", "What it does in plain English"],
+        [
+          ["Cube / Sphere / Torus / Cylinder / Cone / GridFloor", "Ready-made 3D shapes and a reference floor grid with size, segments, color, and material options."],
+          ["GLTFModel (loadGLTF / parseGLB)", "Imports textured 3D GLTF/GLB assets directly into your scene."],
+          ["Mesh3D (parseOBJ / parseSTL)", "Custom 3D geometry built from your own vertices, normals, UVs, indices, or OBJ/STL files."],
+          ["mesh.subdivide(level)", "Adds more triangles so bends, waves, and morphs look buttery smooth."],
+          ["mesh.morphTo(targetMesh, t)", "Smoothly blends this mesh's shape into another mesh (0 = original, 1 = target)."],
+          ["mesh.bend() / twist() / shear()", "Classic 3D modeling deformers applied right on the mesh."],
+          ["mesh.taper() / wave() / bulge()", "Shrinks one end, adds surface ripples, or inflates the center like a balloon."],
+          ["mesh.offset() / split() / fragment()", "Pushes faces outward, splits geometry, or explodes triangles apart."],
+          ["InstancedMesh", "Draws hundreds or thousands of copies of one 3D mesh in a single fast GPU draw call."],
+        ]
+      )
+
+      h3(class="text-lg font-semibold text-slate-900 dark:text-white mt-6 mb-2") GlassMaterial (Refractive Liquid Glass)
+      p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+        | Gives any 3D object realistic translucent glass that actually 
+        strong bends and blurs the live scene behind it
+        |  with Fresnel rim highlights and subtle chromatic aberration. Includes ready-made presets: 
+        code.inline clear
+        | , 
+        code.inline frosted
+        | , 
+        code.inline crystal
+        | , 
+        code.inline liquid
+        | , and 
+        code.inline obsidian
+        | .
+      +code("ts", `const glass = new GlassMaterial({
+  preset: "liquid",      // start from a tuned look
+  ior: 1.48,             // how strongly light bends inside the glass
+  blur: 6,               // frosted softness (0 = crystal clear)
+  thickness: 1.2,        // depth of the refraction
+  chromaticAberration: 0.02, // subtle rainbow split on the edges
+  fresnelPower: 3.0,     // crisp bright rim glow
+});
+
+const orb = new Sphere({ radius: 95, material: glass });
+view.add(orb);`)
+
+    // ------------------------------------------------------------------
+    // 7. PROCEDURAL ANIMATION (MOGRAPH)
+    // ------------------------------------------------------------------
+    section(id="procedural-mograph")
+      h2(class="text-2xl font-bold text-slate-900 dark:text-white mb-2") Procedural Animation (MoGraph)
+      p(class="text-sm text-slate-600 dark:text-slate-400 mb-5")
+        | Inspired by Cinema 4D MoGraph and Geometry Nodes. Instead of animating 500 objects by hand, you combine three simple pieces: a 
+        strong Cloner/Grid
+        | , a 
+        strong Field
+        |  (where influence happens), and an 
+        strong Effect
+        |  (what changes).
+
+      +table(
+        ["Building Block", "Simple Analogy", "Examples"],
+        [
+          ["Null", "An invisible handle you move around to control everything else.", "new Null({ position: [0, 0, 0] })"],
+          ["Grid / Cloner", "A copy machine that lays out items in rows, columns, layers, or spirals.", "new Grid({ rows: 20, columns: 20, gap: 40 })"],
+          ["Field", "A heat map returning 0 (no effect) to 1 (full effect) at every position.", "CircleField, BoxField, LineField, GradientField, NoiseField, WaveField, CurveField, CustomField"],
+          ["FieldStack", "Combines multiple fields using math (add, subtract, multiply, min, max, invert).", "new FieldStack().add(wave).multiply(circle)"],
+          ["Effect / Effector (14)", "Says what to change when a field is active (scale, rotate, color, push, pull).", "Attractor, Repulsor, ProximityEffector, PushEffector, PullEffector, ScaleEffector, RotationEffector, ColorEffector, RandomEffector, PlainEffector, DelayEffector, StepEffector, ShaderEffector, InheritanceEffector"],
+          ["Modifier", "Rearranges copies into patterns like Blender modifiers.", "LinearArray, RadialArray, SpiralArray, ModifierStack"],
+          ["Constraint (8)", "Keeps an object locked, aimed, or following a path automatically.", "LookAtConstraint, CopyPositionConstraint, CopyRotationConstraint, CopyScaleConstraint, DistanceConstraint, FollowPathConstraint, LimitConstraint, ParentConstraint"],
+          ["Driver", "Links one property directly to another property.", "new Driver(source, target, fn)"],
+        ]
+      )
+      +code("ts", `// 1. Invisible controller you can animate freely
+const handle = new Null();
+
+// 2. Influence circle that follows the controller
+const field = new CircleField({
+  target: handle,
+  radius: 220,
+  falloff: "smooth",
+});
+
+// 3. Create a 20x20 grid and apply the effect
+const grid = new Grid({ rows: 20, columns: 20, gap: 36 });
+grid.addEffect({
+  field,
+  scale: 1.7,
+  rotation: 45,
+});
+
+// 4. Bind to one fast InstancedMesh — 400 cubes in 1 draw call!
+grid.bindInstancedMesh(cubesMesh);`)
+      +callout("Zero Drift Guarantee", "Beast Canvas keeps original 'base' properties separate from 'evaluated' properties on every frame. You can scrub backwards, jump straight to frame 500, or export at 24/30/60 FPS and get the exact same pixels every single time.", "info")
+
+    // ------------------------------------------------------------------
+    // 8. CAMERA & LIGHTS
+    // ------------------------------------------------------------------
+    section(id="camera-and-lights")
+      h2(class="text-2xl font-bold text-slate-900 dark:text-white mb-2") Camera &amp; Lights
+      p(class="text-sm text-slate-600 dark:text-slate-400 mb-5")
+        | You can move the camera both interactively in the Studio UI (click 
+        strong Orbit
+        |  or hold right-click to drag, Shift-drag to pan, scroll to zoom, double-click to reset) and directly from code.
+
+      +table(
+        ["Class / Method", "What it does in plain English"],
+        [
+          ["camera.orbitBy(yaw, pitch)", "Rotates the camera around what it is looking at by relative angles (in degrees)."],
+          ["camera.orbitTo(yaw, pitch, dist)", "Moves the camera to an exact orbit angle and distance."],
+          ["camera.panBy(dx, dy)", "Slides the camera sideways or up/down without changing where it faces."],
+          ["camera.dollyBy(delta)", "Moves the camera closer to or farther from its target."],
+          ["new DirectionalLight({...})", "An infinite sun key light with parallel rays and optional shadows."],
+          ["new SpotLight({...})", "A focused cone spotlight — great for dramatic stage pools. See full Lights guide for every prop & method."],
+          ["new PointLight({...})", "A lightbulb that shines equally in all directions from a 3D point."],
+          ["new AreaLight({...})", "A soft studio panel light — great for smooth highlights on curved objects and glass."],
+        ]
+      )
+      p(class="text-xs text-slate-500 mt-2")
+        | Want every single property, default value, and method for lights? Open the dedicated 
+        a(href="/lights" class="text-sky-500 hover:underline font-medium") Lights (Complete Guide) →
+      +callout("Tip: Copy Camera Angles from Studio", "Orbit the scene in the Studio until the framing looks awesome, open the Camera tab on the right sidebar, and click Copy Code to paste those exact numbers straight into your scene file.", "tip")
+
+    // ------------------------------------------------------------------
+    // 9. FX, SHADERS & TRANSITIONS
+    // ------------------------------------------------------------------
+    section(id="effects-and-transitions")
+      h2(class="text-2xl font-bold text-slate-900 dark:text-white mb-2") Shaders, Post-FX &amp; Scene Transitions
+      p(class="text-sm text-slate-600 dark:text-slate-400 mb-5")
+        | Polish your animation with GPU post-processing signals, custom GLSL/WGSL shaders, and smooth transitions between scenes.
+
+      +table(
+        ["Feature", "Available Options", "What it does"],
+        [
+          ["Scene Transitions (9)", "fade, slide, wipe, iris, flash, zoom, glitch, blur, pixelate", "Smoothly connects one scene to the next. Studio even shows a live transition badge in the top bar."],
+          ["Post-FX Signals", "bloom, pixelate, scanlines, posterize, barrel, duotone, rgbShift, dissolve, halftone, dither, outline", "Single-pass GPU effects applied cleanly over your rendered frame."],
+          ["CustomShader", "GLSL fragment shader + uniforms + destinationTexture", "Write your own procedural backdrops, ripples, metaballs, or refraction shaders with full access to the live scene behind it."],
+        ]
+      )
+      +code("ts", `import { transition } from "beast-canvas";
+
+// Smoothly blend from the current scene into the next
+yield* transition("wipe", 0.7, { direction: "left" });`)

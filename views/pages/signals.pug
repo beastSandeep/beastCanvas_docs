@@ -1,0 +1,115 @@
+extends ../layout.pug
+
+block content
+  div(class="text-xs font-bold uppercase tracking-wider text-sky-500 mb-2") Core Engine
+  h1(class="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4") Signals &amp; Decorators
+  p(class="text-lg text-slate-600 dark:text-slate-400 mb-6 leading-relaxed")
+    | Callable, reactive, chainable value containers that power every deterministic animation in Beast Canvas. Once you understand signals, the rest of the library feels effortless.
+
+  //- Live Alpine.js Signal Playground
+  div(class="my-6 p-5 rounded-xl border border-slate-200 dark:border-[#262c38] bg-white dark:bg-[#161922]")
+    div(class="flex flex-wrap items-center justify-between gap-3 mb-4")
+      span(class="text-sm font-bold text-slate-900 dark:text-white") Live Computed Signal Demo
+      div(class="flex items-center gap-3")
+        label(class="font-mono text-xs text-slate-500")
+          | radius = 
+          strong(class="text-sky-500" x-text="sigRadius")
+        input(type="range" min="15" max="90" x-model.number="sigRadius" class="accent-sky-500")
+        button(type="button" @click="tweenSignal()" class="px-3 py-1 rounded-lg text-xs font-mono border border-slate-300 dark:border-[#2a3140] hover:border-sky-500 hover:text-sky-400 transition cursor-pointer") Tween
+    div(class="h-28 rounded-lg bg-[#0f131a] flex items-center justify-center border border-[#222834]")
+      div(class="rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 shadow-[0_0_24px_rgba(56,189,248,0.4)] transition-all duration-75" :style="`width:${sigRadius * 1.1}px;height:${sigRadius * 1.1}px`")
+    div(class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 font-mono")
+      div(class="p-2.5 rounded-lg bg-slate-100 dark:bg-[#0f131a] border border-slate-200 dark:border-[#222834]")
+        div(class="text-[10px] text-slate-500") radius()
+        div(class="text-base font-bold text-sky-500" x-text="sigRadius")
+      div(class="p-2.5 rounded-lg bg-slate-100 dark:bg-[#0f131a] border border-slate-200 dark:border-[#222834]")
+        div(class="text-[10px] text-slate-500") diameter()
+        div(class="text-base font-bold text-sky-500" x-text="sigRadius * 2")
+      div(class="p-2.5 rounded-lg bg-slate-100 dark:bg-[#0f131a] border border-slate-200 dark:border-[#222834]")
+        div(class="text-[10px] text-slate-500") area()
+        div(class="text-base font-bold text-indigo-400" x-text="Math.round(Math.PI * sigRadius * sigRadius)")
+      div(class="p-2.5 rounded-lg bg-slate-100 dark:bg-[#0f131a] border border-slate-200 dark:border-[#222834]")
+        div(class="text-[10px] text-slate-500") circ()
+        div(class="text-base font-bold text-pink-400" x-text="Math.round(2 * Math.PI * sigRadius)")
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") The Three Ways to Call a Signal
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Every signal is a single function whose behavior depends on how many arguments you pass. That keeps scene code compact and easy to read.
+  +code("ts", `import { createSignal, Easing } from "beast-canvas";
+
+const x = createSignal(0);
+
+// 1. Zero args -> READ current value
+const current = x(); // 0
+
+// 2. One arg -> SET immediately (no animation)
+x(240);
+
+// 3. Two or three args -> TWEEN over time (yield* inside a scene)
+yield* x(480, 0.8, Easing.easeOutCubic);
+
+// Chaining multiple steps on the same signal
+yield* x.to(120, 0.5).wait(0.3).to(360, 0.6);`)
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Computed Signals
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Pass a function instead of a value to create a reactive dependency. Whenever the underlying signal moves, the computed signal automatically reflects the new value on the next read — no manual event listeners required.
+  +code("ts", `const radius = createSignal(40);
+const diameter = createSignal(() => radius() * 2);
+const circumference = createSignal(() => 2 * Math.PI * radius());
+
+// Animating radius updates diameter & circumference every frame automatically!
+yield* radius(90, 1.0);`)
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Saving &amp; Restoring State
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Need to pop an object up, wiggle it, and bring it right back to its exact original value? Use
+    code.inline save()
+    |  and
+    code.inline restore(duration?)
+    |  instead of tracking temporary variables.
+  +code("ts", `circle.scale.save();
+yield* circle.scale(1.5, 0.3);
+yield* circle.scale.restore(0.4); // smoothly returns to saved value`)
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") SignalVector3 &amp; createRef
+  +code("ts", `import { createRef, SignalVector3, Circle } from "beast-canvas";
+
+// 3D position with callable .x, .y, .z signals
+const pos = new SignalVector3(0, 100, 0);
+pos.set(120, 40, -80);
+yield* pos.y(220, 0.6);
+
+// Typed ref for holding a node created inline
+const hero = createRef<Circle>();
+hero(new Circle({ radius: 80, fill: "#38bdf8" }));
+view.add(hero());`)
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Signal Helper Functions
+  +table(
+    ["Helper", "Signature", "Description"],
+    [
+      ["createSignal(init, lerp?)", "CallableSignal<T>", "Read sig(), set sig(v), tween sig(v, dur, ease?), chain .to()/.wait()."],
+      ["createSignal(() => expr)", "() => T", "Computed signal re-evaluated lazily every read."],
+      ["createNumberSignal(init)", "NumberSignal", "Numeric signal optimized for scalar interpolation."],
+      ["createRef<T>()", "Reference<T>", "Typed reference holder for nodes inside scenes."],
+      ["SignalVector3", "class", "3D vector with callable .x, .y, .z signals and .set()."],
+      ["save() / restore(dur?)", "Signal methods", "Push/pop value stack immediately or smoothly over time."],
+    ]
+  )
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Decorators (Building Custom Classes)
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | When creating your own reusable shapes or widgets, decorators wire up signals, color interpolation, clamping, and computed getters automatically.
+  +table(
+    ["Decorator", "Purpose"],
+    [
+      ["@initial(val)", "Sets default starting value for a decorated signal."],
+      ["@signal()", "Creates a callable, tweenable CallableSignal accessor."],
+      ["@colorSignal()", "Interpolates colors smoothly using Color.lerp()."],
+      ["@computed()", "Marks a getter as a derived read-only property."],
+      ["@clamp(min, max)", "Restricts numeric signal writes to [min, max]."],
+    ]
+  )
+
+  +callout("Why Signals Stay Deterministic", "Because signals are evaluated from explicit time deltas driven by the scene generator, jumping straight to frame 240 produces the exact same result as playing frames 0 through 240 in order.", "tip")

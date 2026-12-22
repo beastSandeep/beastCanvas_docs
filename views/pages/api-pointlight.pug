@@ -1,0 +1,45 @@
+extends ../layout-api
+
+block content
+  +apiHeader(
+    "PointLight",
+    "class",
+    "packages/beast-canvas/src/shapes/Light.ts",
+    "Omnidirectional light emitting equally in all directions from its world position. Shorthand for new Light({ kind: 'point', ... }).",
+    "Light",
+    "/lights"
+  )
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Constructor
+  +code("ts", `import { PointLight } from "beast-canvas";
+
+const rim = new PointLight({
+  x: 320,
+  y: 180,
+  z: -260,
+  color: "#38bdf8",
+  radius: 1200,
+  intensity: 1.4,
+  falloff: 2.0,
+  showGlow: false,
+});`, "PointLight")
+
+  +apiProps([
+    ["kind", '"point"', '"point"', "Fixed to 'point' by the PointLight constructor."],
+    ["radius", "number", "260", "Maximum reach in world units."],
+    ["intensity", "number", "1.0", "Brightness multiplier."],
+    ["falloff", "number", "2.0", "Attenuation curve exponent."],
+    ["color / fill", "SolidColorInput", '"#ffe8a3"', "Light emission color."],
+    ["showBulb", "boolean", "true", "Draws the bright center dot in the 2D halo sprite."],
+    ["showGlow", "boolean", "true", "Draws the 2D additive glow sprite."],
+  ])
+
+  +apiMethods([
+    ["*intensityTo", "(target: number, duration = 0.6, ease?): ThreadGenerator", "Tweens intensity smoothly over duration seconds."],
+    ["*radiusTo", "(target: number, duration = 0.6, ease?): ThreadGenerator", "Tweens falloff radius smoothly over duration seconds."],
+  ], "Own & Light Methods")
+
+  +apiInherited("Node", "/node-and-shape", [
+    "position", "rotation", "scale", "opacity", "visible", "renderOrder",
+    "addConstraint()", "*oscillate()", "*float()", "*wobble()", "*orbit()",
+  ])

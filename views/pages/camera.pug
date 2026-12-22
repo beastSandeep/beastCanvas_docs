@@ -1,0 +1,77 @@
+extends ../layout-api
+
+block content
+  div(class="text-xs font-bold uppercase tracking-wider text-sky-500 mb-2") Textures, Glass &amp; 3D
+  h1(class="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4") Camera
+  p(class="text-lg text-slate-600 dark:text-slate-400 mb-6 leading-relaxed")
+    | Technical reference for the 3D
+    code.inline Camera
+    |  class supporting Perspective and Orthographic projections, look-at targeting, spherical orbit controls, and tweened camera moves. Source:
+    code.inline renderer/Camera.ts
+    | .
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Constructor &amp; Options
+  +code("ts", `import { Camera, Vector3 } from "beast-canvas";
+
+const camera = new Camera({
+  projection: "perspective", // "perspective" | "orthographic"
+  x: 0,
+  y: 120,
+  z: 724.264,
+  rotationX: 0,
+  rotationY: 0,
+  rotationZ: 0,
+  fov: 45,
+  near: 0.1,
+  far: 5000,
+  zoom: 1,
+  target: new Vector3(0, 0, 0),
+});
+
+// Animate position, orbit, and zoom
+yield* camera.moveTo(240, 180, 620, 1.2);
+yield* camera.orbitTo(35, 22, 680, 1.4);
+yield* camera.zoomTo(36, 0.8);
+yield* camera.shake(10, 0.4);`, "camera.ts")
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Properties
+  +table(
+    ["Property", "Type", "Default", "Description"],
+    [
+      ["projection", "ProjectionMode", '"perspective"', 'Projection type: "perspective" or "orthographic".'],
+      ["fov", "number", "45", "Vertical field of view in degrees (perspective mode; clamped 10–140 during zoomTo)."],
+      ["near", "number", "0.1", "Near clipping plane distance (perspective mode)."],
+      ["far", "number", "5000", "Far clipping plane distance (perspective mode)."],
+      ["zoom", "number", "1", "Orthographic zoom factor (higher = zoomed in; minimum 0.01 during zoomTo)."],
+      ["orthoNear", "number", "-5000", "Near clipping plane distance (orthographic mode)."],
+      ["orthoFar", "number", "5000", "Far clipping plane distance (orthographic mode)."],
+      ["target", "Vector3 | null", "null", "Optional world-space lookAt target. Overrides rotation when non-null."],
+      ["up", "Vector3", "(0, 1, 0)", "World up vector used when computing the lookAt view matrix."],
+      ["position", "SignalVector3", "(0, 0, 724.264)", "Inherited from Transform. Callable .x, .y, .z signals."],
+      ["rotation", "SignalVector3", "(0, 0, 0)", "Inherited from Transform. Euler angles in degrees."],
+      ["pivot", "SignalVector3", "(0, 0, 0)", "Inherited from Transform. Local rotation pivot."],
+    ]
+  )
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Methods
+  +table(
+    ["Method", "Signature", "Description"],
+    [
+      ["fitViewportHeight", "(viewportHeight: number): this", "Sets position.z so 1 world unit equals 1 CSS pixel at z = 0."],
+      ["lookAt", "(x, y, z): this", "Sets target immediately so the camera faces (x, y, z)."],
+      ["orbitBy", "(deltaYawDeg, deltaPitchDeg, distance?, target?): this", "Relative spherical orbit around target. Pitch clamped to [-89°, 89°]."],
+      ["panBy", "(deltaX, deltaY): this", "Translates both position and target along camera right/up axes."],
+      ["dollyBy", "(delta): this", "Moves camera along its view axis toward/away from target (clamped 40–4800)."],
+      ["*moveTo", "(x, y, z?, duration = 0.8, ease?): ThreadGenerator", "Tweens camera position (x, y, z). Use with yield*."],
+      ["*zoomTo", "(value, duration = 0.8, ease?): ThreadGenerator", "Tweens zoom (orthographic) or fov (perspective). Use with yield*."],
+      ["*lookAtTo", "(x, y, z = 0, duration = 0.8, ease?): ThreadGenerator", "Tweens the lookAt target to (x, y, z). Use with yield*."],
+      ["*orbitTo", "(yawDeg, pitchDeg, distance, duration = 1.2, ease?, target?): ThreadGenerator", "Tweens camera spherically around target. Use with yield*."],
+      ["*shake", "(intensity = 12, duration = 0.45): ThreadGenerator", "Applies a damped sinusoidal shake around the current position."],
+      ["*reset", "(duration = 0.6, viewportHeight = 1080, ease?): ThreadGenerator", "Clears target and resets position, rotation, zoom, and fov."],
+      ["getProjectionMatrix", "(viewportWidth, viewportHeight): Matrix4", "Computes and returns the current projection matrix."],
+      ["getViewMatrix", "(): Matrix4", "Computes the view matrix from target or inverse Transform."],
+      ["getViewProjection", "(viewportWidth, viewportHeight): Matrix4", "Computes projection × view matrix for shader uniforms."],
+    ]
+  )
+
+  +callout("Studio Integration", "In Studio, toggle Orbit or right-drag to call orbitBy(), Shift-drag to call panBy(), scroll to call dollyBy(), and double-click or click Reset to restore default framing. The Camera sidebar panel exposes live parameters and Copy Code.", "info")

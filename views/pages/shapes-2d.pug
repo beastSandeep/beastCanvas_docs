@@ -1,0 +1,101 @@
+extends ../layout
+
+block content
+  h1(class="text-3xl font-black tracking-tight text-slate-900 dark:text-white mb-3") Node, Shape, 2D Primitives, Txt &amp; LaTeX
+  p(class="text-base text-slate-600 dark:text-slate-400 mb-6")
+    | Every renderable element extends
+    code.inline Shape
+    | (which extends
+    code.inline Node
+    | and
+    code.inline Transform
+    | ), giving consistent
+    code.inline position
+    | ,
+    code.inline rotation
+    | ,
+    code.inline scale
+    | ,
+    code.inline pivot
+    | ,
+    code.inline opacity
+    | ,
+    code.inline visible
+    | , and parenting across the entire engine.
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Interactive Rect Sandbox
+  section(class="mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1424] overflow-hidden shadow" x-data="{ w: 180, h: 110, r: 22, lw: 3, rot: 0, fill: '#0ea5e9', stroke: '#f8fafc' }")
+    div(class="grid grid-cols-1 md:grid-cols-2 bg-[#081020]")
+      div(class="h-52 flex items-center justify-center overflow-hidden")
+        div(:style="`width:${w}px;height:${h}px;border-radius:${r}px;border:${lw}px solid ${stroke};background:${fill};transform:rotate(${rot}deg);transition:all 80ms;`")
+      div(class="p-4 grid grid-cols-2 gap-3 text-xs border-t md:border-t-0 md:border-l border-slate-800 text-slate-300 font-mono")
+        label(class="flex flex-col gap-1")
+          span(class="flex justify-between")
+            span width
+            span(x-text="w")
+          input(type="range" min="60" max="240" x-model.number="w" class="accent-sky-500")
+        label(class="flex flex-col gap-1")
+          span(class="flex justify-between")
+            span height
+            span(x-text="h")
+          input(type="range" min="50" max="160" x-model.number="h" class="accent-sky-500")
+        label(class="flex flex-col gap-1")
+          span(class="flex justify-between")
+            span radius
+            span(x-text="r")
+          input(type="range" min="0" max="80" x-model.number="r" class="accent-sky-500")
+        label(class="flex flex-col gap-1")
+          span(class="flex justify-between")
+            span rotation
+            span(x-text="rot + '°'")
+          input(type="range" min="-180" max="180" x-model.number="rot" class="accent-sky-500")
+        label(class="flex items-center justify-between")
+          span fill
+          input(type="color" x-model="fill" class="w-8 h-5 bg-transparent border-0 cursor-pointer")
+        label(class="flex items-center justify-between")
+          span stroke
+          input(type="color" x-model="stroke" class="w-8 h-5 bg-transparent border-0 cursor-pointer")
+    div(class="border-t border-slate-800 bg-[#050912] px-4 py-2.5 text-xs font-mono text-sky-300 overflow-x-auto")
+      code(x-text="`new Rect({ width: ${w}, height: ${h}, radius: ${r}, rotation: ${rot}, fill: '${fill}', stroke: '${stroke}', lineWidth: ${lw} })`")
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") 2D Primitives
+  +code("ts", `import { Rect, Circle, Triangle, Line, BezierCurve, Group } from "beast-canvas";
+
+const card = new Rect({ width: 320, height: 180, radius: 22, fill: "#1e293b", stroke: "#38bdf8", lineWidth: 2 });
+const dot  = new Circle({ x: -120, radius: 36, fill: "#f472b6" });
+const tri  = new Triangle({ x: 120, width: 90, height: 80, fill: "#4ade80" });
+const seg  = new Line({ from: [-200, -140], to: [200, -140], stroke: "#fde047", lineWidth: 4 });
+const arc  = new BezierCurve({ p0: [-160, 0], p1: [-60, 120], p2: [60, -120], p3: [160, 0], stroke: "#38bdf8", lineWidth: 3 });
+
+const group = new Group({ name: "hero-group" }).add(card, dot, tri);
+scene.add(group, seg, arc);`)
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Fluent Txt Methods
+  +code("ts", `import { Txt } from "beast-canvas";
+
+const title = new Txt({
+  text: "Beast Canvas",
+  fontSize: 56,
+  fontWeight: 900,
+  fill: "#f8fafc",
+  stroke: "#38bdf8",
+});
+
+const counter = new Txt({ text: "0%", fontSize: 40, fill: "#4ade80" });
+
+scene.add(title, counter);
+
+yield* title.write(undefined, 1.0);              // Manim-style stroke -> fill reveal
+yield* counter.countTo(0, 100, 1.5, (v) => Math.round(v) + "%");
+yield* title.typewriter("Ready to Export!", 1.2);
+yield* title.unwrite(0.8);`)
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") MathJax LaTeX
+  +code("ts", `import { Latex } from "beast-canvas";
+
+const eq = new Latex({
+  tex: "E = mc^2",
+  fontSize: 54,
+  fill: "#e2e8f0",
+});
+scene.add(eq);`)

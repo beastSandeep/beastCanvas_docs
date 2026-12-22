@@ -1,0 +1,62 @@
+extends ../layout
+
+block content
+  div(class="mb-8")
+    div(class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 mb-3")
+      span Workflow
+      span ·
+      span Shortcuts
+    h1(class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white mb-3") Studio Workflow &amp; Shortcuts
+    p(class="text-base text-slate-600 dark:text-slate-400 leading-relaxed")
+      | Master Beast Canvas Studio quickly — edit mode, 3D camera orbiting, axis locks, collapsible scene graphs, live debug stats, and disk-synced
+      code.inline .meta
+      |  files.
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Playback &amp; Timeline
+  +table(
+    ["Shortcut / Control", "Action"],
+    [
+      ["Space", "Play / Pause (instant audio & video response)"],
+      ["← / →", "Step backward / forward one frame"],
+      ["Home / End", "Jump directly to start / end of timeline"],
+      ["Timeline Zoom", "Shrink or expand from 0.25× to 12× (persisted in .meta)"],
+      ["Play-line Fit", "Auto-fits the full scene & audio tracks inside the visible timeline"],
+      ["Resize Handle", "Drag between stage and timeline to adjust height (persisted in .meta)"],
+    ],
+  )
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") 3D Camera Orbit, Pan &amp; Reset
+  +table(
+    ["Mouse / Button", "Action"],
+    [
+      ["Right-drag (anywhere)", "Orbit the real 3D camera smoothly around its target"],
+      ["Orbit button + Left-drag", "Orbit the real 3D camera without holding right-click"],
+      ["Shift + drag", "Pan both camera position and LookAt target laterally"],
+      ["Scroll wheel (Orbit ON)", "Dolly closer / farther in 3D space"],
+      ["Scroll wheel (Orbit OFF)", "Zoom the 2D preview viewport (0.25× – 4×)"],
+      ["Reset button / Double-click", "Restore camera position, rotation, target, and viewport zoom"],
+      ["Camera Rail Tab", "Live X/Y/Z Position, Rotation, FOV, Target + Copy Code button"],
+    ],
+  )
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Edit Mode &amp; Axis Locking
+  +table(
+    ["Shortcut", "Action"],
+    [
+      ["E / Esc", "Enter / Exit Edit Mode (pauses playback, enables gizmos & Bezier handles)"],
+      ["Hold X / Y / Z", "Lock dragging movement strictly to the X, Y, or Z axis"],
+      ["Click outside canvas", "Deselect current shape cleanly"],
+      ["Scene Graph ▾ / ▸", "Collapse or expand nested children, plus Collapse All / Expand All"],
+      ["Debug Rail Tab", "Live Draw Calls, Frame Time, Nulls, Objects, Lights, Cloners, Effectors, Constraints & Overlay toggles"],
+    ],
+  )
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Docs Shortcuts
+  +table(
+    ["Shortcut", "Action"],
+    [
+      ["Ctrl+K / Cmd+K", "Open instant Quick Jump search modal anywhere in the docs"],
+      ["Esc", "Close Quick Jump modal"],
+      ["Theme Button", "Toggle crisp Dark / Light mode (saved in localStorage)"],
+    ],
+  )

@@ -1,0 +1,88 @@
+include ./mixins/docs.pug
+include ./mixins/api.pug
+
+doctype html
+html(lang="en" class="dark" x-data="apiUI()" :class="{ 'dark': dark }")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title #{pageTitle} — Beast Canvas API
+    link(rel="icon" type="image/jpeg" href="/logo.jpg")
+    link(rel="apple-touch-icon" href="/logo.jpg")
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
+    link(href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet")
+    script(src="https://cdn.tailwindcss.com")
+    script.
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'system-ui', 'sans-serif'],
+              mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+            },
+          },
+        },
+      };
+    script(defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js")
+    style.
+      html { scroll-behavior: smooth; }
+      code.inline {
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 0.85em;
+        padding: 0.14em 0.42em;
+        border-radius: 5px;
+        background: rgba(56, 189, 248, 0.13);
+        color: #38bdf8;
+        border: 1px solid rgba(56, 189, 248, 0.22);
+      }
+      .tok-kw      { color: #c792ea; font-weight: 500; }
+      .tok-fn      { color: #82aaff; }
+      .tok-type    { color: #ffcb6b; }
+      .tok-string  { color: #c3e88d; }
+      .tok-num     { color: #f78c6c; }
+      .tok-prop    { color: #89ddff; }
+      .tok-dec     { color: #f07178; }
+      .tok-comment { color: #677489; font-style: italic; }
+      .tok-op      { color: #89ddff; }
+      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
+      [x-cloak] { display: none !important; }
+
+  body(class="bg-slate-50 text-slate-900 dark:bg-[#12141a] dark:text-[#d8dde8] antialiased min-h-screen")
+    - var isApiPage = true
+    include ./partials/header.pug
+
+    div(class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)]")
+      include ./partials/api-sidebar.pug
+
+      main(class="min-w-0 px-6 md:px-12 py-10 pb-24")
+        article(class="max-w-4xl mx-auto")
+          div(class="lg:hidden mb-5")
+            a(href="/api" class="text-xs font-medium text-sky-500 hover:underline") ← API Index
+          block content
+
+          footer(class="mt-14 pt-6 border-t border-slate-200 dark:border-[#242936] flex flex-wrap justify-between gap-2 text-xs text-slate-500")
+            span MIT Licensed · Beast Canvas v0.3.0
+            span API Reference · Built from layout-api.pug &amp; mixins/api.pug
+
+    script.
+      function apiUI() {
+        return {
+          dark: localStorage.getItem('bc-pug-theme') !== 'light',
+          mobileNav: false,
+          searchOpen: false,
+          toggleTheme() {
+            this.dark = !this.dark;
+            localStorage.setItem('bc-pug-theme', this.dark ? 'dark' : 'light');
+          },
+          openSearch() { window.location.href = '/api'; },
+          copy(text, btn) {
+            navigator.clipboard?.writeText(text).catch(() => {});
+            const prev = btn.textContent;
+            btn.textContent = 'Copied!';
+            setTimeout(() => (btn.textContent = prev), 1200);
+          },
+        };
+      }

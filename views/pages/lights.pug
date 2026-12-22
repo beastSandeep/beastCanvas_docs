@@ -1,0 +1,183 @@
+extends ../layout-api
+
+block content
+  div(class="text-xs font-bold uppercase tracking-wider text-sky-500 mb-2") API Reference · Lighting
+  h1(class="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4") Lights
+  p(class="text-lg text-slate-600 dark:text-slate-400 mb-6 leading-relaxed")
+    | Technical reference for
+    code.inline Light
+    | ,
+    code.inline SpotLight
+    | ,
+    code.inline PointLight
+    | ,
+    code.inline DirectionalLight
+    | , and
+    code.inline AreaLight
+    | . Source:
+    code.inline shapes/Light.ts
+    | .
+
+  // ------------------------------------------------------------------
+  // 1. WHICH LIGHT SHOULD I PICK?
+  // ------------------------------------------------------------------
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Light Classes
+  +table(
+    ["Class", "Description", "Defaults", "Typical Use"],
+    [
+      ["SpotLight", "A stage spotlight or flashlight casting a focused cone.", "kind: 'spot', showGlow: true", "Dramatic hero cones, stage pools, focused shadows."],
+      ["PointLight", "A bare lightbulb shining equally in every direction.", "kind: 'point', showGlow: true", "Accent orbs, neon glows, rim highlights near meshes."],
+      ["DirectionalLight", "The sun — parallel rays across the whole scene, no distance falloff.", "kind: 'directional', showGlow: false", "Main key light for outdoor or clean 3D scenes."],
+      ["AreaLight", "A soft rectangular studio softbox panel.", "kind: 'spot' (wide 72° soft), showGlow: false", "Flattering smooth highlights on spheres, glass, and portraits."],
+      ["Light", "Base class behind all four subclasses above.", "kind: 'point', showGlow: true", "When you want to pass kind dynamically."],
+    ]
+  )
+
+  // ------------------------------------------------------------------
+  // 2. SPOTLIGHT DEEP DIVE
+  // ------------------------------------------------------------------
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") SpotLight Usage
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-4 leading-relaxed")
+    code.inline SpotLight
+    |  is a shorthand for
+    code.inline new Light({ kind: "spot", coneAngle: 32, coneSoftness: 0.35, ...options })
+    | . It inherits every option from
+    code.inline LightOptions
+    | ,
+    code.inline ShapeOptions
+    | , and
+    code.inline NodeOptions
+    | .
+  +code("ts", `import { SpotLight, all } from "beast-canvas";
+
+const heroSpot = new SpotLight({
+  // Where the spotlight sits (inherited from Node)
+  x: 0,
+  y: 420,
+  z: 260,
+
+  // Color & brightness
+  color: "#ffe8a3",   // warm golden beam
+  intensity: 1.8,     // brightness multiplier
+  radius: 900,        // how far the light reaches
+  falloff: 2.0,       // 1 = very soft, 2 = natural, 4 = tight pool
+
+  // Cone shape & aim
+  coneAngle: 32,      // half-angle in degrees (4..89)
+  coneSoftness: 0.35, // 0 = razor sharp edge, 1 = ultra feathery
+  direction: [0, -0.7, -0.7], // 3D direction vector
+
+  // Real-time shadows
+  castShadow: true,
+  shadowBias: 0.0025, // tweak slightly if you see shadow stripes
+
+  // Visual sprite (2D additive halo)
+  showBulb: true,     // bright glowing emitter dot at center
+  showGlow: false,    // false = keep 3D shading, hide 2D halo sprite
+});
+
+view.add(heroSpot);
+
+// Animate the spotlight smoothly in your scene!
+yield* all(
+  heroSpot.intensityTo(3.0, 0.8),
+  heroSpot.radiusTo(1200, 0.8),
+  heroSpot.position.x(280, 1.2),
+);`, "src/scenes/spotlight-demo.ts")
+
+  // ------------------------------------------------------------------
+  // 3. EVERY SINGLE PROPERTY (COMPLETE TABLE)
+  // ------------------------------------------------------------------
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Properties
+  +table(
+    ["Property", "Type", "Default", "Description"],
+    [
+      ["kind", '"point" | "spot" | "directional"', '"point"', "Controls both the 2D glow sprite shape and how the 3D Blinn-Phong shader computes illumination."],
+      ["radius", "number", "260 (AreaLight auto)", "Maximum distance the light reaches in world units. At distance = radius the falloff fades cleanly to zero."],
+      ["intensity", "number", "1.0", "Brightness multiplier. Values like 0.6 give subtle fill; 1.5–3.0 create strong hero pools."],
+      ["color / fill", "SolidColorInput", '"#ffe8a3"', "Color of the light (hex string, rgb(), Color object, or reactive getter). Passing color sets fill internally."],
+      ["falloff", "number", "2.0 (AreaLight: 1.35)", "Distance fade exponent. 1 = wide soft gradient, 2 = realistic inverse-like falloff, 4 = tight concentrated pool."],
+      ["coneAngle", "number", "32 (AreaLight: 72)", "Half-angle of the SpotLight cone in degrees (clamped between 4 and 89). Smaller = laser beam; larger = wide floodlight."],
+      ["coneSoftness", "number", "0.25 (Spot: 0.35, Area: 0.85)", "Smoothness of the cone's outer edge (penumbra) from 0 (crisp hard edge) to 1 (soft feathered fade)."],
+      ["direction", "[x, y, z]", "[0, -0.7, -0.7]", "World-space direction the light points for DirectionalLight and SpotLight."],
+      ["castShadow", "boolean", "false", "Enables real-time PCF shadows onto 3D meshes (supported on directional and spot lights)."],
+      ["shadowBias", "number", "0.0025", "Tiny depth offset that prevents shadow acne (striped artifacts on lit surfaces)."],
+      ["showBulb", "boolean", "true", "Draws a bright hot-white center dot inside the 2D glow sprite."],
+      ["showGlow", "boolean", "true (Dir/Area: false)", "Draws the 2D additive glow halo sprite. Set to false to keep real 3D mesh lighting without a visible glowing circle."],
+      ["width", "number", "260 (AreaLight only)", "Soft rectangular panel width used to compute the effective softbox radius."],
+      ["height", "number", "160 (AreaLight only)", "Soft rectangular panel height used to compute the effective softbox radius."],
+      ["renderOrder", "number", "10", "Draw order inherited from Shape. Lights default to 10 so additive glow renders on top of shapes beneath them."],
+    ]
+  )
+
+  +callout("Direction vs. Rotation", "3D Blinn-Phong shading computes the SpotLight cone from direction ([x, y, z]). The optional 2D additive glow sprite points along local -Y and rotates via rotation.z. Set showGlow: false when using 3D lighting only.", "info")
+
+  // ------------------------------------------------------------------
+  // 4. METHODS
+  // ------------------------------------------------------------------
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Methods
+  h3(class="text-lg font-semibold text-slate-900 dark:text-white mt-5 mb-2") Light Methods
+  +table(
+    ["Method", "Signature", "Description"],
+    [
+      ["light.intensityTo(target, duration?, ease?)", "target: number, duration = 0.6, ease = easeInOutCubic", "Smoothly fades brightness from current intensity to target. Use with yield*."],
+      ["light.radiusTo(target, duration?, ease?)", "target: number, duration = 0.6, ease = easeInOutCubic", "Smoothly expands or shrinks the light's falloff radius. Use with yield*."],
+    ]
+  )
+
+  h3(class="text-lg font-semibold text-slate-900 dark:text-white mt-6 mb-2") Inherited Methods (Shape &amp; Node)
+  +table(
+    ["Member", "Example", "Description"],
+    [
+      ["position.x / y / z(val, dur)", "yield* spot.position.x(300, 1.0);", "Moves the light smoothly along any axis (or use position.set(x, y, z) for instant)."],
+      ["rotation.x / y / z(val, dur)", "yield* spot.rotation.z(-25, 0.8);", "Rotates the light (rotation.z aims the 2D SpotLight glow cone)."],
+      ["fillTo(color, dur)", 'yield* spot.fillTo("#38bdf8", 0.6);', "Smoothly shifts the light's color over time."],
+      ["opacity", "yield* spot.opacity(0.5, 0.5);", "Dims or fades the light's 2D additive glow sprite."],
+      ["lookAt(target)", "spot.lookAt(heroSphere);", "Continuously aims the light node toward a moving object."],
+      ["orbit(center, radius, speed)", "rimLight.orbit(hero, 320, 0.8);", "Automatically orbits the light in a circle around your hero."],
+      ["float(amp, speed) / wobble()", "spot.float(20, 1.2);", "Adds gentle organic movement so highlights shimmer."],
+      ["addConstraint(c)", "spot.addConstraint(new DistanceConstraint(...));", "Attaches any live constraint from procedural/constraints.ts."],
+    ]
+  )
+
+  // ------------------------------------------------------------------
+  // 5. CLASSIC 3-POINT STUDIO LIGHTING RECIPE
+  // ------------------------------------------------------------------
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Three-Point Lighting Setup
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3 leading-relaxed")
+    | Whenever a 3D scene looks too dark or flat, drop in this exact 3-light rig: a warm key light, a soft cool fill light, and a crisp rim light behind the subject.
+  +code("ts", `import { DirectionalLight, AreaLight, PointLight, Sphere } from "beast-canvas";
+
+const hero = new Sphere({ radius: 110, fill: "#e2e8f0" });
+view.add(hero);
+
+// 1. Key Light — main warm illumination with soft shadows
+const key = new DirectionalLight({
+  direction: [-0.45, -0.78, -0.55],
+  color: "#fff7ed",
+  intensity: 1.0,
+  castShadow: true,
+});
+
+// 2. Fill Light — broad softbox to lift harsh dark shadows
+const fill = new AreaLight({
+  x: -320, y: 260, z: 360,
+  width: 600, height: 380,
+  color: "#bae6fd",
+  intensity: 0.75,
+});
+
+// 3. Rim Light — colored edge highlight separating hero from background
+const rim = new PointLight({
+  x: 280, y: 180, z: -280,
+  color: "#38bdf8",
+  radius: 1100,
+  intensity: 1.5,
+  showGlow: false,
+});
+
+view.add(key);
+view.add(fill);
+view.add(rim);`, "src/scenes/three-point-lighting.ts")
+
+  +callout("Exposure Balance", "Light intensities sum across the scene. Typical starting ranges: DirectionalLight 0.8–1.0, AreaLight fill 0.5–0.8, and PointLight/SpotLight accents 1.0–1.8.", "info")

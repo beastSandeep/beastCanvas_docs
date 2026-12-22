@@ -1,0 +1,59 @@
+extends ../layout
+
+block content
+  h1(class="text-3xl font-black tracking-tight text-slate-900 dark:text-white mb-3") Installation &amp; Setup
+  p(class="text-base text-slate-600 dark:text-slate-400 mb-6")
+    | Scaffold a new Beast Canvas project in one command or install it inside any existing Vite + TypeScript app.
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mb-2") 1. Quick Scaffold (Recommended)
+  +code("bash", `npm create @beast-canvas@latest my-animation
+cd my-animation
+npm install
+npm run dev`)
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-2") 2. Manual Installation
+  +code("bash", `npm install beast-canvas`)
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-2") 3. Vite Meta &amp; Shutdown Plugin
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Add
+    code.inline beastCanvasMetaPlugin()
+    | to
+    code.inline vite.config.ts
+    | to enable disk-persisted
+    code.inline .meta
+    | files (timeline zoom, audio levels, HUD toggles, event offsets) and the Studio
+    strong  Close
+    | button shutdown endpoint (
+    code.inline POST /__beast_shutdown
+    | ).
+  +code("ts", `// vite.config.ts
+import { defineConfig } from "vite";
+import { beastCanvasMetaPlugin } from "beast-canvas/vite-plugin";
+
+export default defineConfig({
+  plugins: [beastCanvasMetaPlugin({ metaDir: "src/scenes" })],
+});`)
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-2") 4. Mount Beast Canvas Studio
+  +code("ts", `// src/main.ts
+import { createStudio } from "beast-canvas";
+import introScene from "./scenes/intro";
+import mographScene from "./scenes/mograph";
+
+createStudio({
+  canvas: "#beast-canvas",
+  scenes: [introScene, mographScene],
+  width: 1920,
+  height: 1080,
+  previewScale: 0.5,
+  dpr: 2,
+  fps: 60,
+  autoPlay: false,
+  debug: true,
+  showDebugOverlay: true,
+  background: "#0b1120",
+  title: "My Studio",
+});`)
+
+  +callout("Close Button & GPU Cleanup", "Clicking Close in the Studio top bar sends POST /__beast_shutdown to stop the Vite dev server, cancels requestAnimationFrame, stops and disposes all Web Audio contexts, clears cached video decoders, disposes all FBOs/post-process/environment caches, and calls WEBGL_lose_context.loseContext().")

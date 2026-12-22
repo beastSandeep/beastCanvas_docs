@@ -1,0 +1,76 @@
+extends ../layout
+
+block content
+  div(class="mb-8")
+    div(class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 mb-3")
+      span Best Practices
+      span ·
+      span Do's &amp; Don'ts
+    h1(class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white mb-3") Techniques, Do's &amp; Don'ts
+    p(class="text-base text-slate-600 dark:text-slate-400 leading-relaxed")
+      | Practical patterns learned from real Beast Canvas scenes — write shorter, faster, smoother animations and avoid the most common pitfalls.
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-4") 1. Transitions Without Freezing Motion
+  div(class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6")
+    div(class="p-4 rounded-xl border border-rose-500/30 bg-rose-500/5")
+      div(class="text-xs font-bold uppercase tracking-wider text-rose-500 mb-2") Don't — Blocks animation
+      +code("ts", `yield* fadeTransition(scene, { mode: "in" });
+// Sphere stays frozen until fade finishes,
+// then snaps suddenly to its start point!
+yield* play(10, (t, p) => {
+  controller.position.x(Math.sin(p * Math.PI * 2) * 300);
+});`)
+    div(class="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5")
+      div(class="text-xs font-bold uppercase tracking-wider text-emerald-500 mb-2") Do — Run in parallel
+      +code("ts", `controller.position.x(0); // exact t=0 start
+yield* all(
+  chain(
+    fadeTransition(scene, { mode: "in", duration: 0.6 }),
+    waitFor(8.8),
+    fadeTransition(scene, { mode: "out", duration: 0.6 }),
+  ),
+  play(10, (t, p) => {
+    controller.position.x(Math.sin(p * Math.PI * 2) * 300);
+  }),
+);`)
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-4") 2. Let Cloners Auto-Evaluate (Zero Loop Boilerplate)
+  div(class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6")
+    div(class="p-4 rounded-xl border border-rose-500/30 bg-rose-500/5")
+      div(class="text-xs font-bold uppercase tracking-wider text-rose-500 mb-2") Don't — Manual per-frame sync
+      +code("ts", `while (elapsed < 10) {
+  attractor.position.set(x, y, z);
+  grid.evaluateToInstancedMesh(mesh, { time: elapsed });
+  elapsed += yield;
+}`)
+    div(class="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5")
+      div(class="text-xs font-bold uppercase tracking-wider text-emerald-500 mb-2") Do — Bind once &amp; move the Null
+      +code("ts", `const mesh = grid.toInstancedMesh({ geometry: "cube" });
+scene.add(grid, mesh, attractor);
+
+yield* play(10, (t, p) => {
+  attractor.position.set(Math.sin(p * 6.28) * 320, 90, 0);
+});`)
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-4") 3. Shader Backdrops Behind 3D Meshes
+  +callout("Pass 0 Layering Rule", "Custom fragment shaders run with depth testing disabled. Always set renderOrder: -100 on full-stage animated backgrounds (like Textures.noiseShader) so they render BEFORE opaque 3D meshes and never paint over them.")
+  +code("ts", `const bg = new Rect({
+  width: 2400,
+  height: 1400,
+  z: -480,
+  renderOrder: -100, // Required so 3D meshes stay visible in front!
+  shaders: { fragment: Textures.noiseShader },
+});`)
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-4") 4. Performance Checklist (Keep 60 FPS &amp; Low VRAM)
+  +table(
+    ["Technique", "Why It Matters"],
+    [
+      ["Use grid.toInstancedMesh()", "Renders 1,000+ 3D cubes/spheres in 1 GPU draw call instead of 1,000."],
+      ["Reuse base geometry", "Call mesh.bend() / mesh.twist() / mesh.morphTo() — updates GPU buffers in-place with zero shader recompiles."],
+      ["Use markFillTextureDirty()", "Static canvas textures upload once to VRAM; only re-upload when pixels actually change."],
+      ["Use seamless loopPeriod", "NoiseField({ loopPeriod: 10 }) loops perfectly with zero jump between end and frame 0."],
+      ["Prefer DirectionalLight", "Point/Area lights fall off quadratically to zero past radius — add a subtle DirectionalLight for even 3D illumination."],
+      ["Click Close in Studio", "Stops Vite server, clears video decoders, disposes FBOs/AudioContexts, and releases WebGL2 VRAM."],
+    ],
+  )

@@ -1,0 +1,59 @@
+//- Reusable API documentation mixins for per-class reference pages
+
+mixin apiHeader(name, kind, sourcePath, summary, extendsName, extendsHref)
+  div(class="mb-8 pb-6 border-b border-slate-200 dark:border-[#242936]")
+    div(class="flex flex-wrap items-center gap-2 mb-3")
+      span(class="px-2 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/25") #{kind}
+      if sourcePath
+        code(class="text-xs font-mono text-slate-500 dark:text-slate-400") #{sourcePath}
+    h1(class="text-4xl font-extrabold font-mono tracking-tight text-slate-900 dark:text-white mb-2") #{name}
+    if extendsName
+      p(class="text-xs font-mono text-slate-500 dark:text-slate-400 mb-3")
+        | extends 
+        if extendsHref
+          a(href=extendsHref class="text-sky-500 hover:underline font-semibold") #{extendsName}
+        else
+          span(class="text-slate-300") #{extendsName}
+    p(class="text-base text-slate-600 dark:text-slate-300 leading-relaxed") #{summary}
+
+mixin apiProps(rows, heading)
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-10 mb-3") #{heading || "Properties"}
+  div(class="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#262c38] bg-white dark:bg-[#161922]")
+    table(class="w-full text-left border-collapse text-[13px]")
+      thead
+        tr(class="border-b border-slate-200 dark:border-[#262c38] bg-slate-100/80 dark:bg-[#1c2029]")
+          th(class="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400") Property
+          th(class="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400") Type
+          th(class="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400") Default
+          th(class="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400") Description
+      tbody
+        each row in rows
+          tr(class="border-b last:border-b-0 border-slate-200/70 dark:border-[#222732]")
+            td(class="px-4 py-2.5 font-mono text-xs text-sky-600 dark:text-sky-400 font-semibold whitespace-nowrap align-top") #{row[0]}
+            td(class="px-4 py-2.5 font-mono text-[11.5px] text-amber-600 dark:text-amber-300 whitespace-nowrap align-top") #{row[1]}
+            td(class="px-4 py-2.5 font-mono text-[11.5px] text-emerald-600 dark:text-emerald-300 whitespace-nowrap align-top") #{row[2]}
+            td(class="px-4 py-2.5 text-slate-700 dark:text-slate-300 align-top") #{row[3]}
+
+mixin apiMethods(rows, heading)
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-10 mb-3") #{heading || "Methods"}
+  div(class="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#262c38] bg-white dark:bg-[#161922]")
+    table(class="w-full text-left border-collapse text-[13px]")
+      thead
+        tr(class="border-b border-slate-200 dark:border-[#262c38] bg-slate-100/80 dark:bg-[#1c2029]")
+          th(class="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400") Method
+          th(class="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400") Signature
+          th(class="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400") Description
+      tbody
+        each row in rows
+          tr(class="border-b last:border-b-0 border-slate-200/70 dark:border-[#222732]")
+            td(class="px-4 py-2.5 font-mono text-xs text-sky-600 dark:text-sky-400 font-semibold whitespace-nowrap align-top") #{row[0]}
+            td(class="px-4 py-2.5 font-mono text-[11.5px] text-purple-600 dark:text-purple-300 align-top") #{row[1]}
+            td(class="px-4 py-2.5 text-slate-700 dark:text-slate-300 align-top") #{row[2]}
+
+mixin apiInherited(baseName, baseHref, items)
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-10 mb-3")
+    | Inherited from 
+    a(href=baseHref class="font-mono text-sky-500 hover:underline") #{baseName}
+  div(class="flex flex-wrap gap-1.5")
+    each item in items
+      code(class="px-2 py-1 rounded bg-slate-100 dark:bg-[#1a1f2b] border border-slate-200 dark:border-[#2a3140] text-xs font-mono text-slate-700 dark:text-slate-300") #{item}

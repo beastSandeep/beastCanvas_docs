@@ -1,0 +1,259 @@
+extends ../layout
+include ../mixins/docs
+
+block content
+  div(class="mb-8")
+    div(class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30 mb-3")
+      span Material &amp; Shader Class
+      span ·
+      span Interactive Lab
+    h1(class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white mb-3") GlassMaterial
+    p(class="text-base text-slate-600 dark:text-slate-400 leading-relaxed")
+      | Physical glass, frosted glassmorphism, crystal prism, and smoked obsidian shader material extending
+      code(class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-xs font-mono mx-1") Material
+      | . Attach it to 3D meshes or call
+      code(class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-xs font-mono mx-1") glass.toShaderConfig()
+      | on any 2D or 3D shape.
+
+  // --- Interactive Live Glass Lab ---
+  section(
+    class="mb-10 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1424] overflow-hidden shadow-lg"
+    x-data="window.__glassLab()"
+  )
+    div(class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-900/60")
+      span(class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300") Interactive GlassMaterial Preview
+      div(class="flex flex-wrap gap-1.5")
+        button(type="button" @click="applyPreset('clear')" class="px-2.5 py-1 rounded-md text-xs font-mono bg-sky-500/15 text-sky-600 dark:text-sky-300 hover:bg-sky-500/25 transition") clear()
+        button(type="button" @click="applyPreset('frosted')" class="px-2.5 py-1 rounded-md text-xs font-mono bg-slate-500/15 text-slate-700 dark:text-slate-200 hover:bg-slate-500/25 transition") frosted()
+        button(type="button" @click="applyPreset('crystal')" class="px-2.5 py-1 rounded-md text-xs font-mono bg-purple-500/15 text-purple-600 dark:text-purple-300 hover:bg-purple-500/25 transition") crystal()
+        button(type="button" @click="applyPreset('obsidian')" class="px-2.5 py-1 rounded-md text-xs font-mono bg-slate-800 text-sky-300 hover:bg-slate-700 transition") obsidian()
+
+    div(class="grid grid-cols-1 lg:grid-cols-2 gap-0")
+      // Live visual stage
+      div(class="relative h-[320px] flex items-center justify-center overflow-hidden bg-[#060b16]")
+        div(class="absolute w-44 h-44 rounded-full bg-gradient-to-br from-sky-400 to-indigo-600 opacity-90 -translate-x-24 -translate-y-12")
+        div(class="absolute w-40 h-40 rounded-full bg-gradient-to-tr from-pink-500 to-amber-400 opacity-85 translate-x-24 translate-y-14")
+        div(class="absolute w-28 h-28 rounded-2xl rotate-45 bg-emerald-400/80 -translate-y-16 translate-x-10")
+        div(class="absolute inset-0 opacity-20" style="background-image: linear-gradient(rgba(255,255,255,0.25) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.25) 1px, transparent 1px); background-size: 28px 28px;")
+        div(class="relative w-64 h-44 rounded-3xl flex flex-col items-center justify-center p-5 text-center transition-all duration-100" :style="panelStyle")
+          div(class="absolute inset-0 rounded-3xl pointer-events-none" :style="sheenStyle")
+          span(class="relative text-sm font-black tracking-wide text-white drop-shadow") GLASS MATERIAL
+          span(class="relative mt-1 text-[11px] font-mono text-white/80" x-text="readout")
+
+      // Sliders control panel
+      div(class="p-5 grid grid-cols-2 gap-x-5 gap-y-3 text-xs border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800")
+        label(class="flex flex-col gap-1")
+          span(class="flex justify-between font-mono text-slate-600 dark:text-slate-300")
+            span ior
+            span(x-text="ior")
+          input(type="range" min="1" max="2.5" step="0.02" x-model.number="ior" class="accent-sky-500")
+        label(class="flex flex-col gap-1")
+          span(class="flex justify-between font-mono text-slate-600 dark:text-slate-300")
+            span blur (frost)
+            span(x-text="blur")
+          input(type="range" min="0" max="1" step="0.02" x-model.number="blur" class="accent-sky-500")
+        label(class="flex flex-col gap-1")
+          span(class="flex justify-between font-mono text-slate-600 dark:text-slate-300")
+            span transmission
+            span(x-text="transmission")
+          input(type="range" min="0" max="1" step="0.02" x-model.number="transmission" class="accent-sky-500")
+        label(class="flex flex-col gap-1")
+          span(class="flex justify-between font-mono text-slate-600 dark:text-slate-300")
+            span thickness
+            span(x-text="thickness")
+          input(type="range" min="0" max="4" step="0.05" x-model.number="thickness" class="accent-sky-500")
+        label(class="flex flex-col gap-1")
+          span(class="flex justify-between font-mono text-slate-600 dark:text-slate-300")
+            span chromaticAberration
+            span(x-text="chromatic")
+          input(type="range" min="0" max="1" step="0.02" x-model.number="chromatic" class="accent-sky-500")
+        label(class="flex flex-col gap-1")
+          span(class="flex justify-between font-mono text-slate-600 dark:text-slate-300")
+            span fresnelPower
+            span(x-text="fresnelPower")
+          input(type="range" min="0.5" max="8" step="0.1" x-model.number="fresnelPower" class="accent-sky-500")
+        label(class="flex flex-col gap-1")
+          span(class="flex justify-between font-mono text-slate-600 dark:text-slate-300")
+            span specularIntensity
+            span(x-text="specular")
+          input(type="range" min="0" max="3" step="0.05" x-model.number="specular" class="accent-sky-500")
+        label(class="flex flex-col gap-1")
+          span(class="flex justify-between font-mono text-slate-600 dark:text-slate-300")
+            span opacity
+            span(x-text="opacity")
+          input(type="range" min="0.2" max="1" step="0.02" x-model.number="opacity" class="accent-sky-500")
+        label(class="flex items-center justify-between font-mono text-slate-600 dark:text-slate-300")
+          span tintColor
+          input(type="color" x-model="tint" class="w-9 h-6 rounded border-0 bg-transparent cursor-pointer")
+        label(class="flex items-center justify-between font-mono text-slate-600 dark:text-slate-300")
+          span fresnelColor
+          input(type="color" x-model="fresnelColor" class="w-9 h-6 rounded border-0 bg-transparent cursor-pointer")
+
+    // Live generated TypeScript code
+    div(class="border-t border-slate-200 dark:border-slate-800 bg-[#070b14] p-4")
+      div(class="text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-2") Generated TypeScript
+      pre(class="text-xs font-mono text-sky-200 overflow-x-auto leading-relaxed")
+        code(x-text="codeSnippet")
+
+  // --- Properties Table ---
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mb-4") Properties Reference
+  div(class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 mb-10")
+    table(class="w-full text-left text-sm")
+      thead(class="bg-slate-100 dark:bg-slate-900/80 text-xs uppercase font-mono text-slate-500")
+        tr
+          th(class="px-4 py-2.5") Property
+          th(class="px-4 py-2.5") Type
+          th(class="px-4 py-2.5") Default
+          th(class="px-4 py-2.5") Description
+      tbody(class="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300")
+        tr
+          td(class="px-4 py-2.5 font-mono text-sky-500") ior
+          td(class="px-4 py-2.5 font-mono text-xs") number
+          td(class="px-4 py-2.5 font-mono text-xs") 1.5
+          td(class="px-4 py-2.5") Index of refraction (1.0 air, 1.33 water, 1.5 glass, 2.42 diamond).
+        tr
+          td(class="px-4 py-2.5 font-mono text-sky-500") transmission
+          td(class="px-4 py-2.5 font-mono text-xs") number
+          td(class="px-4 py-2.5 font-mono text-xs") 0.92
+          td(class="px-4 py-2.5") Light pass-through factor controlling background tint absorption.
+        tr
+          td(class="px-4 py-2.5 font-mono text-sky-500") thickness
+          td(class="px-4 py-2.5 font-mono text-xs") number
+          td(class="px-4 py-2.5 font-mono text-xs") 1.2
+          td(class="px-4 py-2.5") Virtual depth scaling refraction displacement and dispersion.
+        tr
+          td(class="px-4 py-2.5 font-mono text-sky-500") blur
+          td(class="px-4 py-2.5 font-mono text-xs") number
+          td(class="px-4 py-2.5 font-mono text-xs") 0.18
+          td(class="px-4 py-2.5") Frosted 5×5 multi-tap blur kernel radius (0 clear → 1 heavy frost).
+        tr
+          td(class="px-4 py-2.5 font-mono text-sky-500") chromaticAberration
+          td(class="px-4 py-2.5 font-mono text-xs") number
+          td(class="px-4 py-2.5 font-mono text-xs") 0.12
+          td(class="px-4 py-2.5") Spectral RGB split around curved edges.
+        tr
+          td(class="px-4 py-2.5 font-mono text-sky-500") fresnelPower
+          td(class="px-4 py-2.5 font-mono text-xs") number
+          td(class="px-4 py-2.5 font-mono text-xs") 3.0
+          td(class="px-4 py-2.5") Schlick Fresnel falloff exponent controlling rim glow tightness.
+        tr
+          td(class="px-4 py-2.5 font-mono text-sky-500") fresnelColor
+          td(class="px-4 py-2.5 font-mono text-xs") SolidColorInput
+          td(class="px-4 py-2.5 font-mono text-xs") "#e0f2fe"
+          td(class="px-4 py-2.5") Color of the grazing-angle rim reflection.
+        tr
+          td(class="px-4 py-2.5 font-mono text-sky-500") tintColor
+          td(class="px-4 py-2.5 font-mono text-xs") SolidColorInput
+          td(class="px-4 py-2.5 font-mono text-xs") "#bae6fd"
+          td(class="px-4 py-2.5") Interior absorption color tint.
+        tr
+          td(class="px-4 py-2.5 font-mono text-sky-500") specularIntensity
+          td(class="px-4 py-2.5 font-mono text-xs") number
+          td(class="px-4 py-2.5 font-mono text-xs") 1.35
+          td(class="px-4 py-2.5") Studio key highlight sheen intensity.
+        tr
+          td(class="px-4 py-2.5 font-mono text-sky-500") reflectionStrength
+          td(class="px-4 py-2.5 font-mono text-xs") number
+          td(class="px-4 py-2.5 font-mono text-xs") 0.45
+          td(class="px-4 py-2.5") Blend factor toward the Fresnel reflection tint.
+        tr
+          td(class="px-4 py-2.5 font-mono text-sky-500") edgeHighlight
+          td(class="px-4 py-2.5 font-mono text-xs") number
+          td(class="px-4 py-2.5 font-mono text-xs") 0.6
+          td(class="px-4 py-2.5") Crisp inner bezel sheen around the silhouette.
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mb-4") Presets &amp; Usage
+  +code("ts", `import { GlassMaterial, Rect, Sphere } from "beast-canvas";
+
+// Built-in presets (all accept override options)
+const clear = GlassMaterial.clear();
+const frosted = GlassMaterial.frosted({ tintColor: "#bae6fd", blur: 0.65 });
+const crystal = GlassMaterial.crystal({ chromaticAberration: 0.8 });
+const obsidian = GlassMaterial.obsidian();
+
+// Apply to any 2D shape as a WebGL2 shader
+const panel = new Rect({
+  width: 360,
+  height: 220,
+  radius: 24,
+  shaders: frosted.toShaderConfig(),
+});
+
+// Or attach directly to a 3D mesh
+const orb = new Sphere({
+  radius: 110,
+  material: crystal,
+  shaders: crystal.toShaderConfig(),
+});`)
+
+  script.
+    window.__glassLab = function () {
+      return {
+        ior: 1.5,
+        transmission: 0.92,
+        thickness: 1.2,
+        blur: 0.18,
+        chromatic: 0.12,
+        fresnelPower: 3.0,
+        specular: 1.35,
+        reflection: 0.45,
+        edge: 0.6,
+        opacity: 0.82,
+        tint: "#bae6fd",
+        fresnelColor: "#e0f2fe",
+        applyPreset(name) {
+          const p = {
+            clear:    { ior: 1.5,  transmission: 0.96, thickness: 1.1, blur: 0.04, chromatic: 0.08, fresnelPower: 3.4, specular: 1.35, reflection: 0.45, edge: 0.6,  opacity: 0.72, tint: "#e0f2fe", fresnelColor: "#ffffff" },
+            frosted:  { ior: 1.45, transmission: 0.85, thickness: 1.4, blur: 0.58, chromatic: 0.14, fresnelPower: 2.6, specular: 0.9,  reflection: 0.35, edge: 0.7,  opacity: 0.88, tint: "#cbd5e1", fresnelColor: "#f8fafc" },
+            crystal:  { ior: 2.42, transmission: 0.94, thickness: 1.9, blur: 0.02, chromatic: 0.65, fresnelPower: 2.4, specular: 2.1,  reflection: 0.75, edge: 0.85, opacity: 0.84, tint: "#c4b5fd", fresnelColor: "#f5d0fe" },
+            obsidian: { ior: 1.62, transmission: 0.62, thickness: 1.8, blur: 0.28, chromatic: 0.18, fresnelPower: 3.8, specular: 1.7,  reflection: 0.68, edge: 0.75, opacity: 0.92, tint: "#1e293b", fresnelColor: "#38bdf8" },
+          }[name];
+          if (p) Object.assign(this, p);
+        },
+        get readout() {
+          return "IOR " + this.ior + " · Blur " + this.blur + " · CA " + this.chromatic;
+        },
+        get panelStyle() {
+          const alphaHex = Math.round((1 - this.transmission * 0.55) * 90 + 16).toString(16).padStart(2, "0");
+          const px = (this.blur * 22).toFixed(1);
+          const sat = (1 + this.chromatic * 0.8).toFixed(2);
+          const caShift = (this.chromatic * 6).toFixed(1);
+          const caBlur = (this.chromatic * 14).toFixed(1);
+          const caAlpha = (this.chromatic * 0.45).toFixed(2);
+          return [
+            "background: linear-gradient(135deg, " + this.tint + alphaHex + ", rgba(255,255,255," + (this.reflection * 0.25).toFixed(2) + "))",
+            "backdrop-filter: blur(" + px + "px) saturate(" + sat + ")",
+            "-webkit-backdrop-filter: blur(" + px + "px) saturate(" + sat + ")",
+            "border: 1.5px solid " + this.fresnelColor + "aa",
+            "box-shadow: inset 0 1px 0 rgba(255,255,255," + (this.edge * 0.9).toFixed(2) + "), inset 0 0 " + Math.round(this.fresnelPower * 8) + "px " + this.fresnelColor + "40, 0 16px 40px rgba(0,0,0,0.45), " + caShift + "px 0 " + caBlur + "px rgba(244,114,182," + caAlpha + "), -" + caShift + "px 0 " + caBlur + "px rgba(56,189,248," + caAlpha + ")",
+            "opacity: " + this.opacity,
+          ].join("; ");
+        },
+        get sheenStyle() {
+          return "background: radial-gradient(circle at 28% 20%, rgba(255,255,255," + Math.min(0.65, this.specular * 0.28).toFixed(2) + "), transparent 55%);";
+        },
+        get codeSnippet() {
+          return [
+            "const glass = new GlassMaterial({",
+            "  ior: " + this.ior + ",",
+            "  transmission: " + this.transmission + ",",
+            "  thickness: " + this.thickness + ",",
+            "  blur: " + this.blur + ",",
+            "  chromaticAberration: " + this.chromatic + ",",
+            "  fresnelPower: " + this.fresnelPower + ",",
+            '  fresnelColor: "' + this.fresnelColor + '",',
+            '  tintColor: "' + this.tint + '",',
+            "  specularIntensity: " + this.specular + ",",
+            "  reflectionStrength: " + this.reflection + ",",
+            "  edgeHighlight: " + this.edge + ",",
+            "  opacity: " + this.opacity + ",",
+            "});",
+            "",
+            "const card = new Rect({",
+            "  width: 340, height: 220, radius: 28,",
+            "  shaders: glass.toShaderConfig(),",
+            "});",
+          ].join("\n");
+        },
+      };
+    };

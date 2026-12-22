@@ -1,0 +1,46 @@
+extends ../layout-api
+
+block content
+  +apiHeader(
+    "Latex",
+    "class",
+    "packages/beast-canvas/src/shapes/2D/Latex.ts",
+    "Typeset TeX mathematical expressions rendered synchronously via MathJax (TeX → SVG → GPU texture). Supports live expression morph/edit and substring replacement.",
+    "Shape",
+    "/api-shape"
+  )
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Constructor
+  +code("ts", `import { Latex } from "beast-canvas";
+
+const eq = new Latex({
+  tex: "e^{i\\pi} + 1 = 0",
+  fontSize: 64,
+  fill: "#cdd6f4",
+  padding: 16,
+  display: true,
+});
+
+view.add(eq);
+
+// Animate equation updates
+yield* eq.edit("E = mc^2", 0.8);
+yield* eq.replace("c^2", "\\gamma m c^2", 0.7);`, "Latex")
+
+  +apiProps([
+    ["tex", "SignalProp<string>", '""', "LaTeX expression string or reactive getter () => ..."],
+    ["fontSize", "number", "48", "Font size in pixels (1em = 1000 MathJax SVG units)."],
+    ["fill", "SignalProp<SolidColorInput>", '"#cdd6f4"', "Rendered math color or reactive getter."],
+    ["padding", "number", "16", "Padding around rendered equation in pixels."],
+    ["display", "boolean", "true", "TeX display mode (true) or inline mode (false)."],
+  ])
+
+  +apiMethods([
+    ["*edit", "(nextTex: string, duration = 0.8): ThreadGenerator", "Transitions from the current TeX expression to nextTex."],
+    ["*replace", "(from: string, to: string, duration = 0.7): ThreadGenerator", "Replaces a substring inside tex and animates the transition."],
+  ])
+
+  +apiInherited("Shape", "/api-shape", [
+    "position", "rotation", "scale", "opacity", "visible", "blendMode", "mask",
+    "*fillTo()", "*dissolveIn()", "*dissolveOut()", "*reveal()", "*wipe()",
+  ])

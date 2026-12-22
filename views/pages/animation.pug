@@ -1,0 +1,272 @@
+extends ../layout
+
+block content
+  h1(class="text-3xl font-black tracking-tight text-slate-900 dark:text-white mb-3") Animation, Presets &amp; Scene Transitions
+  p(class="text-base text-slate-600 dark:text-slate-400 mb-6")
+    | Drive motion with generator coroutines (
+    code.inline function*
+    | ), composable flow helpers, 28+ built-in animation presets, and 9 single-call scene transitions.
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Interactive Easing Playground
+  section(class="mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1424] overflow-hidden shadow" x-data="{ ease: 'easeInOutCubic' }")
+    div(class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/60")
+      span(class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300") Click an Easing Function
+      div(class="flex flex-wrap gap-1.5")
+        each fn in ["linear", "easeInOutCubic", "easeOutBack", "easeOutBounce", "easeOutElastic"]
+          button(
+            type="button"
+            @click=`ease = '${fn}'; window.__playEase && window.__playEase('${fn}')`
+            :class=`ease === '${fn}' ? 'bg-sky-500 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'`
+            class="px-2 py-1 rounded text-[11px] font-mono transition"
+          )= fn
+    div(class="p-5 bg-[#081020] flex flex-col gap-3")
+      canvas#ease-demo-canvas(width="640" height="84" class="w-full rounded-lg border border-slate-800")
+      script.
+        (() => {
+          const c = document.getElementById("ease-demo-canvas");
+          if (!c) return;
+          const ctx = c.getContext("2d");
+          const eases = {
+            linear: (t) => t,
+            easeInOutCubic: (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+            easeOutBack: (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); },
+            easeOutBounce: (t) => { const n1 = 7.5625, d1 = 2.75; if (t < 1 / d1) return n1 * t * t; if (t < 2 / d1) return n1 * (t -= 1.5 / d1) * t + 0.75; if (t < 2.5 / d1) return n1 * (t -= 2.25 / d1) * t + 0.9375; return n1 * (t -= 2.625 / d1) * t + 0.984375; },
+            easeOutElastic: (t) => t === 0 ? 0 : t === 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * (2 * Math.PI) / 3) + 1,
+          };
+          let active = "easeInOutCubic", start = performance.now();
+          window.__playEase = (name) => { active = name; start = performance.now(); };
+          const draw = (now) => {
+            const p = ((now - start) % 1800) / 1400;
+            const t = Math.min(1, p);
+            const k = eases[active](t);
+            ctx.fillStyle = "#081020";
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.strokeStyle = "#1e293b";
+            ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(40, 42); ctx.lineTo(600, 42); ctx.stroke();
+            const x = 40 + k * 560;
+            ctx.fillStyle = "rgba(56,189,248,0.22)";
+            ctx.beginPath(); ctx.arc(x, 42, 22, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#38bdf8";
+            ctx.beginPath(); ctx.arc(x, 42, 12, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#cbd5e1";
+            ctx.font = "700 11px ui-monospace, monospace";
+            ctx.fillText(`Easing.${active}(${t.toFixed(2)}) = ${k.toFixed(2)}`, 16, 18);
+            requestAnimationFrame(draw);
+          };
+          requestAnimationFrame(draw);
+        })();
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Interactive Animation Presets (All 28)
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-4")
+    | Every preset exported from
+    code.inline animation/presets.ts
+    | . Select any preset to preview its motion live and inspect the exact call.
+  section(class="mb-10 rounded-2xl border border-slate-200 dark:border-[#262c38] bg-white dark:bg-[#161922] overflow-hidden shadow" x-data="{ preset: 'elasticPop' }")
+    div(class="p-4 border-b border-slate-200 dark:border-[#242936] bg-slate-50 dark:bg-[#12151d]")
+      div(class="flex flex-wrap gap-1.5")
+        each p in ["fadeIn","fadeOut","popIn","popOut","elasticPop","slideIn","slideOut","zoomIn","zoomOut","flipIn","flipOut","blurIn","glitchIn","revealUp","revealDown","bounce","shake","pulse","indicate","spin","orbit","floatLoop","write","unwrite","typewriter","waveGlyphs","drawBorderThenFill","countTo"]
+          button(
+            type="button"
+            @click=`preset = '${p}'; window.__playPreset && window.__playPreset('${p}')`
+            :class=`preset === '${p}' ? 'bg-sky-500 text-white border-sky-400' : 'bg-white dark:bg-[#1b202c] text-slate-600 dark:text-slate-300 border-slate-300 dark:border-[#2a3140] hover:border-sky-500/60'`
+            class="px-2 py-1 rounded border text-[11px] font-mono transition cursor-pointer"
+          )= p
+    div(class="p-5 bg-[#0f131a]")
+      div(class="flex items-center justify-between mb-2")
+        code(class="text-xs font-mono text-sky-400" x-text="'yield* ' + preset + '(target, 0.8);'")
+        button(type="button" @click="window.__playPreset && window.__playPreset(preset)" class="px-2.5 py-1 rounded border border-[#2f3747] text-[11px] font-mono text-slate-300 hover:border-sky-400 hover:text-sky-300 transition cursor-pointer") Replay
+      canvas#preset-demo-canvas(width="680" height="170" class="w-full rounded-lg border border-[#222834]")
+      script.
+        (() => {
+          const c = document.getElementById("preset-demo-canvas");
+          if (!c) return;
+          const ctx = c.getContext("2d");
+          let active = "elasticPop", start = performance.now();
+          window.__playPreset = (name) => { active = name; start = performance.now(); };
+          const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+          const easeOutBack = (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+          const easeOutElastic = (t) => t === 0 ? 0 : t === 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * (2 * Math.PI) / 3) + 1;
+          const draw = (now) => {
+            const elapsed = (now - start) / 1000;
+            const cycle = 2.0;
+            const t = Math.min(1, (elapsed % cycle) / 1.1);
+            const e = easeOutCubic(t);
+            const cx = c.width / 2, cy = c.height / 2 + 4;
+            ctx.fillStyle = "#0f131a";
+            ctx.fillRect(0, 0, c.width, c.height);
+            // subtle grid
+            ctx.strokeStyle = "rgba(148,163,184,0.08)";
+            ctx.lineWidth = 1;
+            for (let gx = 40; gx < c.width; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, c.height); ctx.stroke(); }
+            for (let gy = 40; gy < c.height; gy += 40) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(c.width, gy); ctx.stroke(); }
+            ctx.save();
+            ctx.translate(cx, cy);
+            let alpha = 1, sx = 1, sy = 1, rot = 0, ox = 0, oy = 0, blurPx = 0;
+            let textMode = null;
+            switch (active) {
+              case "fadeIn": alpha = e; break;
+              case "fadeOut": alpha = 1 - e; break;
+              case "popIn": sx = sy = easeOutBack(t); alpha = Math.min(1, t * 3); break;
+              case "popOut": sx = sy = 1 - e; alpha = 1 - e; break;
+              case "elasticPop": sx = sy = easeOutElastic(t); alpha = Math.min(1, t * 4); break;
+              case "slideIn": ox = -220 * (1 - e); alpha = Math.min(1, t * 2); break;
+              case "slideOut": ox = 220 * e; alpha = 1 - e; break;
+              case "zoomIn": sx = sy = 0.2 + 0.8 * e; alpha = e; break;
+              case "zoomOut": sx = sy = 1 + 1.4 * e; alpha = 1 - e; break;
+              case "flipIn": sx = Math.max(0.02, e); alpha = e; break;
+              case "flipOut": sx = Math.max(0.02, 1 - e); alpha = 1 - e; break;
+              case "blurIn": blurPx = 12 * (1 - e); alpha = e; break;
+              case "glitchIn": ox = (t < 0.7 ? Math.sin(elapsed * 90) * 18 * (1 - t) : 0); alpha = t < 0.7 ? (Math.sin(elapsed * 120) > -0.3 ? 1 : 0.25) : 1; break;
+              case "revealUp": oy = 50 * (1 - e); alpha = e; break;
+              case "revealDown": oy = -50 * (1 - e); alpha = e; break;
+              case "bounce": oy = -Math.abs(Math.sin(t * Math.PI * 3)) * 58 * (1 - t * 0.75); break;
+              case "shake": ox = Math.sin(t * Math.PI * 10) * 20 * (1 - t); break;
+              case "pulse": sx = sy = 1 + Math.sin(t * Math.PI * 2) * 0.22; break;
+              case "indicate": sx = sy = 1 + Math.sin(t * Math.PI) * 0.28; rot = Math.sin(t * Math.PI * 4) * 0.09; break;
+              case "spin": rot = e * Math.PI * 2; break;
+              case "orbit": ox = Math.cos(elapsed * 2.8) * 110; oy = Math.sin(elapsed * 2.8) * 42; break;
+              case "floatLoop": oy = Math.sin(elapsed * 3.0) * 22; break;
+              case "write": textMode = "write"; break;
+              case "unwrite": textMode = "unwrite"; break;
+              case "typewriter": textMode = "typewriter"; break;
+              case "waveGlyphs": textMode = "wave"; break;
+              case "drawBorderThenFill": textMode = "border"; break;
+              case "countTo": textMode = "count"; break;
+            }
+            ctx.translate(ox, oy);
+            ctx.rotate(rot);
+            ctx.scale(sx, sy);
+            ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+            if (blurPx > 0.2) ctx.filter = `blur(${blurPx.toFixed(1)}px)`;
+            if (textMode === "write" || textMode === "unwrite" || textMode === "typewriter") {
+              const str = "BEAST CANVAS";
+              const len = textMode === "unwrite" ? Math.round(str.length * (1 - e)) : Math.round(str.length * e);
+              ctx.font = "800 32px Inter, sans-serif";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillStyle = "#38bdf8";
+              ctx.fillText(str.slice(0, len) + (textMode === "typewriter" && Math.floor(elapsed * 4) % 2 === 0 ? "|" : ""), 0, 0);
+            } else if (textMode === "wave") {
+              const str = "BEAST CANVAS";
+              ctx.font = "800 30px Inter, sans-serif";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              for (let i = 0; i < str.length; i++) {
+                ctx.fillStyle = `hsl(${195 + i * 9}, 90%, 66%)`;
+                ctx.fillText(str[i], (i - (str.length - 1) / 2) * 24, Math.sin(elapsed * 5 + i * 0.6) * 18);
+              }
+            } else if (textMode === "count") {
+              ctx.font = "800 44px JetBrains Mono, monospace";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillStyle = "#34d399";
+              ctx.fillText(Math.round(e * 1000).toLocaleString(), 0, 0);
+            } else if (textMode === "border") {
+              const bProg = Math.min(1, t / 0.6);
+              const fProg = Math.max(0, (t - 0.6) / 0.4);
+              const w = 136, h = 76;
+              if (fProg > 0) {
+                ctx.fillStyle = `rgba(56,189,248,${(fProg * 0.85).toFixed(2)})`;
+                ctx.fillRect(-w / 2, -h / 2, w, h);
+              }
+              ctx.strokeStyle = "#38bdf8";
+              ctx.lineWidth = 4;
+              ctx.setLineDash([424]);
+              ctx.lineDashOffset = 424 * (1 - bProg);
+              ctx.strokeRect(-w / 2, -h / 2, w, h);
+              ctx.setLineDash([]);
+            } else {
+              const grad = ctx.createLinearGradient(-44, -44, 44, 44);
+              grad.addColorStop(0, "#38bdf8");
+              grad.addColorStop(1, "#818cf8");
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.roundRect(-48, -34, 96, 68, 14);
+              ctx.fill();
+              ctx.strokeStyle = "rgba(255,255,255,0.28)";
+              ctx.lineWidth = 2;
+              ctx.stroke();
+            }
+            ctx.restore();
+            ctx.fillStyle = "#64748b";
+            ctx.font = "600 11px ui-monospace, monospace";
+            ctx.fillText(`preset: ${active}  |  t = ${t.toFixed(2)}`, 14, 20);
+            requestAnimationFrame(draw);
+          };
+          requestAnimationFrame(draw);
+        })();
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Flow Control
+  +code("ts", `import { all, sequence, chain, waitFor, waitUntil, Rect } from "beast-canvas";
+
+const a = new Rect({ x: -200, width: 100, height: 100, fill: "#38bdf8" });
+const b = new Rect({ x: 200, width: 100, height: 100, fill: "#f472b6" });
+
+// Run in parallel
+yield* all(a.position.y(120, 0.8), b.position.y(-120, 0.8));
+
+// Staggered sequence (0.2s apart)
+yield* sequence(0.2, a.rotation.z(90, 0.6), b.rotation.z(-90, 0.6));
+
+// Sequential chain
+yield* chain(a.opacityTo(0.2, 0.4), waitFor(0.2), a.opacityTo(1, 0.4));
+
+// Named draggable timeline marker (stored in .meta)
+yield* waitUntil("drop");`)
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Scene Transitions (9 Built-In)
+  +code("ts", `import {
+  fadeTransition,
+  slideTransition,
+  wipeTransition,
+  irisTransition,
+  flashTransition,
+  zoomTransition,
+  glitchTransition,
+  blurTransition,
+  pixelateTransition,
+  transition,
+} from "beast-canvas";
+
+// Reveal scene
+yield* fadeTransition(scene, { mode: "in", duration: 0.6, color: "#050811" });
+yield* slideTransition(scene, { mode: "in", direction: "left", duration: 0.65 });
+yield* irisTransition(scene, { mode: "in", duration: 0.7 });
+
+// Impact cuts between acts
+yield* flashTransition(scene, { duration: 0.3, color: "#38bdf8" });
+yield* glitchTransition(scene, { duration: 0.45 });
+yield* pixelateTransition(scene, { mode: "in", duration: 0.55 });
+
+// Or use the unified dispatcher
+yield* transition("wipe", scene, { mode: "out", direction: "up", duration: 0.6 });`)
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Animation Presets
+  +table(
+    ["Category", "Presets"],
+    [
+      ["Entrances", "fadeIn, popIn, elasticPop, zoomIn, slideIn, flipIn, revealUp, revealDown, blurIn, glitchIn"],
+      ["Exits", "fadeOut, popOut, zoomOut, slideOut, flipOut"],
+      ["Attention / Loop", "pulse, bounce, shake, indicate, spin, floatLoop, orbit"],
+      ["Text / Path", "write, unwrite, typewriter, countTo, waveGlyphs, drawBorderThenFill"],
+    ],
+  )
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Post-Processing Effects (All Signal-Driven)
+  +code("ts", `// Scene-wide or per-shape (shape.fx.*)
+scene.effects
+  .bloom(0.28)
+  .vignette(0.2)
+  .grain(0.08)
+  .chromatic(0.15)
+  .pixelate(0)      // 0..1 mosaic blocks
+  .scanlines(0)     // 0..1 CRT horizontal bars
+  .posterize(0)     // 0..1 quantized color bands
+  .barrel(0)        // -1..1 lens distortion
+  .duotone(0)       // 0..1 indigo/rose color grading
+  .rgbShift(0);     // 0..1 directional RGB split
+
+// Tween any effect smoothly!
+yield* scene.effects.pixelate(0.85, 0.5);
+yield* scene.effects.pixelate(0, 0.5);`)

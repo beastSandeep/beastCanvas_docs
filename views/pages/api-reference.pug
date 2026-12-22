@@ -1,0 +1,172 @@
+extends ../layout-api
+
+block content
+  div(class="mb-6")
+    div(class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30 mb-3")
+      span Beast Canvas API
+      span ·
+      span #{apiData.total} symbols
+    h1(class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white mb-2") API Reference
+    p(class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed")
+      | Clean, categorized reference for every public class, function, method, property, and TypeScript option type in Beast Canvas.
+
+  section(x-data="window.__apiRef()")
+    // Search + View Mode Tabs + Category Pills
+    div(class="mb-6 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1424] sticky top-16 z-10 shadow-md space-y-3")
+      div(class="flex flex-wrap items-center gap-2.5")
+        input(
+          type="text"
+          x-model="q"
+          placeholder="Search API (e.g. Grid, CircleField, GlassMaterial, orbitBy, subtract, morphTo)..."
+          class="flex-1 min-w-[220px] px-3.5 py-2 rounded-lg text-sm bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-sky-500"
+        )
+        // Core vs Types toggle so users aren't drowned in *Options interfaces
+        div(class="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs font-mono")
+          button(type="button" @click="view = 'core'" :class="view === 'core' ? 'bg-sky-500 text-white' : 'bg-transparent text-slate-500 dark:text-slate-400'" class="px-3 py-2 transition") Core API
+          button(type="button" @click="view = 'types'" :class="view === 'types' ? 'bg-sky-500 text-white' : 'bg-transparent text-slate-500 dark:text-slate-400'" class="px-3 py-2 border-l border-slate-300 dark:border-slate-700 transition") Types &amp; Options
+          button(type="button" @click="view = 'all'" :class="view === 'all' ? 'bg-sky-500 text-white' : 'bg-transparent text-slate-500 dark:text-slate-400'" class="px-3 py-2 border-l border-slate-300 dark:border-slate-700 transition") All
+
+      div(class="flex flex-wrap items-center justify-between gap-2")
+        div(class="flex flex-wrap gap-1.5")
+          button(
+            type="button"
+            @click="cat = 'all'"
+            :class="cat === 'all' ? 'bg-sky-500 text-white' : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'"
+            class="px-2.5 py-1 rounded-md text-[11px] font-mono transition"
+          ) all
+          each c in apiData.categories
+            button(
+              type="button"
+              @click=`cat = '${c}'`
+              :class=`cat === '${c}' ? 'bg-sky-500 text-white' : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'`
+              class="px-2.5 py-1 rounded-md text-[11px] font-mono transition"
+            )= c.replace(/\.d\.ts$/, "")
+        div(class="flex items-center gap-2 text-[11px] font-mono text-slate-500")
+          span(x-text="filtered.length + ' items'")
+          button(type="button" @click="openAll = !openAll; toggleAll()" class="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 hover:border-sky-500 text-slate-600 dark:text-slate-300 transition" x-text="openAll ? 'Collapse All' : 'Expand All'")
+
+    // Empty state
+    template(x-if="filtered.length === 0")
+      div(class="p-10 text-center rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 text-sm text-slate-500")
+        | No symbols matched your search. Try clearing the filter or switching to
+        strong  All
+        | .
+
+    // Clean, scannable API cards (collapsed by default!)
+    div(class="space-y-2.5")
+      template(x-for="item in filtered.slice(0, limit)" :key="item.module + ':' + item.kind + ':' + item.name")
+        details(class="api-card rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0b1220] overflow-hidden transition hover:border-sky-500/40")
+          summary(class="px-4 py-3 cursor-pointer flex flex-wrap items-center justify-between gap-2 list-none select-none")
+            div(class="flex items-center gap-2.5 min-w-0 flex-1")
+              span(
+                class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded font-bold shrink-0"
+                :class="{ 'bg-sky-500/15 text-sky-500': item.kind === 'class', 'bg-emerald-500/15 text-emerald-500': item.kind === 'function', 'bg-amber-500/15 text-amber-500': item.kind === 'interface', 'bg-purple-500/15 text-purple-400': item.kind === 'type', 'bg-pink-500/15 text-pink-400': item.kind === 'const' }"
+                x-text="item.kind"
+              )
+              span(class="font-mono font-bold text-sm text-slate-900 dark:text-white shrink-0" x-text="item.name")
+              span(class="text-xs text-slate-500 dark:text-slate-400 truncate hidden sm:inline" x-text="item.doc || ''")
+            div(class="flex items-center gap-2 shrink-0")
+              span(class="text-[10.5px] font-mono text-slate-400 px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800/70" x-text="item.category.replace(/\\.d\\.ts$/, '')")
+              span(class="text-[10.5px] font-mono text-slate-500" x-show="item.members && item.members.length > 0" x-text="item.members.length + ' members'")
+
+          div(class="px-4 py-4 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-[#070b14] space-y-4")
+            // Description
+            template(x-if="item.doc")
+              p(class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed" x-text="item.doc")
+
+            // Import path pill
+            div(class="flex items-center gap-2 text-[11px] font-mono text-slate-500")
+              span import {
+              span(class="text-sky-400 font-semibold" x-text="item.name")
+              span } from "beast-canvas";
+              span(class="ml-auto text-slate-600" x-text="'src/' + item.module + '.ts'")
+
+            // Signature (functions / types / consts)
+            template(x-if="item.signature")
+              pre(class="text-xs font-mono text-sky-300 bg-[#050912] border border-slate-800 rounded-lg px-3.5 py-2.5 overflow-x-auto")
+                code(x-text="item.name + item.signature")
+
+            // Usage example
+            template(x-if="item.example")
+              div(class="rounded-xl border border-slate-800 bg-[#050912] overflow-hidden")
+                div(class="px-3.5 py-1.5 border-b border-slate-800 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-emerald-400")
+                  span Example
+                  button(type="button" @click="copy(item.example, $el)" class="px-2 py-0.5 rounded border border-slate-700 text-slate-300 hover:border-sky-400 hover:text-sky-400 transition") Copy
+                pre(class="text-xs font-mono text-slate-200 px-3.5 py-2.5 overflow-x-auto leading-relaxed")
+                  code(x-text="item.example")
+
+            // Split Methods vs Properties table
+            template(x-if="splitMembers(item).props.length > 0")
+              div
+                div(class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2") Properties
+                div(class="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-[#0b1220]")
+                  table(class="w-full text-left text-xs border-collapse")
+                    tbody(class="divide-y divide-slate-100 dark:divide-slate-800/70")
+                      template(x-for="(m, idx) in splitMembers(item).props" :key="idx")
+                        tr(class="align-top")
+                          td(class="px-3 py-2 font-mono font-semibold text-sky-600 dark:text-sky-400 whitespace-nowrap w-[30%]" x-text="m.sig.split(':')[0]")
+                          td(class="px-3 py-2 font-mono text-[11px] text-slate-500 dark:text-slate-400 break-all w-[28%]" x-text="(m.sig.split(':').slice(1).join(':') || '').trim()")
+                          td(class="px-3 py-2 text-slate-700 dark:text-slate-300 leading-snug" x-text="m.doc || '—'")
+
+            template(x-if="splitMembers(item).methods.length > 0")
+              div
+                div(class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2") Methods
+                div(class="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-[#0b1220]")
+                  table(class="w-full text-left text-xs border-collapse")
+                    tbody(class="divide-y divide-slate-100 dark:divide-slate-800/70")
+                      template(x-for="(m, idx) in splitMembers(item).methods" :key="idx")
+                        tr(class="align-top")
+                          td(class="px-3 py-2 font-mono text-emerald-600 dark:text-emerald-300 break-all w-[55%]" x-text="m.sig")
+                          td(class="px-3 py-2 text-slate-700 dark:text-slate-300 leading-snug" x-text="m.doc || '—'")
+
+    // Load more button if > limit
+    template(x-if="filtered.length > limit")
+      div(class="mt-6 text-center")
+        button(type="button" @click="limit += 80" class="px-5 py-2 rounded-xl text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-white transition")
+          span(x-text="'Show more (' + (filtered.length - limit) + ' remaining)'")
+
+  script!= `window.__API_DATA__ = ${JSON.stringify(apiData.items)};`
+  script.
+    window.__apiRef = function () {
+      return {
+        q: "",
+        cat: "all",
+        view: "core",
+        openAll: false,
+        limit: 60,
+        all: window.__API_DATA__ || [],
+        get filtered() {
+          const term = this.q.trim().toLowerCase();
+          return this.all.filter((it) => {
+            if (this.view === "core" && (it.kind === "interface" || it.kind === "type")) return false;
+            if (this.view === "types" && it.kind !== "interface" && it.kind !== "type") return false;
+            if (this.cat !== "all" && it.category !== this.cat) return false;
+            if (!term) return true;
+            if (it.name.toLowerCase().includes(term)) return true;
+            if (it.module.toLowerCase().includes(term)) return true;
+            if (it.doc && it.doc.toLowerCase().includes(term)) return true;
+            if (it.signature && it.signature.toLowerCase().includes(term)) return true;
+            return (it.members || []).some((m) => {
+              const s = typeof m === "string" ? m : m.sig;
+              const d = typeof m === "string" ? "" : (m.doc || "");
+              return s.toLowerCase().includes(term) || d.toLowerCase().includes(term);
+            });
+          });
+        },
+        splitMembers(item) {
+          const props = [];
+          const methods = [];
+          for (const raw of item.members || []) {
+            const m = typeof raw === "string" ? { sig: raw, doc: "" } : raw;
+            if (m.sig.includes("(") && !m.sig.includes("=>")) methods.push(m);
+            else props.push(m);
+          }
+          return { props, methods };
+        },
+        toggleAll() {
+          document.querySelectorAll("details.api-card").forEach((el) => {
+            el.open = this.openAll;
+          });
+        },
+      };
+    };

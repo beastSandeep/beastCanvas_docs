@@ -1,0 +1,36 @@
+header(class="sticky top-0 z-40 h-16 px-4 md:px-6 flex items-center justify-between gap-4 border-b border-slate-200 dark:border-[#242936] bg-white/90 dark:bg-[#161922]/90 backdrop-blur-md")
+  div(class="flex items-center gap-3 min-w-0")
+    button(class="md:hidden p-2 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-800" @click="mobileNav = !mobileNav" aria-label="Toggle Menu")
+      svg(class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24")
+        path(d="M3 6h18M3 12h18M3 18h18")
+    a(href="/" class="flex items-center gap-2.5 font-bold tracking-tight whitespace-nowrap")
+      img(src="/logo.jpg" width="28" height="28" alt="Beast Canvas" class="w-7 h-7 rounded-lg object-cover ring-1 ring-sky-500/35")
+      span(class="text-[15px] text-slate-900 dark:text-white") Beast Canvas
+      span(class="text-[10.5px] font-mono font-semibold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/25") v0.3.0
+
+    nav(class="hidden lg:flex items-center gap-1 ml-5 text-[13.5px] font-medium")
+      a(href="/" class="px-3 py-1.5 rounded-lg transition " + (!isApiPage && activePage !== 'procedural' && activePage !== 'glass-and-shaders' ? "text-sky-600 dark:text-sky-400 bg-sky-500/10" : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-800/60")) Docs
+      a(href="/procedural" class="px-3 py-1.5 rounded-lg transition " + (!isApiPage && activePage === 'procedural' ? "text-sky-600 dark:text-sky-400 bg-sky-500/10" : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-800/60")) Procedural
+      a(href="/glass-and-shaders" class="px-3 py-1.5 rounded-lg transition " + (!isApiPage && activePage === 'glass-and-shaders' ? "text-sky-600 dark:text-sky-400 bg-sky-500/10" : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-800/60")) Glass Lab
+      a(href="/api" class="px-3 py-1.5 rounded-lg transition " + (isApiPage ? "text-sky-600 dark:text-sky-400 bg-sky-500/10" : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-800/60")) API
+
+  div(class="flex items-center gap-2 text-sm font-medium")
+    button(
+      type="button"
+      @click="openSearch()"
+      class="hidden sm:flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-slate-300 dark:border-[#2d3344] bg-slate-100/80 dark:bg-[#10131a] text-slate-500 dark:text-slate-400 hover:border-sky-500/60 hover:text-slate-700 dark:hover:text-slate-200 transition text-xs min-w-[170px] justify-between cursor-pointer"
+    )
+      span(class="flex items-center gap-2")
+        svg(class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24")
+          circle(cx="11" cy="11" r="7")
+          path(d="m20 20-3.5-3.5")
+        span Search docs...
+      kbd(class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white dark:bg-[#1d222f] border border-slate-300 dark:border-[#32394b] text-slate-500 dark:text-slate-400") Ctrl K
+
+    button(@click="toggleTheme()" class="p-2 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800/80 transition cursor-pointer" title="Toggle theme")
+      span(x-text="dark ? '☀️' : '🌙'")
+    a(href="https://www.npmjs.com/package/beast-canvas" target="_blank" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-800/80 text-slate-600 dark:text-slate-300 transition") npm
+    a(href="https://github.com/beastSandeep/beastCanvas" target="_blank" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-slate-200/60 dark:hover:bg-slate-800/80 text-slate-600 dark:text-slate-300 transition")
+      svg(class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24")
+        path(d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.97 10.97 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z")
+      span(class="hidden md:inline") GitHub

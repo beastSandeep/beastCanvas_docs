@@ -1,0 +1,179 @@
+extends ../layout
+
+block content
+  div(class="text-xs font-bold uppercase tracking-wider text-sky-500 mb-2") Core Engine · Rigging &amp; Motion
+  h1(class="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4") Constraints, Idle Motions &amp; Paths
+  p(class="text-lg text-slate-600 dark:text-slate-400 mb-6 leading-relaxed")
+    | Keep objects aimed, tethered, clamped, and gently moving without writing repetitive animation loops. Everything here lives directly on
+    code.inline Node
+    |  and inside
+    code.inline procedural/constraints.ts
+    | .
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Interactive Motion &amp; Constraint Preview
+  section(class="mb-8 rounded-2xl border border-slate-200 dark:border-[#262c38] bg-white dark:bg-[#161922] overflow-hidden shadow" x-data="{ mode: 'orbit' }")
+    div(class="p-4 border-b border-slate-200 dark:border-[#242936] bg-slate-50 dark:bg-[#12151d]")
+      div(class="flex flex-wrap gap-1.5")
+        each m in ["float","oscillate","wobble","wiggle","vibrate","drift","pendulum","orbit","LookAtConstraint","DistanceConstraint","FollowPathConstraint","LimitConstraint"]
+          button(
+            type="button"
+            @click=`mode = '${m}'; window.__setMotionDemo && window.__setMotionDemo('${m}')`
+            :class=`mode === '${m}' ? 'bg-sky-500 text-white border-sky-400' : 'bg-white dark:bg-[#1b202c] text-slate-600 dark:text-slate-300 border-slate-300 dark:border-[#2a3140] hover:border-sky-500/60'`
+            class="px-2 py-1 rounded border text-[11px] font-mono transition cursor-pointer"
+          )= m
+    div(class="p-5 bg-[#0f131a]")
+      canvas#motion-demo-canvas(width="680" height="190" class="w-full rounded-lg border border-[#222834]")
+      script.
+        (() => {
+          const c = document.getElementById("motion-demo-canvas");
+          if (!c) return;
+          const ctx = c.getContext("2d");
+          let mode = "orbit", start = performance.now();
+          window.__setMotionDemo = (m) => { mode = m; start = performance.now(); };
+          const draw = (now) => {
+            const t = (now - start) / 1000;
+            const cx = c.width / 2, cy = c.height / 2;
+            ctx.fillStyle = "#0f131a";
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.strokeStyle = "rgba(148,163,184,0.08)";
+            for (let gx = 40; gx < c.width; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, c.height); ctx.stroke(); }
+            for (let gy = 40; gy < c.height; gy += 40) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(c.width, gy); ctx.stroke(); }
+            let x = cx, y = cy, rot = 0, sx = 1, sy = 1;
+            if (mode === "float") { y = cy + Math.sin(t * 2.2) * 32; }
+            else if (mode === "oscillate") { x = cx + Math.sin(t * 3.2) * 160; }
+            else if (mode === "wobble") { const w = Math.sin(t * 6.0); rot = w * 0.25; sx = 1 + w * 0.08; sy = 1 - w * 0.08; }
+            else if (mode === "wiggle") { x = cx + (Math.sin(t * 5.3) * 0.6 + Math.sin(t * 11.7) * 0.4) * 36; y = cy + (Math.cos(t * 4.7) * 0.6 + Math.sin(t * 9.1) * 0.4) * 28; }
+            else if (mode === "vibrate") { x = cx + Math.sin(t * 60) * 7; y = cy + Math.cos(t * 82) * 7; }
+            else if (mode === "drift") { x = ((cx - 240 + t * 90) % 480) + (cx - 240); y = cy + Math.sin(t * 1.4) * 18; }
+            else if (mode === "pendulum") {
+              const ang = Math.sin(t * 3.0) * 0.72 * Math.exp(-(t % 4) * 0.35);
+              ctx.strokeStyle = "#475569"; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.moveTo(cx, 26); ctx.lineTo(cx + Math.sin(ang) * 115, 26 + Math.cos(ang) * 115); ctx.stroke();
+              x = cx + Math.sin(ang) * 115; y = 26 + Math.cos(ang) * 115; rot = -ang;
+            } else if (mode === "orbit") {
+              ctx.strokeStyle = "rgba(56,189,248,0.22)"; ctx.setLineDash([4, 4]);
+              ctx.beginPath(); ctx.ellipse(cx, cy, 150, 56, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+              x = cx + Math.cos(t * 2.1) * 150; y = cy + Math.sin(t * 2.1) * 56;
+            } else if (mode === "LookAtConstraint") {
+              const tx = cx + Math.cos(t * 1.6) * 210, ty = cy + Math.sin(t * 2.3) * 58;
+              ctx.fillStyle = "#f472b6"; ctx.beginPath(); ctx.arc(tx, ty, 10, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = "rgba(244,114,182,0.3)"; ctx.setLineDash([4, 4]);
+              ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tx, ty); ctx.stroke(); ctx.setLineDash([]);
+              rot = Math.atan2(ty - cy, tx - cx);
+            } else if (mode === "DistanceConstraint") {
+              const tx = cx + Math.sin(t * 1.5) * 170, ty = cy;
+              ctx.strokeStyle = "rgba(56,189,248,0.28)"; ctx.setLineDash([4, 4]);
+              ctx.beginPath(); ctx.arc(tx, ty, 82, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+              ctx.fillStyle = "#f472b6"; ctx.beginPath(); ctx.arc(tx, ty, 9, 0, Math.PI * 2); ctx.fill();
+              const dx = cx - tx, dy = -34;
+              const d = Math.hypot(dx, dy) || 1;
+              x = tx + (dx / d) * 82; y = ty + (dy / d) * 82;
+              ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke();
+            } else if (mode === "FollowPathConstraint") {
+              const p = (t * 0.45) % 1;
+              const bz = (u, a, b, d, e) => Math.pow(1-u,3)*a + 3*Math.pow(1-u,2)*u*b + 3*(1-u)*u*u*d + u*u*u*e;
+              ctx.strokeStyle = "rgba(56,189,248,0.35)"; ctx.lineWidth = 2.5;
+              ctx.beginPath(); ctx.moveTo(80, 140); ctx.bezierCurveTo(220, 20, 460, 180, 600, 50); ctx.stroke();
+              x = bz(p, 80, 220, 460, 600); y = bz(p, 140, 20, 180, 50);
+              const x2 = bz(Math.min(1, p + 0.01), 80, 220, 460, 600), y2 = bz(Math.min(1, p + 0.01), 140, 20, 180, 50);
+              rot = Math.atan2(y2 - y, x2 - x);
+            } else if (mode === "LimitConstraint") {
+              ctx.strokeStyle = "rgba(251,191,36,0.45)"; ctx.setLineDash([5, 4]); ctx.lineWidth = 2;
+              ctx.strokeRect(cx - 120, cy - 52, 240, 104); ctx.setLineDash([]);
+              const rawX = cx + Math.sin(t * 2.1) * 240, rawY = cy + Math.cos(t * 1.7) * 90;
+              ctx.fillStyle = "rgba(148,163,184,0.28)"; ctx.beginPath(); ctx.arc(rawX, rawY, 8, 0, Math.PI * 2); ctx.fill();
+              x = Math.max(cx - 104, Math.min(cx + 104, rawX)); y = Math.max(cy - 36, Math.min(cy + 36, rawY));
+            }
+            ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx, sy);
+            ctx.fillStyle = "#38bdf8";
+            if (mode === "LookAtConstraint" || mode === "FollowPathConstraint") {
+              ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(-16, -12); ctx.lineTo(-10, 0); ctx.lineTo(-16, 12); ctx.closePath(); ctx.fill();
+            } else {
+              ctx.beginPath(); ctx.roundRect(-18, -18, 36, 36, 8); ctx.fill();
+            }
+            ctx.restore();
+            ctx.fillStyle = "#94a3b8"; ctx.font = "600 11px ui-monospace, monospace";
+            ctx.fillText(`active: ${mode}`, 14, 20);
+            requestAnimationFrame(draw);
+          };
+          requestAnimationFrame(draw);
+        })();
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") 1. Built-In Idle Motions (Directly on Node)
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3 leading-relaxed")
+    | Give any 2D shape, 3D mesh, light, or Null subtle life in a single line. Every motion is deterministic (time-based), so it scrubs and exports cleanly.
+  +table(
+    ["Method", "What Motion It Produces", "Great For"],
+    [
+      ["node.float(amp, speed)", "Gentle vertical bobbing up and down.", "Floating cards, clouds, hero spheres."],
+      ["node.oscillate(axis, amp, freq)", "Smooth back-and-forth sine motion on one axis.", "Sliding indicators, breathing layers."],
+      ["node.wobble(amp, speed)", "Playful rhythmic tilt/sway rotation.", "Badges, hovering drones, signs."],
+      ["node.wiggle(amp, freq, seed)", "Deterministic organic noise jitter.", "Handheld camera feel, energetic particles."],
+      ["node.vibrate(amp, freq)", "Fast high-frequency buzz.", "Alerts, engine shake, impact feedback."],
+      ["node.drift(vx, vy, vz)", "Steady constant-velocity drifting.", "Dust motes, background stars, fog."],
+      ["node.pendulum(angle, speed)", "Classic pendulum swing around the pivot.", "Hanging lamps, tags, clocks."],
+      ["node.orbit(center, radius, speed)", "Circular orbit around a target point or Node.", "Satellites, electrons, orbiting lights."],
+    ]
+  )
+  +code("ts", `import { Sphere, Null } from "beast-canvas";
+
+const center = new Null({ position: [0, 0, 0] });
+const moon = new Sphere({ radius: 28, fill: "#94a3b8" });
+
+// One-line alive motion directly on the Node
+moon.orbit(center, 220, 0.8);
+moon.float(18, 1.4);`)
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") 2. All 8 Live Constraints
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-4 leading-relaxed")
+    | Constraints act like mechanical rigs from Blender or Cinema 4D. Attach one with
+    code.inline node.addConstraint(constraint)
+    | , remove it with
+    code.inline node.removeConstraint(constraint)
+    | , or wipe all with
+    code.inline node.clearConstraints()
+    | . They evaluate automatically every frame.
+  +table(
+    ["Constraint Class", "Plain-English Behavior", "Common Use Case"],
+    [
+      ["LookAtConstraint", "Rotates this node so it continuously faces a target Node or point.", "Crystals, spotlights, cameras tracking a moving hero."],
+      ["CopyPositionConstraint", "Copies X, Y, and/or Z position from another object (with optional offset).", "HUD labels following a 3D object, shadow followers."],
+      ["CopyRotationConstraint", "Matches rotation axes from a target object.", "Linked gears, synchronized dials."],
+      ["CopyScaleConstraint", "Mirrors scale axes from a target object.", "Symmetrical gauges, linked bars."],
+      ["DistanceConstraint", "Keeps this node within a minimum/maximum distance from a target.", "Tethers, collision push-out, orbiting rings."],
+      ["FollowPathConstraint", "Moves an object smoothly along a curve/path at normalized progress t (0..1).", "Comets, map routes, camera rails."],
+      ["LimitConstraint", "Clamps position, rotation, or scale inside strict min/max bounds.", "Keeping objects safely inside the frame."],
+      ["ParentConstraint", "Follows another object's full transform without reparenting in the Scene Graph.", "Temporary grabbing/attaching during a scene."],
+    ]
+  )
+  +code("ts", `import { LookAtConstraint, DistanceConstraint, Null, Cone } from "beast-canvas";
+
+const target = new Null();
+const arrow = new Cone({ radius: 24, height: 80, fill: "#38bdf8" });
+
+// Shortcut directly on Node
+arrow.lookAt(target);
+
+// Or attach explicit constraint objects with options
+arrow.addConstraint(new DistanceConstraint({ target, maxDistance: 360 }));
+arrow.addConstraint(new LookAtConstraint({ target, strength: 0.85 }));
+
+// Now simply animate the Null — the arrow reacts automatically!
+yield* target.position.x(300, 1.5);`)
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") 3. Path Following &amp; Spring Physics Helpers
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3 leading-relaxed")
+    | In addition to constraints,
+    code.inline animation/motion.ts
+    |  exports generator helpers you can
+    code.inline yield*
+    |  directly inside any scene:
+  +code("ts", `import { followPath, springTo } from "beast-canvas";
+
+// Glide along a cubic Bezier curve while auto-rotating to the tangent
+yield* followPath(ship, p0, p1, p2, p3, { duration: 2.0, orient: true });
+
+// Settle toward a target value with real spring physics
+yield* springTo(card.position.y, 0, { stiffness: 180, damping: 14 });`)
+
+  +callout("Why Constraints Beat Manual Loops", "When you rig relationships with LookAtConstraint or FollowPathConstraint, you only have to animate one controller (usually a Null). You can tweak timing later without rewriting math for every dependent object.", "tip")

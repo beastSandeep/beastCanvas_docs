@@ -1,0 +1,51 @@
+mixin navLink(id, href, label, badge)
+  a(
+    href=href
+    class="flex items-center justify-between px-3 py-1.5 mb-0.5 rounded-md text-[13.5px] transition border-l-2 " + (activePage === id ? "border-sky-400 bg-sky-500/12 text-sky-600 dark:text-sky-400 font-semibold" : "border-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-[#1e2330] hover:text-slate-900 dark:hover:text-slate-100")
+  )
+    span #{label}
+    if badge
+      span(class="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-300") #{badge}
+
+mixin navGroup(title)
+  div(class="mb-4" x-data="{ open: true }")
+    button(type="button" @click="open = !open" class="w-full flex items-center justify-between px-2.5 py-1.5 text-[11.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer")
+      span #{title}
+      svg(class="w-3.5 h-3.5 transition-transform" :class="open ? 'rotate-0' : '-rotate-90'" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24")
+        path(d="m6 9 6 6 6-6")
+    div(x-show="open" x-transition.opacity.duration.150ms class="mt-1 pl-1")
+      block
+
+aside(class="fixed md:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-[270px] overflow-y-auto px-3 py-5 border-r border-slate-200 dark:border-[#242936] bg-white dark:bg-[#161922] transition-transform md:translate-x-0" :class="mobileNav ? 'translate-x-0' : '-translate-x-full'")
+  +navGroup("1 · Getting Started")
+    +navLink("intro", "/", "Overview")
+    +navLink("installation", "/installation", "Quickstart & Setup")
+
+  +navGroup("2 · Core Mastery")
+    +navLink("signals", "/signals", "Signals & Decorators", "Core")
+    +navLink("node-and-shape", "/node-and-shape", "Node", "API")
+    +navLink("transforms-and-timing", "/transforms-and-timing", "Position & Timing")
+    +navLink("animation", "/animation", "Animation & Presets", "28+")
+    +navLink("constraints-and-motion", "/constraints-and-motion", "Constraints & Motions")
+
+  +navGroup("3 · 2D, SVG & Media")
+    +navLink("shapes-2d", "/shapes-2d", "2D Shapes")
+    +navLink("api-txt", "/api-txt", "Txt")
+    +navLink("api-latex", "/api-latex", "Latex")
+    +navLink("svg-and-media", "/svg-and-media", "SVG, Img, Video & Code")
+
+  +navGroup("4 · 3D, Glass & Procedural")
+    +navLink("textures-and-fx", "/textures-and-fx", "Textures, Blend & Shaders")
+    +navLink("glass-and-shaders", "/glass-and-shaders", "GlassMaterial Lab", "Live")
+    +navLink("procedural", "/procedural", "Procedural MoGraph", "Live")
+    +navLink("shapes-3d", "/shapes-3d", "3D Mesh, Deform & Instancing")
+    +navLink("lights", "/lights", "Lights", "API")
+    +navLink("camera", "/camera", "Camera", "API")
+
+  +navGroup("5 · Studio, Guides & API")
+    +navLink("studio-and-export", "/studio-and-export", "Studio, Audio & Export")
+    +navLink("shortcuts-and-workflow", "/shortcuts-and-workflow", "Shortcuts & Workflow", "Keys")
+    +navLink("best-practices", "/best-practices", "Do's, Don'ts & Tips", "Guide")
+    +navLink("api-guide", "/api", "API Guide")
+    +navLink("api-reference", "/api-reference", "Full Symbol Index")
+    +navLink("about", "/about", "About Beast Canvas")

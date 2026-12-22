@@ -1,0 +1,120 @@
+extends ../layout
+
+block content
+  div(class="text-xs font-bold uppercase tracking-wider text-sky-500 mb-2") Textures, Glass &amp; 3D
+  h1(class="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4") 3D Meshes, Deformers, Instancing &amp; Lights
+  p(class="text-lg text-slate-600 dark:text-slate-400 mb-6 leading-relaxed")
+    | Mix crisp 2D motion graphics with Blinn-Phong lit 3D primitives, imported OBJ/STL/GLB models, real-time vertex deformers, GPU-instanced swarms, and dedicated studio lights.
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Built-In 3D Primitives
+  +table(
+    ["Class", "Purpose", "Common Options"],
+    [
+      ["Cube", "Box / rounded cube primitive.", "size, width, height, depth, fill, material"],
+      ["Sphere", "Smooth UV sphere (great for planets, orbs, GlassMaterial).", "radius, segments, fill, material"],
+      ["Cylinder", "Tube / pillar with adjustable top & bottom radii.", "radiusTop, radiusBottom, height, radialSegments"],
+      ["Cone", "Pointed cone or pyramid.", "radius, height, radialSegments"],
+      ["Torus", "Donut ring geometry.", "radius, tube, radialSegments, tubularSegments"],
+      ["GridFloor", "Infinite-feel reference floor grid for 3D staging.", "size, divisions, color"],
+    ]
+  )
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Dedicated Light Subclasses
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Combine multiple light classes for balanced 3-point or 4-point studio lighting. Every light inherits from
+    code.inline Light
+    |  and supports live position/color/intensity animation.
+  +code("ts", `import { DirectionalLight, AreaLight, PointLight, SpotLight } from "beast-canvas";
+
+// Infinite sun key light (no distance falloff)
+const sun = new DirectionalLight({
+  direction: [-0.45, -0.78, -0.55],
+  fill: "#fff7ed",
+  intensity: 1.0,
+  castShadow: false,
+});
+
+// Softbox area light for smooth specular highlights
+const softbox = new AreaLight({
+  x: -260, y: 520, z: 420,
+  width: 600, height: 360,
+  radius: 1600,
+  intensity: 1.2,
+});
+
+// Localized accent point light
+const rim = new PointLight({
+  x: 320, y: 180, z: -260,
+  fill: "#38bdf8",
+  radius: 1200,
+  intensity: 1.4,
+});
+
+// Directional cone spotlight
+const spot = new SpotLight({
+  x: 0, y: 520, z: 320,
+  coneAngle: 48,
+  intensity: 1.6,
+});`)
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Custom Mesh3D, Morphing &amp; Live Deformers
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Load raw geometry from arrays, OBJ, or STL using
+    code.inline parseOBJ()
+    |  /
+    code.inline parseSTL()
+    | . All common deformers and morphing live directly on
+    code.inline Mesh3D
+    |  — and the lower-level pure functions in
+    code.inline deform.ts
+    |  are also exported when you want non-destructive geometry pipelines.
+  +code("ts", `import {
+  Mesh3D, createCustomGeometry,
+  bendMesh, twistMesh, shearMesh, taperMesh, waveMesh, bulgeMesh,
+} from "beast-canvas";
+
+const base = createCustomGeometry({ positions, uvs, indices });
+const mesh = new Mesh3D(base, { size: 0, fill: "#fbbf24" });
+view.add(mesh);
+
+// Class-first API directly on Mesh3D
+mesh.subdivide(1);
+mesh.bend(90, "x");
+mesh.morphTo(targetMesh, progress); // 0 = base, 1 = target
+
+// Pure helper functions (non-destructive)
+mesh.setGeometry(twistMesh(base, 140, "y"));
+mesh.setGeometry(shearMesh(base, 0.5));
+mesh.setGeometry(taperMesh(base, 0.4, "y"));
+mesh.setGeometry(waveMesh(base, 16, 2.5, t));
+mesh.setGeometry(bulgeMesh(base, 0.6, 120));`)
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Loading GLTF / GLB Models
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Import textured 3D assets directly with
+    code.inline loadGLTF()
+    |  or parse in-memory buffers with
+    code.inline parseGLB()
+    | .
+  +code("ts", `import { loadGLTF } from "beast-canvas";
+
+const model = await loadGLTF("/models/robot.glb", { scale: 120 });
+view.add(model);`)
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Single-Draw-Call InstancedMesh
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Need 1,000+ moving cubes or spheres at 60 FPS? Use
+    code.inline InstancedMesh
+    | . It sends all instance transforms and colors in a single WebGL2 draw call and pairs directly with
+    code.inline Grid.bindInstancedMesh()
+    | .
+  +code("ts", `import { InstancedMesh, createItemState, syncItemsToInstancedMesh } from "beast-canvas";
+
+const count = 36 * 36; // 1,296 cubes in ONE draw call
+const swarm = new InstancedMesh({ count, geometry: "cube", shininess: 72 });
+const items = Array.from({ length: count }, (_, i) => createItemState({ index: i, count }));
+
+// Update transforms & colors every frame deterministically
+syncItemsToInstancedMesh(items, swarm);`)
+
+  +callout("Optional WebGPU Backend", "Basic 3D shapes (Cube, Mesh3D) and 2D primitives (Rect, Circle, Triangle) can also render through WebGPURenderer when you pass backend: 'webgpu' or 'auto' to createEngine().", "info")

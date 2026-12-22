@@ -1,0 +1,116 @@
+extends ../layout
+
+block content
+  div(class="text-xs font-bold uppercase tracking-wider text-sky-500 mb-2") Studio, Guides &amp; API
+  h1(class="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4") Studio, Audio &amp; Export
+  p(class="text-lg text-slate-600 dark:text-slate-400 mb-6 leading-relaxed")
+    | Beast Canvas Studio uses a dual-canvas architecture: Canvas 1 (WebGL2) renders pure artwork for clean exports, while Canvas 2 (bitmaprenderer) draws crisp selection boxes, Bezier handles, Null gizmos, Objects outlines, and Axes overlays.
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Multi-Audio Timeline Configuration
+  +code("ts", `import { createStudio } from "beast-canvas";
+import mainScene from "./scenes/main";
+import musicUrl from "./assets/music.mp3?url";
+import sfxUrl from "./assets/whoosh.wav?url";
+
+createStudio({
+  canvas: "#beast-canvas",
+  scenes: [mainScene],
+  width: 1920,
+  height: 1080,
+  previewScale: 0.5,
+  dpr: 2,
+  fps: 60,
+  debug: true,
+  audio: [
+    { src: musicUrl, name: "Music Bed", volume: 0.75, offsetSeconds: 0 },
+    { src: sfxUrl, name: "Intro Whoosh", volume: 0.9, offsetSeconds: 1.4, muted: false },
+  ],
+});`)
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Camera Panel, Orbit &amp; Reset
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Orbit, pan, and zoom interactively inside the preview viewport, then copy exact numbers back into your scene code.
+  +table(
+    ["Control", "How to Use"],
+    [
+      ["Orbit / Right-Drag", "Toggle the Orbit button in the top bar or hold Right-click + drag to orbit around the target."],
+      ["Shift + Drag", "Pan the camera horizontally or vertically."],
+      ["Mouse Wheel", "Dolly (zoom) smoothly closer or farther."],
+      ["Double-Click / Reset", "Returns the camera to its default framing."],
+      ["Camera Sidebar Tab", "Live yaw, pitch, distance, FOV, and position sliders with a one-click Copy Code button."],
+    ]
+  )
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Debug Panel &amp; Viewport Overlays
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Overlay toggles live inside
+    strong  Debug → Viewport Overlays
+    |  to keep the top bar clean. The Debug panel also shows a Scene Breakdown and a live clickable list of all
+    code.inline Null
+    |  controllers.
+  +table(
+    ["Toggle", "Default", "What It Shows"],
+    [
+      ["Grid", "Off", "Pixel alignment grid and center crosshair."],
+      ["Safe", "Off", "Broadcast title/action safe margin guides."],
+      ["Nulls", "On", "Diamond locator, rotated X/Y axes, and live (x, y) coordinate pill for every Null controller."],
+      ["Objects", "Off", "Dashed bounding boxes, origin crosshairs, Light rings, and shape name labels."],
+      ["Axes", "Off", "World origin +X (red) / +Y (green) reference axes."],
+      ["HUD", "On", "Live cursor world coordinates, zoom %, resolution, draw calls, and frame time."],
+    ]
+  )
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") View Modes &amp; Scene Graph
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Switch between
+    code.inline solid
+    | ,
+    code.inline solid-wire
+    | ,
+    code.inline wireframe
+    | ,
+    code.inline vertex
+    | , and
+    code.inline normals
+    |  (works on both 3D meshes in WebGL2 and 2D shapes via the overlay canvas). The Scene Graph sidebar supports collapsible groups with child counts,
+    strong  Collapse All / Expand All
+    | , and a live top-bar transition badge (
+    code.inline ⇄ fade (in)
+    | ) whenever a transition plays.
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Export Formats
+  +table(
+    ["Format", "API / Trigger", "Details"],
+    [
+      ["WebM Video (VP9 / VP8 / AV1)", "WebCodecs exporter", "Frame-accurate offline rendering with awaited Video.seekFrame() and mixed Opus audio (timeline audio + unmuted Video tracks)."],
+      ["Animated GIF", "GIFExporter (encodeGIF)", "Lightweight shareable loops directly in the browser."],
+      ["PNG Frame Sequence", "exportFramesSequence()", "Writes clean lossless frames straight to a chosen folder via the File System Access API."],
+      ["Single PNG Snapshot", "Rail export button", "Saves the current frame with zero HUD overlays."],
+    ]
+  )
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Close Button &amp; Disk Persistence
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Timeline zoom, audio levels, HUD toggles, and event offsets are persisted to
+    code.inline .meta
+    |  files on disk when using
+    code.inline beastCanvasMetaPlugin()
+    | . Clicking
+    strong  Close
+    |  in the top bar sends
+    code.inline POST /__beast_shutdown
+    |  to stop the dev server, disposes Web Audio, clears video caches, frees FBOs, and calls
+    code.inline WEBGL_lose_context.loseContext()
+    | .
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Keyboard Shortcuts
+  +table(
+    ["Key", "Action"],
+    [
+      ["Space", "Play / Pause (instant audio & video response)"],
+      ["E / Esc", "Enter / Exit Edit Mode (select & drag shapes or Bezier handles)"],
+      ["X / Y / Z (hold)", "Constrain drag/edit movement to a single axis"],
+      ["Left / Right", "Step back / forward one frame"],
+      ["Home / End", "Jump to start / end of timeline"],
+    ]
+  )

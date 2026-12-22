@@ -1,0 +1,44 @@
+extends ../layout-api
+
+block content
+  +apiHeader(
+    "AreaLight",
+    "class",
+    "packages/beast-canvas/src/shapes/Light.ts",
+    "Soft rectangular studio panel light (width × height) producing broad, flattering illumination. Implemented internally as a wide soft-penumbra spotlight.",
+    "Light",
+    "/lights"
+  )
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Constructor
+  +code("ts", `import { AreaLight } from "beast-canvas";
+
+const softbox = new AreaLight({
+  x: -260,
+  y: 520,
+  z: 420,
+  width: 600,
+  height: 360,
+  color: "#bae6fd",
+  intensity: 1.2,
+});`, "AreaLight")
+
+  +apiProps([
+    ["width", "number", "260", "Soft rectangular emitter panel width in world units."],
+    ["height", "number", "160", "Soft rectangular emitter panel height in world units."],
+    ["radius", "number", "max(420, hypot(w, h) * 2.1)", "Automatically derived from width & height unless explicitly set."],
+    ["coneAngle", "number", "72", "Wide cone half-angle for broad softbox coverage."],
+    ["coneSoftness", "number", "0.85", "Very soft penumbra edge."],
+    ["falloff", "number", "1.35", "Gentle distance attenuation curve."],
+    ["direction", "[number, number, number]", "[0, -0.35, -1]", "Default world-space facing direction."],
+    ["showGlow", "boolean", "false", "Hidden by default for clean 3D softbox shading."],
+  ])
+
+  +apiMethods([
+    ["*intensityTo", "(target: number, duration = 0.6, ease?): ThreadGenerator", "Tweens intensity smoothly over duration seconds."],
+    ["*radiusTo", "(target: number, duration = 0.6, ease?): ThreadGenerator", "Tweens effective radius smoothly over duration seconds."],
+  ], "Own & Light Methods")
+
+  +apiInherited("Node", "/node-and-shape", [
+    "position", "rotation", "opacity", "visible", "lookAt()", "addConstraint()", "*orbit()",
+  ])

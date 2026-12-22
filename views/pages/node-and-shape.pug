@@ -1,0 +1,93 @@
+extends ../layout-api
+
+block content
+  div(class="text-xs font-bold uppercase tracking-wider text-sky-500 mb-2") Core Engine
+  h1(class="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4") Node
+  p(class="text-lg text-slate-600 dark:text-slate-400 mb-6 leading-relaxed")
+    | Base scene-graph class extended by
+    code.inline Group
+    | ,
+    code.inline Layout
+    | ,
+    code.inline Light
+    | , and all 2D/3D
+    code.inline Shape
+    |  classes. Source:
+    code.inline shapes/Node.ts
+    | .
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Constructor &amp; Options
+  +code("ts", `import { Node, Vector3 } from "beast-canvas";
+
+const node = new Node({
+  name: "RigRoot",
+  x: 0,
+  y: 0,
+  z: 0,
+  rotationX: 0,
+  rotationY: 0,
+  rotationZ: 0,
+  scale: 1,
+  pivot: new Vector3(0, 0, 0),
+  opacity: 1,
+  visible: true,
+  renderOrder: 0,
+});`, "node.ts")
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Properties
+  +table(
+    ["Property", "Type", "Default", "Description"],
+    [
+      ["name", "string", "constructor.name", "Label displayed in Scene Graph, BBox overlay, and Debug logs."],
+      ["parent", "Node | null", "null", "Parent node in the scene graph, or null at root."],
+      ["children", "Node[]", "[]", "Child nodes inheriting transform and opacity."],
+      ["position", "SignalVector3", "(0, 0, 0)", "Local/world position. Accepts reactive getters via constructor x/y/z."],
+      ["rotation", "SignalVector3", "(0, 0, 0)", "Euler rotation in degrees (rotation option aliases rotationZ)."],
+      ["scale", "SignalVector3", "(1, 1, 1)", "Axis scale multipliers (number or Vector3 in constructor)."],
+      ["pivot", "SignalVector3", "(0, 0, 0)", "Local origin around which rotation and scaling occur."],
+      ["opacity", "number | () => number", "1", "Opacity in [0, 1]. Multiplies down to descendants."],
+      ["visible", "boolean | () => boolean", "true", "Toggles rendering without detaching from the scene graph."],
+      ["renderOrder", "number", "0", "Sort bias in the transparent pass (negative values render earlier)."],
+      ["constraints", "Constraint[]", "[]", "Enabled constraints evaluated before matrix composition."],
+    ]
+  )
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Hierarchy &amp; Constraint Methods
+  +table(
+    ["Method", "Signature", "Description"],
+    [
+      ["add", "(...nodes: Node[]): this", "Attaches child nodes, detaching them from any previous parent."],
+      ["remove", "(...nodes: Node[]): this", "Detaches children, or detaches self from parent when called with no args."],
+      ["syncReactiveProps", "(): void", "Evaluates reactive x/y/z getters and attached constraints."],
+      ["addConstraint", "(constraint: Constraint): this", "Appends a constraint evaluated before rendering."],
+      ["removeConstraint", "(constraint: Constraint): this", "Removes a previously attached constraint."],
+      ["clearConstraints", "(): this", "Removes all attached constraints."],
+      ["evaluateConstraints", "(context?: EvaluationContext): void", "Runs all enabled constraints on this node."],
+      ["lookAt", '(target: Node, mode = "2d", angleOffset = 0): this', 'Orients toward target immediately ("2d" Z-axis or "3d" yaw/pitch).'],
+    ]
+  )
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Generator Motion Methods
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3 leading-relaxed")
+    | All motion helpers below return a
+    code.inline ThreadGenerator
+    |  and must be invoked with
+    code.inline yield*
+    |  (or composed inside
+    code.inline all()
+    |  /
+    code.inline spawn()
+    | ).
+  +table(
+    ["Method", "Signature", "Description"],
+    [
+      ["*oscillate", '(axis = "y", amplitude = 28, frequency = 1.5, duration = 2.0)', "Sinusoidal oscillation along x, y, or z; restores base value at end."],
+      ["*float", "(amplitude = 14, frequency = 0.8, duration = 3.0)", "Vertical float shorthand calling oscillate('y', ...)."],
+      ["*wobble", "(amount = 10, frequency = 2.2, duration = 1.6)", "Damped rotationZ tilt coupled with squash-and-stretch scale."],
+      ["*wiggle", "(amplitude = 18, frequency = 3.0, seed = 1337, duration = 2.0)", "Deterministic seeded 2D noise displacement."],
+      ["*vibrate", "(intensity = 6, frequency = 22, duration = 0.8)", "High-frequency sinusoidal micro-displacement around current position."],
+      ["*drift", "(vx = 24, vy = 10, duration = 3.0)", "Constant-velocity translation at (vx, vy) units per second."],
+      ["*pendulum", "(maxAngleDeg = 28, frequency = 1.4, damping = 0.8, duration = 3.0)", "Exponentially damped angular swing around rotation.z."],
+      ["*orbit", "(radiusX = 160, radiusY = radiusX, centerX = 0, centerY = 0, duration = 3.0, turns = 1)", "Circular or elliptical orbit around (centerX, centerY)."],
+    ]
+  )

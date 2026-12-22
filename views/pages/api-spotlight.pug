@@ -1,0 +1,56 @@
+extends ../layout-api
+
+block content
+  +apiHeader(
+    "SpotLight",
+    "class",
+    "packages/beast-canvas/src/shapes/Light.ts",
+    "Focused cone spotlight with adjustable penumbra softness and optional real-time PCF shadow casting. Shorthand for new Light({ kind: 'spot', ... }).",
+    "Light",
+    "/lights"
+  )
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Constructor
+  +code("ts", `import { SpotLight } from "beast-canvas";
+
+const spot = new SpotLight({
+  x: 0,
+  y: 420,
+  z: 260,
+  color: "#ffe8a3",
+  intensity: 1.8,
+  radius: 900,
+  falloff: 2.0,
+  coneAngle: 32,
+  coneSoftness: 0.35,
+  direction: [0, -0.7, -0.7],
+  castShadow: true,
+  shadowBias: 0.0025,
+  showBulb: true,
+  showGlow: false,
+});`, "SpotLight")
+
+  +apiProps([
+    ["kind", '"spot"', '"spot"', "Fixed to 'spot' by the SpotLight constructor."],
+    ["coneAngle", "number", "32", "Half-angle of the cone in degrees (clamped 4..89)."],
+    ["coneSoftness", "number", "0.35", "Outer penumbra softness in [0, 1]."],
+    ["direction", "[number, number, number]", "[0, -0.7, -0.7]", "World-space direction vector used by 3D shading."],
+    ["radius", "number", "260", "Maximum reach in world units before attenuating to zero."],
+    ["intensity", "number", "1.0", "Brightness multiplier."],
+    ["falloff", "number", "2.0", "Distance attenuation exponent (1 = soft, 2 = natural, 4 = tight)."],
+    ["color / fill", "SolidColorInput", '"#ffe8a3"', "Light emission color."],
+    ["castShadow", "boolean", "false", "Enables real-time PCF shadow casting onto 3D meshes."],
+    ["shadowBias", "number", "0.0025", "Depth bias preventing shadow acne artifacts."],
+    ["showBulb", "boolean", "true", "Draws the bright center core in the 2D glow sprite."],
+    ["showGlow", "boolean", "true", "Draws the 2D additive halo sprite. Set false for 3D-only shading."],
+  ])
+
+  +apiMethods([
+    ["*intensityTo", "(target: number, duration = 0.6, ease?): ThreadGenerator", "Tweens intensity smoothly over duration seconds."],
+    ["*radiusTo", "(target: number, duration = 0.6, ease?): ThreadGenerator", "Tweens falloff radius smoothly over duration seconds."],
+  ], "Own & Light Methods")
+
+  +apiInherited("Node", "/node-and-shape", [
+    "position", "rotation", "scale", "pivot", "opacity", "visible", "renderOrder",
+    "lookAt()", "addConstraint()", "*oscillate()", "*float()", "*wobble()", "*wiggle()", "*orbit()",
+  ])

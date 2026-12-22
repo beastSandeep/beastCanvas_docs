@@ -1,0 +1,37 @@
+mixin code(lang, snippet, filename)
+  div(class="mc-code-block my-5 rounded-xl border border-slate-300/80 dark:border-[#2a3140] bg-[#0f131a] shadow-lg shadow-black/20 overflow-hidden")
+    div(class="flex items-center justify-between px-4 py-2 border-b border-[#222834] bg-[#161b24] text-[11px] font-mono text-slate-400")
+      div(class="flex items-center gap-2")
+        span(class="inline-flex gap-1.5 mr-1")
+          span(class="w-2.5 h-2.5 rounded-full bg-rose-500/70")
+          span(class="w-2.5 h-2.5 rounded-full bg-amber-400/70")
+          span(class="w-2.5 h-2.5 rounded-full bg-emerald-400/70")
+        if filename
+          span(class="text-slate-200 font-medium") #{filename}
+          span(class="text-slate-600") ·
+        span(class="uppercase tracking-wider text-sky-400/90 font-semibold") #{lang}
+      button(type="button" @click="copy($el.closest('.mc-code-block').querySelector('code').textContent, $el)" class="px-2.5 py-0.5 rounded-md border border-[#2f3747] bg-[#1c222e] text-slate-300 hover:border-sky-400 hover:text-sky-300 transition cursor-pointer") Copy
+    pre(class="p-4 overflow-x-auto text-[13px] leading-[1.65] font-mono text-[#d4d8e2]")
+      code(class="language-" + lang)!= highlight(snippet, lang)
+
+mixin table(headers, rows)
+  div(class="my-5 overflow-x-auto rounded-xl border border-slate-200 dark:border-[#262c38] bg-white dark:bg-[#161920]")
+    table(class="w-full text-left border-collapse text-[13px]")
+      thead
+        tr(class="border-b border-slate-200 dark:border-[#262c38] bg-slate-100/80 dark:bg-[#1c2029]")
+          each h in headers
+            th(class="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400") #{h}
+      tbody
+        each row in rows
+          tr(class="border-b last:border-b-0 border-slate-200/70 dark:border-[#222732] hover:bg-slate-50 dark:hover:bg-[#1b202a]/70 transition")
+            each cell, ci in row
+              td(class="px-4 py-2.5 align-top " + (ci === 0 ? "font-mono text-xs text-sky-600 dark:text-sky-400 font-semibold whitespace-nowrap" : "text-slate-700 dark:text-slate-300")) #{cell}
+
+mixin callout(title, body, kind)
+  - var k = kind || 'info'
+  - var styleMap = { info: 'border-sky-500/35 border-l-sky-400 bg-sky-500/8 text-sky-400', tip: 'border-emerald-500/35 border-l-emerald-400 bg-emerald-500/8 text-emerald-400', warning: 'border-amber-500/35 border-l-amber-400 bg-amber-500/8 text-amber-400', danger: 'border-rose-500/35 border-l-rose-400 bg-rose-500/8 text-rose-400' }
+  - var cls = styleMap[k] || styleMap.info
+  div(class="my-5 p-4 rounded-xl border border-l-4 text-sm " + cls.split(' ').slice(0, 3).join(' '))
+    div(class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider mb-1.5 " + cls.split(' ').slice(3).join(' '))
+      span #{title}
+    p(class="text-slate-700 dark:text-slate-300 leading-relaxed m-0") #{body}

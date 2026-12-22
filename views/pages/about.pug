@@ -1,0 +1,55 @@
+extends ../layout
+
+block content
+  div(class="mb-8")
+    div(class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30 mb-3")
+      span About
+      span ·
+      span Philosophy
+    h1(class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white mb-3") About Beast Canvas
+    p(class="text-base text-slate-600 dark:text-slate-400 leading-relaxed")
+      | Beast Canvas is a TypeScript code-to-animation framework combining the readability of
+      strong(class="text-slate-900 dark:text-white")  Motion Canvas
+      | , the procedural power of
+      strong(class="text-slate-900 dark:text-white")  Cinema 4D MoGraph
+      | , and the modifier workflows of
+      strong(class="text-slate-900 dark:text-white")  Blender
+      |  — running directly on WebGL2 and optional WebGPU.
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Core Design Philosophy
+  div(class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8")
+    div(class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50")
+      div(class="text-sm font-bold text-sky-500 mb-1") 1. Class-First, Readable API
+      p(class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed m-0") Behaviors live directly on the objects they affect: shape.subtract(), node.wiggle(), node.addConstraint(), mesh.subdivide(), camera.orbitTo(), grid.toInstancedMesh().
+    div(class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50")
+      div(class="text-sm font-bold text-emerald-500 mb-1") 2. Deterministic Every Frame
+      p(class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed m-0") Procedural evaluations always reset from immutable base state with seeded PRNGs — jumping straight to frame 100 matches rendering frames 0 → 100.
+    div(class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50")
+      div(class="text-sm font-bold text-pink-500 mb-1") 3. Dual-Canvas Architecture
+      p(class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed m-0") Canvas 1 (WebGL2/WebGPU) renders pure pixels for crisp PNG/WebM exports. Canvas 2 (bitmaprenderer) draws interactive gizmos, BBoxes, Null locators, and axes cleanly on top.
+    div(class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50")
+      div(class="text-sm font-bold text-amber-500 mb-1") 4. Minimal Dependencies
+      p(class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed m-0") Built with pure TypeScript, GLSL ES 3.00, optional WGSL WebGPU, Web Audio API, and WebCodecs Opus WebM export — no bloated runtime frameworks.
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Architecture Pipeline
+  +code("text", `Scene → Animation / Timeline (play, all, chain, waitUntil)
+      → Null Controllers & Constraints (LookAt, Distance, Limit, Parent)
+      → Fields & FieldStack (Circle, Box, Line, Gradient, Noise, Wave, Curve, Custom)
+      → Modifiers (Array, Linear, Radial, Spiral) & 14 MoGraph Effectors
+      → Immutable Base → Evaluated ItemState / InstancedMesh
+      → Renderer (WebGL2 / optional WebGPU) + PostProcess FX
+      → Dual-Canvas Studio & WebCodecs Export`)
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Links &amp; License
+  ul(class="list-disc pl-6 space-y-1.5 text-sm text-slate-700 dark:text-slate-300")
+    li
+      strong GitHub:
+      |  
+      a(href="https://github.com/beastSandeep/beastCanvas" target="_blank" class="text-sky-500 hover:underline") github.com/beastSandeep/beastCanvas
+    li
+      strong npm:
+      |  
+      a(href="https://www.npmjs.com/package/beast-canvas" target="_blank" class="text-sky-500 hover:underline") npmjs.com/package/beast-canvas
+    li
+      strong License:
+      |  MIT

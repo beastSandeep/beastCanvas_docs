@@ -1,0 +1,162 @@
+extends ../layout.pug
+
+block content
+  div(class="text-xs font-bold uppercase tracking-wider text-sky-500 mb-2") 2D, SVG &amp; Media
+  h1(class="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4") SVG, Img, Video &amp; Code
+  p(class="text-lg text-slate-600 dark:text-slate-400 mb-6 leading-relaxed")
+    | First-class WebGL2 media shapes with GPU texture caching, timeline-synced video export, and full SVG-to-paths decomposition for per-path stroke animations.
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Svg Shape (Rasterized Vector)
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Use
+    code.inline Svg
+    |  when you want to display a crisp vector graphic or logo as a single GPU-accelerated shape with built-in reveal, tint, pulse, and spin helpers.
+  +code("ts", `import { Svg } from "beast-canvas";
+
+const logo = new Svg({
+  src: "/logo.svg",
+  width: 320,
+  tint: "#38bdf8",
+});
+view.add(logo);
+
+await logo.whenLoaded();
+yield* logo.drawReveal(1.0);
+yield* logo.tintTo("#f472b6", 0.6);
+yield* logo.pulse(1.12, 0.4);`)
+  +table(
+    ["Method", "Description"],
+    [
+      ["svg.drawReveal(dur?, ease?)", "GPU left-to-right reveal (drawProgress: 0 → 1)."],
+      ["svg.tintTo(color, dur?, ease?)", "Smoothly lerps tint color via Color.lerp()."],
+      ["svg.pulse(peakScale?, dur?)", "Uniform attention pulse up and back."],
+      ["svg.spin(turns?, dur?, ease?)", "Z-axis spin rotation."],
+      ["svg.whenLoaded()", "Resolves once SVG rasterization completes."],
+    ]
+  )
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") parseSvgToGroup() &amp; SvgPath (Per-Path Animation)
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | When you want every individual line, circle, or curve inside an SVG to draw itself one by one, use
+    code.inline parseSvgToGroup()
+    | . It parses raw SVG markup into a
+    code.inline Group
+    |  of animatable
+    code.inline SvgPath
+    |  nodes.
+  +code("ts", `import { parseSvgToGroup, sequence, SvgPath } from "beast-canvas";
+
+const group = parseSvgToGroup(svgMarkup, {
+  width: 320,
+  lineWidth: 2.5,
+});
+view.add(group);
+
+// Stagger-draw every extracted path individually
+yield* sequence(
+  0.12,
+  ...group.children.map((p) => (p as SvgPath).write(0.8)),
+);`)
+  p(class="text-sm text-slate-600 dark:text-slate-400 mt-3")
+    | Supports
+    code.inline path
+    | ,
+    code.inline circle
+    | ,
+    code.inline ellipse
+    | ,
+    code.inline rect
+    | ,
+    code.inline line
+    | ,
+    code.inline polygon
+    | , and
+    code.inline polyline
+    | . Each
+    code.inline SvgPath
+    |  provides
+    code.inline drawStroke(dur?, ease?)
+    |  and
+    code.inline write(dur?, ease?)
+    | .
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Img (GPU-Cached Images)
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Displays PNG, JPG, WebP, canvases, or
+    code.inline ImageBitmap
+    |  sources with SDF rounded corners and aspect-preserving fit modes (
+    code.inline contain
+    | ,
+    code.inline cover
+    | ,
+    code.inline fill
+    | ). Textures are uploaded once and cached on the GPU — if you mutate a dynamic canvas source, call
+    code.inline img.markTextureDirty()
+    |  to re-upload only when needed.
+  +code("ts", `import { Img } from "beast-canvas";
+
+const card = new Img({
+  src: "/poster.jpg",
+  width: 640,
+  height: 360,
+  radius: 24,
+  fit: "cover",
+});
+view.add(card);`)
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Video (Timeline-Synced &amp; Export-Ready)
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Videos automatically stay in sync with the Studio timeline and during final WebM/PNG rendering. Elements are cached by URL and skipped on duplicate timestamps to save GPU uploads.
+  +code("ts", `import { Video } from "beast-canvas";
+
+const clip = new Video({
+  src: "/demo.mp4",
+  width: 960,
+  height: 540,
+  radius: 18,
+  fit: "cover",
+  startAt: 2.0,       // trim-in inside the source video (seconds)
+  offsetSeconds: 0.5, // delay before clip begins on timeline
+  volume: 0.8,
+  muted: false,
+});
+view.add(clip);`)
+  +table(
+    ["Property / Method", "Class", "Description"],
+    [
+      ["src", "Img / Video", "URL, HTML element, canvas, or ImageBitmap (Video caches by URL)."],
+      ["width / height / radius / fit", "Img / Video", "Aspect-preserving sizing, SDF rounded corners, contain/cover/fill."],
+      ["markTextureDirty()", "Img", "Signals the renderer to re-upload a modified canvas/image texture."],
+      ["startAt", "Video", "Trim-in timestamp inside the video file (seconds)."],
+      ["offsetSeconds", "Video", "Timeline delay before clip begins (seconds)."],
+      ["volume / muted", "Video", "Audio controls (also adjustable live in Studio Inspector)."],
+      ["play() / pause() / seek(s)", "Video", "Playback and manual scrubbing controls."],
+      ["seekFrame(timelineSec)", "Video", "Async seek awaiting decoded frame during offline WebM/PNG export."],
+    ]
+  )
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Code &amp; Latex Shapes
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Building technical explainers? Beast Canvas ships dedicated
+    code.inline Code
+    |  (syntax-highlighted code blocks with line bounding boxes) and
+    code.inline Latex
+    |  (typeset mathematical formulas) right inside
+    code.inline shapes/2D
+    | .
+  +code("ts", `import { Code, Latex } from "beast-canvas";
+
+const eq = new Latex({
+  tex: "E = mc^2",
+  fontSize: 64,
+  fill: "#e2e8f0",
+});
+
+const snippet = new Code({
+  code: 'const x = createSignal(0);',
+  fontSize: 28,
+});
+view.add(eq);
+view.add(snippet);`)
+
+  +callout("Export Audio Tip", "Unmuted Video clips are automatically mixed together with Studio timeline audio tracks into the Opus audio stream during WebCodecs WebM export.", "info")

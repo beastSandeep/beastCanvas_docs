@@ -1,0 +1,268 @@
+extends ../layout
+
+block content
+  div(class="text-xs font-bold uppercase tracking-wider text-sky-500 mb-2") Core Engine · Transforms &amp; Timing
+  h1(class="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4") Position, Transforms &amp; Timing
+  p(class="text-lg text-slate-600 dark:text-slate-400 mb-6 leading-relaxed")
+    | Reference and step-by-step guide for
+    code.inline SignalVector3
+    |  transforms, timing helpers, easing curves, and background threads.
+
+  // ------------------------------------------------------------------
+  // PART 1: COORDINATE SYSTEM
+  // ------------------------------------------------------------------
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") 1. Understand the Coordinate System
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-4 leading-relaxed")
+    | In Beast Canvas, the origin
+    code.inline (0, 0, 0)
+    |  is at the exact 
+    strong center of the screen
+    |  (just like Motion Canvas and Blender, not the top-left corner).
+  +table(
+    ["Axis", "Positive Direction (+)", "Negative Direction (−)", "Example (1920 × 1080)"],
+    [
+      ["x", "Right →", "← Left", "-960 is left edge, +960 is right edge"],
+      ["y", "Up ↑", "↓ Down", "-540 is bottom edge, +540 is top edge"],
+      ["z", "Closer to Camera", "Farther into Screen", "0 is main stage, -300 is behind, +300 is in front"],
+    ]
+  )
+
+  // ------------------------------------------------------------------
+  // PART 2: MOVING AN OBJECT (BEGINNER)
+  // ------------------------------------------------------------------
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") 2. Moving Objects (Beginner)
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3 leading-relaxed")
+    | Every
+    code.inline Node
+    |  (every shape, text, SVG, image, video, light, and 3D mesh) has three
+    code.inline SignalVector3
+    |  transforms:
+    code.inline position
+    | ,
+    code.inline rotation
+    |  (in degrees), and
+    code.inline scale
+    | . Each axis (
+    code.inline .x
+    | ,
+    code.inline .y
+    | ,
+    code.inline .z
+    | ) works the exact same way:
+  +table(
+    ["Call Pattern", "What It Does", "Needs yield*?"],
+    [
+      ["box.position.x()", "Reads the current X value as a plain number.", "No"],
+      ["box.position.x(200)", "Teleports X immediately to 200 on this frame.", "No"],
+      ["box.position.set(200, 100, 0)", "Teleports X, Y, and Z immediately in one call.", "No"],
+      ["box.position.toArray()", "Returns [x, y, z] as a standard 3-element array.", "No"],
+      ["box.position.x(200, 1.0)", "Smoothly animates X from where it is now to 200 over 1.0 second.", "Yes"],
+      ["box.position.x(200, 1.0, Easing.easeOutBack)", "Same animation, using a custom easing curve.", "Yes"],
+    ]
+  )
+  +code("ts", `import { makeScene, Rect, Easing } from "beast-canvas";
+
+export default makeScene("move-basics", function* (view) {
+  const box = new Rect({ width: 160, height: 160, fill: "#38bdf8", radius: 20 });
+  view.add(box);
+
+  // Instant setup before the animation begins (no duration -> no yield*)
+  box.position.set(-400, 0, 0);
+
+  // Move X to +400 over 1.2 seconds (duration given -> use yield*)
+  yield* box.position.x(400, 1.2);
+
+  // Move Y up to +180 over 0.6 seconds with overshoot easing
+  yield* box.position.y(180, 0.6, Easing.easeOutBack);
+
+  // Read back the exact current position anytime
+  console.log(box.position.toArray()); // [400, 180, 0]
+});`, "src/scenes/move-basics.ts")
+
+  // ------------------------------------------------------------------
+  // PART 3: MOVING X, Y, AND Z AT THE SAME TIME
+  // ------------------------------------------------------------------
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") 3. Moving X, Y, and Z Together (Diagonal &amp; 3D Motion)
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3 leading-relaxed")
+    | To move diagonally in 2D or smoothly through 3D space (the equivalent of animating
+    code.inline [x, y, z]
+    | ), pass all three axis tweens into
+    code.inline yield* all(...)
+    | . They start on the exact same frame and finish together:
+  +code("ts", `import { all, Easing } from "beast-canvas";
+
+// Move to [320, 180, -120] over 1.0 second while rotating and scaling
+yield* all(
+  box.position.x(320, 1.0, Easing.easeInOutCubic),
+  box.position.y(180, 1.0, Easing.easeInOutCubic),
+  box.position.z(-120, 1.0, Easing.easeInOutCubic),
+  box.rotation.z(90, 1.0, Easing.easeOutCubic),
+  box.scale.x(1.3, 1.0),
+  box.scale.y(1.3, 1.0),
+);`)
+
+  h3(class="text-lg font-semibold text-slate-900 dark:text-white mt-6 mb-2") Optional Helper: Write Your Own moveTo([x, y, z], time)
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3 leading-relaxed")
+    | If you move vectors constantly and love array syntax, drop this 4-line helper into your project's
+    code.inline utils.ts
+    | :
+  +code("ts", `import { all, Easing, EasingFn, Node } from "beast-canvas";
+
+export function* moveTo(
+  node: Node,
+  [x, y, z = node.position.z()]: [number, number, number?],
+  duration: number,
+  ease: EasingFn = Easing.easeInOutCubic,
+) {
+  yield* all(
+    node.position.x(x, duration, ease),
+    node.position.y(y, duration, ease),
+    node.position.z(z, duration, ease),
+  );
+}
+
+// Usage inside any scene:
+yield* moveTo(box, [300, 150, 0], 1.2);`)
+
+  // ------------------------------------------------------------------
+  // PART 4: CHAINING & WAIT ON A SINGLE AXIS
+  // ------------------------------------------------------------------
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") 4. Chaining Steps with .to() and .wait()
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3 leading-relaxed")
+    | Every tween returned by a signal supports
+    code.inline .to(target, duration, ease?)
+    |  and
+    code.inline .wait(seconds)
+    |  directly. That lets you write multi-beat choreography on one axis without nesting extra calls.
+  +code("ts", `// Move right -> pause 0.4s -> bounce back left -> settle at center
+yield* box.position
+  .x(360, 0.8, Easing.easeOutCubic)
+  .wait(0.4)
+  .to(-360, 1.0, Easing.easeInOutCubic)
+  .wait(0.2)
+  .to(0, 0.6, Easing.easeOutBack);`)
+
+  h3(class="text-lg font-semibold text-slate-900 dark:text-white mt-6 mb-2") Saving &amp; Returning to the Original Position
+  +code("ts", `box.position.x.save();
+box.scale.x.save();
+box.scale.y.save();
+
+// Emphasize the object
+yield* all(
+  box.position.x(120, 0.35),
+  box.scale.x(1.35, 0.35),
+  box.scale.y(1.35, 0.35),
+);
+
+// Smoothly return to the exact saved transform
+yield* all(
+  box.position.x.restore(0.45)!,
+  box.scale.x.restore(0.45)!,
+  box.scale.y.restore(0.45)!,
+);`)
+
+  // ------------------------------------------------------------------
+  // PART 5: ALL TIMING & FLOW HELPERS (INTERMEDIATE)
+  // ------------------------------------------------------------------
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") 5. Timing &amp; Flow Control (Intermediate)
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-4 leading-relaxed")
+    | All timing helpers work in 
+    strong seconds
+    |  and run deterministically regardless of whether your preview is 30 FPS or your export is 60 FPS.
+  +table(
+    ["Helper", "Exact Behavior", "When to Use It"],
+    [
+      ["waitFor(seconds)", "Pauses the current sequence cleanly for that many seconds.", "Breathing room between beats, holding a title card on screen."],
+      ["all(...tasks)", "Starts every task together and waits until the LONGEST one finishes.", "Moving X/Y/Z together, animating multiple objects at once."],
+      ["any(...tasks)", "Starts every task together and stops as soon as the FIRST one finishes.", "Racing two animations or ending a loop when a cue completes."],
+      ["chain(...tasks)", "Runs tasks strictly one after another (1 → 2 → 3).", "Step-by-step choreography, fade-in → hold → fade-out."],
+      ["sequence(gap, ...tasks)", "Starts each task staggered by gap seconds, overlapping as they run.", "Cascading cards, typing letters, wave entrances across a row."],
+      ["loop(count, i => task)", "Repeats a task factory count times (pass Infinity to run forever).", "Repeating pulses, background breathing, tick cycles."],
+      ["tweenTo(dur, fn, ease)", "Calls fn(eased, raw) from 0 to 1 over dur seconds.", "Animating custom properties, shaders, uniforms, or camera angles."],
+      ["play(dur, fn)", "Calls fn(time, progress, dt) every frame for dur seconds.", "Continuous orbits, physics, procedural waves, particle fields."],
+    ]
+  )
+
+  +code("ts", `import { all, chain, sequence, loop, waitFor, tweenTo, play, Easing } from "beast-canvas";
+
+// Stagger 5 cards arriving 0.12s apart
+yield* sequence(
+  0.12,
+  ...cards.map((c) => all(c.position.y(0, 0.6, Easing.easeOutBack), c.opacity(1, 0.4))),
+);
+
+// Hold for 0.8 seconds
+yield* waitFor(0.8);
+
+// Drive a custom value from 0 -> 1 over 1.2s
+yield* tweenTo(1.2, (eased, raw) => {
+  shaderUniforms.uProgress = eased;
+  progressBar.scale.x(raw);
+}, Easing.easeInOutCubic);
+
+// Continuous motion + fade in/out in parallel (ZERO freeze during fade!)
+yield* all(
+  chain(fadeIn(0.6), waitFor(3.8), fadeOut(0.6)),
+  play(5, (time, progress, dt) => {
+    orb.position.set(Math.sin(time * 2) * 260, Math.cos(time * 2) * 120, 0);
+    orb.rotation.z(progress * 360);
+  }),
+);`)
+
+  // ------------------------------------------------------------------
+  // PART 6: BUILT-IN EASING CURVES
+  // ------------------------------------------------------------------
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") 6. Easing Curves (Making Motion Feel Alive)
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-4 leading-relaxed")
+    | Easing controls 
+    strong how speed changes over time
+    | . The default for all Beast Canvas signals is
+    code.inline Easing.easeInOutCubic
+    |  (gentle start, fast middle, gentle stop). Here is every built-in curve from
+    code.inline animation/easing.ts
+    | :
+  +table(
+    ["Curve", "Feel / Personality", "Best For"],
+    [
+      ["Easing.linear", "Constant robotic speed from start to finish.", "Progress bars, continuous spins, scrolling tickers."],
+      ["Easing.easeInQuad / easeInCubic", "Starts slow, accelerates into the end.", "Objects exiting off-screen or falling under gravity."],
+      ["Easing.easeOutQuad / easeOutCubic", "Starts fast, brakes smoothly to a stop.", "Entrances, UI panels sliding in, snapping to attention."],
+      ["Easing.easeInOutQuad / easeInOutCubic", "Smooth takeoff AND smooth landing.", "Camera moves, repositioning elements on screen."],
+      ["Easing.easeOutBack", "Overshoots past the target, then pulls back.", "Playful pops, icons appearing, button reveals."],
+      ["Easing.easeInOutBack", "Pulls back slightly before launching, overshoots end.", "Snappy character motion and punchy transitions."],
+      ["Easing.easeOutElastic", "Springs past the target and wobbles like rubber.", "Energetic badges, bouncy callouts."],
+      ["cubicBezier(x1, y1, x2, y2)", "Create any custom CSS-style Bezier curve.", "Matching After Effects / Figma motion specs."],
+      ["spring({ stiffness, damping, mass })", "Physics-based spring easing.", "Natural, organic UI and 3D settle animations."],
+    ]
+  )
+
+  // ------------------------------------------------------------------
+  // PART 7: BACKGROUND THREADS (MASTERY)
+  // ------------------------------------------------------------------
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") 7. Background Threads: spawn, join &amp; cancel (Mastery)
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3 leading-relaxed")
+    | Need a subtle blinking cursor or spinning gear running 
+    strong in the background
+    |  while the main story moves forward through 5 different beats? Fork it with
+    code.inline spawn()
+    | , wait for it later with
+    code.inline join()
+    | , or stop it cleanly with
+    code.inline cancel()
+    | :
+  +code("ts", `import { spawn, join, cancel, loop, waitFor } from "beast-canvas";
+
+// Start an infinite spinning ring in the background
+const spinTask = yield spawn(loop(Infinity, function* () {
+  yield* ring.rotation.z(ring.rotation.z() + 360, 4.0, Easing.linear);
+}));
+
+// Meanwhile, the main scene continues freely
+yield* waitFor(1.5);
+yield* title.write(1.2);
+yield* waitFor(3.0);
+
+// Stop the background task when we're done
+cancel(spinTask);`)
+
+  +callout("Golden Rule for Timeline Scrubbing", "Avoid Date.now() or performance.now() inside scenes. Always rely on dt (from yield or play) and seeded random (useRandom / createSeededRandom) so jumping straight to 0:15 produces the exact same frame as playing from 0:00.", "tip")

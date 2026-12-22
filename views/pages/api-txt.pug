@@ -1,0 +1,63 @@
+extends ../layout-api
+
+block content
+  +apiHeader(
+    "Txt",
+    "class",
+    "packages/beast-canvas/src/shapes/2D/Txt.ts",
+    "GPU-textured typography shape supporting custom font URLs, multi-line alignment, anchor offsets, surface textures, per-letter Manim Write/Unwrite reveals, typewriter animation, and numeric counting.",
+    "Shape",
+    "/api-shape"
+  )
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Constructor
+  +code("ts", `import { Txt } from "beast-canvas";
+
+const title = new Txt({
+  text: "Beast Canvas",
+  fontSize: 72,
+  fontWeight: 800,
+  fontFamily: "Inter, system-ui, sans-serif",
+  fill: "#ffffff",
+  lineHeight: 1.25,
+  textAlign: "center",
+  padding: 12,
+  anchorX: 0,
+  anchorY: 0,
+});
+
+view.add(title);
+
+yield* title.write(1.2);
+yield* title.unwrite(0.8);`, "Txt")
+
+  +apiProps([
+    ["text", "SignalProp<string>", '""', "Displayed string or reactive getter () => ..."],
+    ["fontSize", "number", "48", "Font size in CSS pixels."],
+    ["fontWeight", "number | string", "700", "CSS font weight."],
+    ["fontFamily", "string", '"Inter, Roboto, system-ui, sans-serif"', "CSS font family stack."],
+    ["fontUrl", "string", "undefined", "Optional .woff2/.woff/.ttf/.otf URL auto-loaded via FontFace."],
+    ["lineHeight", "number", "1.25", "Line-height multiplier for multi-line (\\n) text."],
+    ["textAlign", "CanvasTextAlign", '"center"', "Horizontal alignment for multi-line text."],
+    ["fill", "SignalProp<SolidColorInput>", '"#ffffff"', "Text color or reactive getter."],
+    ["padding", "number", "12", "Canvas padding around glyphs in pixels."],
+    ["anchorX", "number", "0", "Horizontal anchor (0 = center, -1 = left edge, 1 = right edge)."],
+    ["anchorY", "number", "0", "Vertical anchor (0 = center, -1 = bottom edge, 1 = top edge)."],
+    ["fillOpacity", "SignalProp<number>", "1", "Independent fill opacity (0..1) for stroke-then-fill reveals."],
+    ["strokeProgress", "SignalProp<number>", "1", "Progressive left-to-right outline stroke reveal (0..1)."],
+    ["writeProgress", "SignalProp<number>", "1", "Staggered per-letter stroke-to-fill Manim Write() progress (0..1)."],
+  ])
+
+  +apiMethods([
+    ["split", "(): Txt[]", "Splits text into individual glyph Txt shapes for per-letter choreography."],
+    ["*write", "(duration?, ease?): ThreadGenerator", "Per-letter stroke-then-fill write reveal."],
+    ["*unwrite", "(duration = 0.9, ease?): ThreadGenerator", "Reverses write() to erase text cleanly."],
+    ["*typewriter", "(nextText?: string, duration = 1.0): ThreadGenerator", "Character-by-character typing reveal."],
+    ["*countTo", "(from, to, duration?, format?): ThreadGenerator", "Animates numeric counter values smoothly."],
+  ])
+
+  +apiInherited("Shape", "/api-shape", [
+    "fillTexture", "fillTextureRepeat", "blendMode", "mask", "shaders",
+    "*fillTo()", "*dissolveIn()", "*dissolveOut()", "*reveal()", "*wipe()",
+    "position", "rotation", "scale", "opacity", "visible",
+  ])

@@ -1,0 +1,41 @@
+extends ../layout-api
+
+block content
+  +apiHeader(
+    "DirectionalLight",
+    "class",
+    "packages/beast-canvas/src/shapes/Light.ts",
+    "Parallel sun/key light illuminating the entire scene uniformly along direction without distance falloff. Defaults to showGlow: false.",
+    "Light",
+    "/lights"
+  )
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Constructor
+  +code("ts", `import { DirectionalLight } from "beast-canvas";
+
+const sun = new DirectionalLight({
+  direction: [-0.45, -0.78, -0.55],
+  color: "#fff7ed",
+  intensity: 1.0,
+  castShadow: true,
+  shadowBias: 0.0025,
+});`, "DirectionalLight")
+
+  +apiProps([
+    ["kind", '"directional"', '"directional"', "Fixed to 'directional' by the constructor."],
+    ["direction", "[number, number, number]", "[-0.4, -0.7, -0.6]", "World-space direction vector for parallel rays."],
+    ["intensity", "number", "1.0", "Brightness multiplier."],
+    ["color / fill", "SolidColorInput", '"#ffe8a3"', "Light color."],
+    ["castShadow", "boolean", "false", "Enables real-time PCF shadows onto 3D meshes."],
+    ["shadowBias", "number", "0.0025", "Depth bias preventing shadow acne."],
+    ["showGlow", "boolean", "false", "Hidden by default since directional lights represent infinite sources."],
+  ])
+
+  +apiMethods([
+    ["*intensityTo", "(target: number, duration = 0.6, ease?): ThreadGenerator", "Tweens intensity smoothly over duration seconds."],
+    ["*radiusTo", "(target: number, duration = 0.6, ease?): ThreadGenerator", "Inherited radius tween (primarily for point/spot sprites)."],
+  ], "Own & Light Methods")
+
+  +apiInherited("Node", "/node-and-shape", [
+    "position", "rotation", "opacity", "visible", "addConstraint()",
+  ])

@@ -1,0 +1,99 @@
+extends ../layout
+
+block content
+  h1(class="text-3xl font-black tracking-tight text-slate-900 dark:text-white mb-3") Textures, Blend Modes &amp; Custom Shaders
+  p(class="text-base text-slate-600 dark:text-slate-400 mb-6")
+    | Generate procedural PBR textures in JavaScript, convert bump maps to normal maps automatically, apply 12 composite blend modes, or run custom GLSL ES 3.00 fragment shaders on any shape.
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Interactive Blend &amp; Filter Lab
+  section(class="mb-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1424] overflow-hidden shadow" x-data="{ mode: 'screen', sat: 100, hue: 0, blur: 0 }")
+    div(class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/60")
+      span(class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300") Composite Mode &amp; Color Filters
+      div(class="flex flex-wrap gap-1")
+        each m in ["normal", "screen", "multiply", "lighter", "lighten", "darken", "xor"]
+          button(
+            type="button"
+            @click=`mode = '${m}'`
+            :class=`mode === '${m}' ? 'bg-sky-500 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'`
+            class="px-2 py-1 rounded text-[11px] font-mono transition"
+          )= m
+    div(class="grid grid-cols-1 md:grid-cols-3 bg-[#081020]")
+      div(class="md:col-span-2 h-48 flex items-center justify-center relative overflow-hidden" :style="`filter: saturate(${sat}%) hue-rotate(${hue}deg) blur(${blur}px);`")
+        div(class="absolute w-28 h-28 rounded-full bg-sky-500 -translate-x-8" :style="`mix-blend-mode: ${mode}`")
+        div(class="absolute w-28 h-28 rounded-full bg-pink-500 translate-x-8" :style="`mix-blend-mode: ${mode}`")
+        div(class="absolute w-24 h-24 rounded-full bg-amber-400 translate-y-8" :style="`mix-blend-mode: ${mode}`")
+      div(class="p-4 flex flex-col justify-center gap-3 text-xs border-t md:border-t-0 md:border-l border-slate-800 text-slate-300 font-mono")
+        label(class="flex flex-col gap-1")
+          span(class="flex justify-between")
+            span saturation
+            span(x-text="sat + '%'")
+          input(type="range" min="0" max="200" x-model.number="sat" class="accent-sky-500")
+        label(class="flex flex-col gap-1")
+          span(class="flex justify-between")
+            span hue
+            span(x-text="hue + '°'")
+          input(type="range" min="-180" max="180" x-model.number="hue" class="accent-sky-500")
+        label(class="flex flex-col gap-1")
+          span(class="flex justify-between")
+            span blur
+            span(x-text="blur + 'px'")
+          input(type="range" min="0" max="12" x-model.number="blur" class="accent-sky-500")
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Procedural Textures Library
+  +code("ts", `import { Textures, Rect, Circle, Txt, Mesh3D } from "beast-canvas";
+
+// Built-in 2D/3D procedural texture generators
+const marble = Textures.marble({ colorA: "#1e293b", colorB: "#e2e8f0", scale: 4 });
+const wood   = Textures.wood({ colorA: "#7c2d12", colorB: "#f59e0b" });
+const metal  = Textures.brushedMetal({ colorA: "#475569", colorB: "#f8fafc" });
+const carbon = Textures.carbonFiber({ colorA: "#0f172a", colorB: "#334155", scale: 16 });
+const plasma = Textures.plasma({ colorA: "#38bdf8", colorB: "#f472b6", scale: 5 });
+
+// Apply directly to 2D shapes or text via fillTexture
+const card = new Rect({ width: 320, height: 180, radius: 18, fillTexture: marble });
+const orb  = new Circle({ radius: 90, fillTexture: plasma });
+const head = new Txt({ text: "METAL", fontSize: 64, fontWeight: 900, fillTexture: metal });
+
+// Build a full PBR Material from individual maps (bumpMap auto-converts to normalMap!)
+const pbr = Textures.fromMaps({
+  colorMap: wood,
+  bumpMap: Textures.noise({ scale: 10 }),
+  bumpScale: 2.2,
+  material: { roughness: 0.35, metalness: 0.2 },
+});`)
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Animated GPU Noise Backdrop
+  +callout("Backdrop Layering Tip", "Always pass renderOrder: -100 on full-stage custom shader backdrops so they render in Pass 0 behind opaque 3D meshes.")
+  +code("ts", `import { Rect, Color, Textures } from "beast-canvas";
+
+const noiseBg = new Rect({
+  width: 2400,
+  height: 1400,
+  z: -480,
+  renderOrder: -100, // Draws behind 3D meshes!
+  shaders: {
+    fragment: Textures.noiseShader,
+    uniforms: {
+      uSpeed: 0.45,
+      uScale: 3.6,
+      uColorA: Color.toRGBA("#12203f"),
+      uColorB: Color.toRGBA("#2368a8"),
+    },
+  },
+});`)
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") 12 Composite / Blend Modes
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Set
+    code.inline composite
+    | (alias for
+    code.inline blendMode
+    | ) on any shape:
+  +table(
+    ["Category", "Modes"],
+    [
+      ["Standard", "normal, add, multiply, screen, subtract"],
+      ["Compare", "darken, lighten, xor"],
+      ["Porter-Duff Alpha", "source-in, source-out, destination-in, destination-out"],
+    ],
+  )

@@ -1,0 +1,72 @@
+extends ../layout-api
+
+block content
+  +apiHeader(
+    "Shape",
+    "abstract class",
+    "packages/beast-canvas/src/shapes/Shape.ts",
+    "Base class for every renderable 2D and 3D shape. Adds fill, stroke, blend modes, surface textures, WebGL2 masking, custom shaders, material maps, appearance animations, and boolean operations.",
+    "Node",
+    "/node-and-shape"
+  )
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Usage
+  +code("ts", `// Shape is abstract — instantiate any subclass (Rect, Circle, Txt, Cube, Sphere, etc.)
+const card = new Rect({
+  width: 240,
+  height: 140,
+  fill: "#38bdf8",
+  stroke: "#e0f2fe",
+  lineWidth: 2,
+  blendMode: "normal",
+  viewMode: null,
+});
+
+// Boolean subtract
+const hole = new Circle({ radius: 48, x: 60 });
+card.subtract(hole);
+
+// Smooth built-in transitions
+yield* card.dissolveIn(0.6);
+yield* card.colorCycle(120, 2.0);`, "Shape")
+
+  +apiProps([
+    ["fill", "SignalProp<FillInput>", "undefined", "Solid color, Color.linear(...), Color.radial(...), or reactive getter."],
+    ["stroke", "SignalProp<SolidColorInput>", "undefined", "Outline stroke color or reactive getter."],
+    ["lineWidth", "number", "0", "Outline stroke width in pixels."],
+    ["blendMode", "BlendMode", '"normal"', "normal, add, multiply, screen, subtract, darken, lighten, xor, source-in, source-out, destination-in, destination-out."],
+    ["composite", "BlendMode", "alias", "Alias for blendMode matching Canvas2D globalCompositeOperation."],
+    ["fillTexture", "SurfaceTextureInput", "null", "2D canvas/image/ImageBitmap texture (e.g. Textures.marble()) for Rect, Circle, Txt."],
+    ["fillTextureRepeat", "[number, number]", "[1, 1]", "UV tiling factor for fillTexture."],
+    ["mask", "Shape | null", "null", "Clips this shape via WebGL2 FBO alpha masking."],
+    ["invertMask", "boolean", "false", "When true, cuts a hole using the mask instead of clipping inside it."],
+    ["shaders", "ShaderInput", "undefined", "Custom GLSL fragment shader string or { fragment, uniforms }."],
+    ["viewMode", "ViewMode | null", "null", 'Per-object override: "solid", "solid-wire", "wireframe", "vertex", or "normals".'],
+    ["material", "Material | null", "null", "Optional 3D Material holding PBR/Phong texture maps."],
+  ])
+
+  +apiMethods([
+    ["markFillTextureDirty", "(): this", "Re-uploads fillTexture to the GPU on the next frame."],
+    ["isOpaque", "(worldOpacity?): boolean", "Returns whether the shape renders into the opaque pass."],
+    ["getBBox", "(): BBox", "Computes world-space bounding box."],
+    ["center / top / bottom / left / right", "(): { x: number; y: number }", "Returns anchor coordinates in world space."],
+    ["*moveTo / *rotateTo / *scaleTo", "(..., duration?, ease?): ThreadGenerator", "Convenience tween generators for transform axes."],
+    ["*fillTo / *strokeTo / *opacityTo", "(target, duration?, ease?): ThreadGenerator", "Smoothly tweens fill, stroke, or opacity."],
+    ["*flicker", "(intensity = 0.55, frequency = 18, seed = 1337, duration = 1.2)", "Deterministic seeded opacity flicker."],
+    ["*colorCycle", "(speedDegPerSec = 120, duration = 3.0)", "Rotates fill hue continuously over time."],
+    ["*colorShift", "(target, duration?, ease?)", "Transitions fill color toward target."],
+    ["*dissolveIn / *dissolveOut", "(duration = 0.8, ease?)", "Dissolve reveal or hide transition."],
+    ["*reveal", "(distance = 48, duration = 0.65, ease?)", "Translates and fades into view."],
+    ["*wipe", '(mode: "in" | "out" = "in", duration = 0.6, ease?)', "Directional wipe transition."],
+    ["subtract", "(other: Shape): this", "Boolean subtract (cuts other out of this shape)."],
+    ["intersect", "(other: Shape): this", "Boolean intersect (keeps overlapping region only)."],
+    ["boolean", '(other: Shape, op: "union" | "subtract" | "intersect"): this', "General boolean operation."],
+    ["clearBoolean", "(): this", "Removes any active boolean operation."],
+  ])
+
+  +apiInherited("Node", "/node-and-shape", [
+    "name", "parent", "children", "position", "rotation", "scale", "pivot",
+    "opacity", "visible", "renderOrder", "constraints", "add()", "remove()",
+    "addConstraint()", "removeConstraint()", "clearConstraints()", "lookAt()",
+    "*oscillate()", "*float()", "*wobble()", "*wiggle()", "*vibrate()", "*drift()", "*pendulum()", "*orbit()",
+  ])

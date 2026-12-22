@@ -1,0 +1,87 @@
+extends ../layout
+
+block content
+  div(class="mb-8")
+    div(class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30 mb-3")
+      span WebGL2 + Optional WebGPU
+      span ·
+      span TypeScript Code-to-Animation
+    h1(class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white mb-3") Beast Canvas
+    p(class="text-base text-slate-600 dark:text-slate-400 leading-relaxed")
+      | Write programmatic 2D, 3D, SVG, shader, and Cinema 4D MoGraph-style procedural animations in pure TypeScript. Preview live in a dual-canvas Studio and export crisp PNG frames, GIFs, or WebM videos with mixed audio.
+
+  div(class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 my-8")
+    a(href="/procedural" class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 hover:border-sky-500/50 transition")
+      div(class="text-sm font-bold text-slate-900 dark:text-white mb-1") Procedural MoGraph
+      p(class="text-xs text-slate-600 dark:text-slate-400 m-0") Fields, FieldStack, Null controllers, Cloners, Grids, Drivers, and InstancedMesh.
+    a(href="/glass-and-shaders" class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 hover:border-sky-500/50 transition")
+      div(class="text-sm font-bold text-slate-900 dark:text-white mb-1") GlassMaterial &amp; FX
+      p(class="text-xs text-slate-600 dark:text-slate-400 m-0") Physical glass, frost blur, chromatic dispersion, bloom, grain, pixelate, duotone.
+    a(href="/shapes-3d" class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 hover:border-sky-500/50 transition")
+      div(class="text-sm font-bold text-slate-900 dark:text-white mb-1") 3D Meshes &amp; Lights
+      p(class="text-xs text-slate-600 dark:text-slate-400 m-0") Custom Mesh3D, OBJ/STL, deformers (bend, twist, shear, wave), Area/Point/Spot/Directional lights.
+    a(href="/svg-and-media" class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 hover:border-sky-500/50 transition")
+      div(class="text-sm font-bold text-slate-900 dark:text-white mb-1") SVG, Img &amp; Video
+      p(class="text-xs text-slate-600 dark:text-slate-400 m-0") AST svg-parser groups, progressive stroke-draw, raster images, and frame-accurate video export.
+    a(href="/animation" class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 hover:border-sky-500/50 transition")
+      div(class="text-sm font-bold text-slate-900 dark:text-white mb-1") Transitions &amp; Presets
+      p(class="text-xs text-slate-600 dark:text-slate-400 m-0") 9 built-in scene transitions (fade, slide, wipe, iris, glitch, zoom, blur, pixelate, flash) and 28+ presets.
+    a(href="/studio-and-export" class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 hover:border-sky-500/50 transition")
+      div(class="text-sm font-bold text-slate-900 dark:text-white mb-1") Studio &amp; Multi-Audio
+      p(class="text-xs text-slate-600 dark:text-slate-400 m-0") Dual-canvas Studio with waveform lanes, Null/Objects/Axes HUD, Close shutdown button, and Opus WebM export.
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Your First Scene
+  +code("ts", `import {
+  makeScene, Rect, Txt, all, fadeTransition, flipIn,
+} from "beast-canvas";
+
+export default makeScene("hello", function* (scene) {
+  scene.background("#0b1222");
+  scene.effects.vignette(0.2).bloom(0.25);
+
+  const card = new Rect({
+    width: 360,
+    height: 180,
+    radius: 24,
+    fill: "#1e3a5f",
+    stroke: "#38bdf8",
+    lineWidth: 2,
+    opacity: 0,
+  });
+
+  const title = new Txt({
+    text: "Hello Beast Canvas",
+    fontSize: 32,
+    fontWeight: 800,
+    fill: "#f8fafc",
+    z: 2,
+  });
+
+  scene.add(card, title);
+
+  yield* fadeTransition(scene, { mode: "in", duration: 0.5 });
+  yield* all(flipIn(card, 0.7, "y"), title.write(undefined, 0.9));
+  yield* card.scale.set(1.08, 1.08, 1, 0.4);
+  yield* fadeTransition(scene, { mode: "out", duration: 0.5 });
+});`)
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Backend-Agnostic Engine (WebGL2 &amp; WebGPU)
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Switch between WebGL2, native WebGPU (WGSL), or automatic fallback without changing any render, resize, or cleanup calls:
+  +code("ts", `import { createEngine, Scene, Camera, Cube, Rect } from "beast-canvas";
+
+const engine = await createEngine("#canvas", {
+  backend: "auto", // "webgl2" | "webgpu" | "auto"
+  width: 1280,
+  height: 720,
+});
+
+const scene = new Scene().add(
+  new Rect({ width: 240, height: 140, radius: 18, fill: "#38bdf8" }),
+  new Cube({ size: 120, fill: "#f472b6" }),
+);
+
+engine.render(scene, new Camera());
+console.log(engine.backend, engine.getStats());
+engine.resize(1920, 1080);
+engine.dispose();`)
