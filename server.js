@@ -25,6 +25,7 @@ const PAGES = [
   { file: "textures-and-fx", route: "textures-and-fx", title: "Textures, Blend & Shaders", section: "Textures, Glass & 3D" },
   { file: "glass-and-shaders", route: "glass-and-shaders", title: "GlassMaterial Lab", section: "Textures, Glass & 3D" },
   { file: "procedural", route: "procedural", title: "Procedural Fields, Cloners & Null", section: "Textures, Glass & 3D" },
+  { file: "api-particles", route: "api-particles", title: "ParticleSystem", section: "API" },
   { file: "shapes-3d", route: "shapes-3d", title: "3D Mesh, Deform & Lights", section: "Textures, Glass & 3D" },
   { file: "lights", route: "lights", title: "Lights", section: "API" },
   { file: "api-spotlight", route: "api-spotlight", title: "SpotLight", section: "API" },

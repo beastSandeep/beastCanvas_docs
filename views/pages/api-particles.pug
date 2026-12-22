@@ -1,0 +1,115 @@
+extends ../layout-api
+
+block content
+  +apiHeader(
+    "ParticleSystem",
+    "class",
+    "packages/beast-canvas/src/particles/ParticleSystem.ts",
+    "GPU-accelerated 3D particle system with a WebGPU WGSL compute shader path (zero CPU readback) and automatic single-draw-call WebGL2 instanced additive billboard fallback.",
+    "Shape",
+    "/api-shape"
+  )
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Usage
+  +code("ts", `import { Null, ParticleForceField, ParticleSystem } from "beast-canvas";
+
+const attractorNull = new Null({ x: -200, y: 0, z: 0 });
+const attractor = new ParticleForceField({
+  kind: "attractor",
+  target: attractorNull,
+  strength: 520,
+  radius: 780,
+  falloff: 1.35,
+});
+
+const particles = new ParticleSystem({
+  count: 2800,
+  emitter: "ring",
+  emitterRadius: 280,
+  colorStart: "#0ea5e9",
+  colorMid: "#818cf8",
+  colorEnd: "#f472b6",
+  backend: "auto",
+  forces: [attractor],
+});
+
+view.add(particles);
+particles.step(dt, time);`, "ParticleSystem")
+
+  +apiProps([
+    ["count", "number", "4096", "Number of simulated particles."],
+    ["emitter", '"sphere" | "box" | "ring" | "point"', '"sphere"', "Initial spawn and respawn emitter volume."],
+    ["origin", "[number, number, number]", "[0, 0, 0]", "Emitter center position."],
+    ["emitterRadius", "number", "260", "Emitter radius (or box half-extents)."],
+    ["initialSpeed", "number", "45", "Initial speed magnitude on spawn."],
+    ["lifeRange", "[number, number]", "[2.2, 5.8]", "Min/max particle lifetime in seconds."],
+    ["sizeRange", "[number, number]", "[2.5, 6.5]", "Min/max billboard size in world units."],
+    ["colorStart / Mid / End", "string", "#38bdf8 / #818cf8 / #f472b6", "Velocity-driven RGB color ramp."],
+    ["timeScale", "number", "1.0", "Global simulation speed multiplier."],
+    ["maxSpeed", "number", "650", "Maximum velocity magnitude clamp."],
+    ["seed", "number", "1337", "Deterministic PRNG seed."],
+    ["forces", "ParticleForceField[]", "[]", "Active force fields (up to 16 on GPU)."],
+    ["autoStep", "boolean", "false", "Automatically steps by 1/60s inside draw()."],
+  ])
+
+  +apiMethods([
+    ["addForce", "(field: ParticleForceField): this", "Adds a force field to the system."],
+    ["removeForce", "(field: ParticleForceField): this", "Removes a force field."],
+    ["clearForces", "(): this", "Removes all force fields."],
+    ["reset", "(): this", "Deterministically re-seeds all particles from seed."],
+    ["step", "(dt: number, elapsedTime?: number): this", "Advances physics via WebGPU compute (if initialized) or zero-alloc CPU fallback."],
+    ["initWebGPU", "(gpuCtx: WebGPUContext): boolean", "Initializes WGSL compute + additive render pipelines."],
+    ["renderWebGPU", "(viewProj, worldOpacity?, clearAlpha?): boolean", "Renders directly from GPU storage buffer (zero readback)."],
+    ["getActiveBackend", '(): "webgpu" | "webgl2"', "Returns the active execution backend."],
+    ["getParticlesSnapshot", "(maxCount = 8): Array<...>", "Returns a lightweight snapshot for testing/HUD."],
+    ["dispose", "(): void", "Destroys WebGPU storage and uniform buffers."],
+  ])
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-10 mb-3") ParticleForceField
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Supported kinds:
+    code.inline attractor
+    | ,
+    code.inline repulsor
+    | ,
+    code.inline vortex
+    | ,
+    code.inline turbulence
+    | ,
+    code.inline drag
+    | ,
+    code.inline gravity
+    | ,
+    code.inline wind
+    | , and
+    code.inline boxBounds
+    | . Supports fluent
+    code.inline setPosition()
+    | ,
+    code.inline setDirection()
+    | ,
+    code.inline setStrength()
+    | ,
+    code.inline setRadius()
+    | ,
+    code.inline setEnabled()
+    | , and live
+    code.inline target: Null
+    |  tracking.
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-10 mb-3") DualBackendCompositor
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Source:
+    code.inline packages/beast-canvas/src/core/DualBackendCompositor.ts
+    | . Owns a hidden WebGL2 canvas and an optional hidden WebGPU canvas, compositing both layers (plus optional 2D HUD overlays) onto a single visible
+    code.inline bitmaprenderer
+    |  canvas via
+    code.inline transferFromImageBitmap()
+    | .
+  +apiMethods([
+    ["initWebGPU", "(options?): Promise<WebGPUContext | null>", "Lazily creates the secondary transparent WebGPU canvas."],
+    ["getActiveBackends", "(): { webgl2: true; webgpu: boolean }", "Reports active rendering backends."],
+    ["resize", "(width, height, dpr?): void", "Resizes display, WebGL2, WebGPU, and composite buffers atomically."],
+    ["present", "(drawOverlay?): void", "Composites WebGL2 + WebGPU (lighter) + HUD onto the display canvas."],
+    ["dispose", "(): void", "Destroys WebGPU resources and clears canvas backing stores."],
+  ], "DualBackendCompositor Methods")

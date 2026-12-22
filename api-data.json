@@ -1,11 +1,12 @@
 {
-  "generatedAt": "2026-12-22T15:09:23.794Z",
-  "total": 463,
-  "documented": 246,
+  "generatedAt": "2026-12-22T15:49:41.703Z",
+  "total": 476,
+  "documented": 249,
   "categories": [
     "animation",
     "buffer",
     "core",
+    "particles",
     "procedural",
     "renderer",
     "scene",
@@ -3344,6 +3345,100 @@
       ]
     },
     {
+      "kind": "class",
+      "name": "DualBackendCompositor",
+      "category": "core",
+      "module": "core/DualBackendCompositor",
+      "doc": "Dual-backend presentation compositor: - Owns a hidden **WebGL2 canvas** (`webgl2Canvas`) for standard 2D/3D/Glass/PostProcess scenes. - Optionally owns a hidden **WebGPU canvas** (`webgpuCanvas`) for WGSL compute shaders (e.g. `ParticleSystem` running zero-readback GPU particles). - Composites both layers (plus optional 2D HUD overlays) onto an offscreen buffer and atomically presents each frame onto a single visible **`bitmaprenderer` canvas** that handles all user mouse and keyboard input.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "readonly displayCanvas: HTMLCanvasElement",
+          "doc": "Single visible presentation canvas backed by `bitmaprenderer` (receives all mouse/keyboard input)."
+        },
+        {
+          "sig": "readonly bitmapCtx: ImageBitmapRenderingContext | null",
+          "doc": ""
+        },
+        {
+          "sig": "readonly webgl2Canvas: HTMLCanvasElement",
+          "doc": "Offscreen/hidden WebGL2 rendering canvas."
+        },
+        {
+          "sig": "webgpuCanvas: HTMLCanvasElement | null",
+          "doc": "Optional offscreen/hidden WebGPU rendering canvas (`null` if unsupported or disabled)."
+        },
+        {
+          "sig": "webgpuCtx: WebGPUContext | null",
+          "doc": ""
+        },
+        {
+          "sig": "constructor(options?: DualBackendCompositorOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "initWebGPU(options?: WebGPUContextOptions): Promise<WebGPUContext | null>",
+          "doc": "Lazily initializes the secondary WebGPU backend canvas when supported by the browser."
+        },
+        {
+          "sig": "getActiveBackends(): {",
+          "doc": "Reports active rendering backends backing this compositor."
+        },
+        {
+          "sig": "webgl2: true",
+          "doc": ""
+        },
+        {
+          "sig": "webgpu: boolean",
+          "doc": ""
+        },
+        {
+          "sig": "resize(width: number, height: number, dpr?: number): void",
+          "doc": "Resizes the display `bitmaprenderer` canvas and both backend canvases atomically."
+        },
+        {
+          "sig": "present(drawOverlay?: (ctx: OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D, w: number, h: number) => void): void",
+          "doc": "Composites WebGL2 + WebGPU (when active) + optional 2D HUD callback onto the single visible `bitmaprenderer` presentation canvas via `transferFromImageBitmap()`."
+        },
+        {
+          "sig": "dispose(): void",
+          "doc": "Releases WebGPU resources and clears canvas backing stores."
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "DualBackendCompositorOptions",
+      "category": "core",
+      "module": "core/DualBackendCompositor",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "width?: number",
+          "doc": "Logical width in CSS pixels. (default: 1280)"
+        },
+        {
+          "sig": "height?: number",
+          "doc": "Logical height in CSS pixels. (default: 720)"
+        },
+        {
+          "sig": "dpr?: number",
+          "doc": "Device pixel ratio multiplier. (default: window.devicePixelRatio) || 1"
+        },
+        {
+          "sig": "enableWebGPU?: boolean",
+          "doc": "Attempt to initialize a secondary WebGPU canvas alongside WebGL2 when supported. (default: true)"
+        },
+        {
+          "sig": "webgpu?: WebGPUContextOptions",
+          "doc": "Optional WebGPU context options."
+        }
+      ]
+    },
+    {
       "kind": "type",
       "name": "EasingFn",
       "category": "animation",
@@ -3987,6 +4082,26 @@
           "doc": "Traverse curve in reverse (`1 -> 0`). Defaults to `false`."
         }
       ]
+    },
+    {
+      "kind": "const",
+      "name": "FORCE_KIND_ID",
+      "category": "particles",
+      "module": "particles/types",
+      "doc": "",
+      "example": "",
+      "signature": "Record<ForceFieldKind, number>",
+      "members": []
+    },
+    {
+      "kind": "type",
+      "name": "ForceFieldKind",
+      "category": "particles",
+      "module": "particles/types",
+      "doc": "",
+      "example": "",
+      "signature": "\"attractor\" | \"repulsor\" | \"vortex\" | \"turbulence\" | \"drag\" | \"gravity\" | \"wind\" | \"boxBounds\"",
+      "members": []
     },
     {
       "kind": "function",
@@ -4748,6 +4863,18 @@
       "signature": "",
       "members": [
         {
+          "sig": "beginComputePass?(descriptor?: {",
+          "doc": ""
+        },
+        {
+          "sig": "label?: string",
+          "doc": ""
+        },
+        {
+          "sig": "}): GPUComputePassEncoderLike",
+          "doc": ""
+        },
+        {
           "sig": "beginRenderPass(descriptor: {",
           "doc": ""
         },
@@ -4817,6 +4944,48 @@
         },
         {
           "sig": "finish(): unknown",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "GPUComputePassEncoderLike",
+      "category": "core",
+      "module": "core/WebGPUContext",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "setPipeline(pipeline: GPUComputePipelineLike): void",
+          "doc": ""
+        },
+        {
+          "sig": "setBindGroup(index: number, bindGroup: GPUBindGroupLike): void",
+          "doc": ""
+        },
+        {
+          "sig": "dispatchWorkgroups(workgroupCountX: number, workgroupCountY?: number, workgroupCountZ?: number): void",
+          "doc": ""
+        },
+        {
+          "sig": "end(): void",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "GPUComputePipelineLike",
+      "category": "core",
+      "module": "core/WebGPUContext",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "getBindGroupLayout(index: number): unknown",
           "doc": ""
         }
       ]
@@ -4948,6 +5117,10 @@
         },
         {
           "sig": "createRenderPipeline(descriptor: Record<string, unknown>): GPURenderPipelineLike",
+          "doc": ""
+        },
+        {
+          "sig": "createComputePipeline?(descriptor: Record<string, unknown>): GPUComputePipelineLike",
           "doc": ""
         },
         {
@@ -8123,6 +8296,398 @@
       "example": "",
       "signature": "(markup: string, options?: ParseSvgOptions): Group",
       "members": []
+    },
+    {
+      "kind": "type",
+      "name": "ParticleBackendMode",
+      "category": "particles",
+      "module": "particles/types",
+      "doc": "",
+      "example": "",
+      "signature": "\"auto\" | \"webgpu\" | \"webgl2\"",
+      "members": []
+    },
+    {
+      "kind": "type",
+      "name": "ParticleEmitterShape",
+      "category": "particles",
+      "module": "particles/types",
+      "doc": "",
+      "example": "",
+      "signature": "\"sphere\" | \"box\" | \"ring\" | \"point\"",
+      "members": []
+    },
+    {
+      "kind": "class",
+      "name": "ParticleForceField",
+      "category": "particles",
+      "module": "particles/types",
+      "doc": "Dynamic force field used by `ParticleSystem` (WebGPU compute shader & WebGL2 fallback). Supports live position/strength/radius tweaking and optional `target: Null` tracking.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "readonly kind: ForceFieldKind",
+          "doc": ""
+        },
+        {
+          "sig": "name: string",
+          "doc": ""
+        },
+        {
+          "sig": "position: [number, number, number]",
+          "doc": ""
+        },
+        {
+          "sig": "target: Node | null",
+          "doc": ""
+        },
+        {
+          "sig": "direction: [number, number, number]",
+          "doc": ""
+        },
+        {
+          "sig": "strength: number",
+          "doc": ""
+        },
+        {
+          "sig": "radius: number",
+          "doc": ""
+        },
+        {
+          "sig": "falloff: number",
+          "doc": ""
+        },
+        {
+          "sig": "boxSize: [number, number, number]",
+          "doc": ""
+        },
+        {
+          "sig": "enabled: boolean",
+          "doc": ""
+        },
+        {
+          "sig": "constructor(options: ParticleForceFieldOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "getWorldPosition(out?: [number, number, number]): [number, number, number]",
+          "doc": "Resolves the active world position (from `target` if attached, otherwise `this.position`)."
+        },
+        {
+          "sig": "setPosition(x: number, y: number, z?: number): this",
+          "doc": ""
+        },
+        {
+          "sig": "setDirection(x: number, y: number, z: number): this",
+          "doc": ""
+        },
+        {
+          "sig": "setStrength(strength: number): this",
+          "doc": ""
+        },
+        {
+          "sig": "setRadius(radius: number): this",
+          "doc": ""
+        },
+        {
+          "sig": "setEnabled(enabled: boolean): this",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "ParticleForceFieldOptions",
+      "category": "particles",
+      "module": "particles/types",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "kind: ForceFieldKind",
+          "doc": "Force behavior type."
+        },
+        {
+          "sig": "position?: [number, number, number]",
+          "doc": "Optional world-space center `[x, y, z]`. (default: [0,) 0, 0]"
+        },
+        {
+          "sig": "target?: Node | null",
+          "doc": "Optional scene `Node` / `Null` whose world position drives this force automatically."
+        },
+        {
+          "sig": "direction?: [number, number, number]",
+          "doc": "Direction vector for `\"vortex\"` (axis), `\"gravity\"`, or `\"wind\"`. (default: [0,) 1, 0]"
+        },
+        {
+          "sig": "strength?: number",
+          "doc": "Force intensity multiplier. (default: 120)"
+        },
+        {
+          "sig": "radius?: number",
+          "doc": "Influence radius in world units (0 = infinite / global force). (default: 420)"
+        },
+        {
+          "sig": "falloff?: number",
+          "doc": "Attenuation exponent (`1` = linear, `2` = smooth inverse square). (default: 1.5)"
+        },
+        {
+          "sig": "boxSize?: [number, number, number]",
+          "doc": "Box half-extents for `\"boxBounds\"` (defaults to `radius`)."
+        },
+        {
+          "sig": "enabled?: boolean",
+          "doc": "Toggle this force field on/off without removing it. (default: true)"
+        },
+        {
+          "sig": "name?: string",
+          "doc": "Optional human-readable name."
+        }
+      ]
+    },
+    {
+      "kind": "class",
+      "name": "ParticleSystem",
+      "category": "particles",
+      "module": "particles/ParticleSystem",
+      "doc": "High-performance 3D particle system with: - **WebGPU WGSL Compute Shader** path (`PARTICLE_COMPUTE_WGSL` + `PARTICLE_RENDER_WGSL`, zero CPU readback) - **Automatic WebGL2 instanced additive billboard fallback** (1 draw call, identical force-field physics) Supports up to 16 dynamic `ParticleForceField`s (`attractor`, `repulsor`, `vortex`, `turbulence`, `drag`, `gravity`, `wind`, `boxBounds`).",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "readonly count: number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly emitter: ParticleEmitterShape",
+          "doc": ""
+        },
+        {
+          "sig": "readonly origin: [number, number, number]",
+          "doc": ""
+        },
+        {
+          "sig": "readonly emitterRadius: number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly initialSpeed: number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly lifeRange: [number, number]",
+          "doc": ""
+        },
+        {
+          "sig": "readonly sizeRange: [number, number]",
+          "doc": ""
+        },
+        {
+          "sig": "readonly maxSpeed: number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly seed: number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly forces: ParticleForceField[]",
+          "doc": ""
+        },
+        {
+          "sig": "timeScale: number",
+          "doc": ""
+        },
+        {
+          "sig": "autoStep: boolean",
+          "doc": ""
+        },
+        {
+          "sig": "colorStart: [number, number, number, number]",
+          "doc": ""
+        },
+        {
+          "sig": "colorMid: [number, number, number, number]",
+          "doc": ""
+        },
+        {
+          "sig": "colorEnd: [number, number, number, number]",
+          "doc": ""
+        },
+        {
+          "sig": "constructor(options?: ParticleSystemOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "getActiveBackend(): \"webgpu\" | \"webgl2\"",
+          "doc": "Reports whether this instance is currently executing on WebGPU compute or WebGL2 instanced fallback."
+        },
+        {
+          "sig": "get time(): number",
+          "doc": "Current elapsed simulation time in seconds."
+        },
+        {
+          "sig": "addForce(field: ParticleForceField): this",
+          "doc": "Appends a force field to this particle system."
+        },
+        {
+          "sig": "removeForce(field: ParticleForceField): this",
+          "doc": "Removes a force field from this particle system."
+        },
+        {
+          "sig": "clearForces(): this",
+          "doc": "Removes all force fields."
+        },
+        {
+          "sig": "reset(): this",
+          "doc": "Deterministically re-initializes all particles from `seed`."
+        },
+        {
+          "sig": "step(dt: number, elapsedTime?: number): this",
+          "doc": "Advances particle physics by `dt` seconds (dispatches WebGPU compute shader when initialized, else CPU fallback)."
+        },
+        {
+          "sig": "initWebGPU(gpuCtx: WebGPUContext): boolean",
+          "doc": "Initializes real WebGPU compute & render pipelines when running on a WebGPU-capable device."
+        },
+        {
+          "sig": "renderWebGPU(viewProj: Matrix4, worldOpacity?: number, clearAlpha?: number): boolean",
+          "doc": "Renders particles directly from the GPU storage buffer onto a WebGPU canvas (zero CPU readback). Call after `initWebGPU()` and `step()`."
+        },
+        {
+          "sig": "getParticlesSnapshot(maxCount?: number): Array<{",
+          "doc": "Returns a lightweight read-only snapshot of the first `maxCount` particles (for testing / HUD inspection)."
+        },
+        {
+          "sig": "x: number",
+          "doc": ""
+        },
+        {
+          "sig": "y: number",
+          "doc": ""
+        },
+        {
+          "sig": "z: number",
+          "doc": ""
+        },
+        {
+          "sig": "vx: number",
+          "doc": ""
+        },
+        {
+          "sig": "vy: number",
+          "doc": ""
+        },
+        {
+          "sig": "vz: number",
+          "doc": ""
+        },
+        {
+          "sig": "age: number",
+          "doc": ""
+        },
+        {
+          "sig": "life: number",
+          "doc": ""
+        },
+        {
+          "sig": "}>",
+          "doc": ""
+        },
+        {
+          "sig": "draw(ctx: GLContext, model: Matrix4, viewProj: Matrix4, worldOpacity?: number): void",
+          "doc": ""
+        },
+        {
+          "sig": "dispose(): void",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "ParticleSystemOptions",
+      "category": "particles",
+      "module": "particles/types",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "count?: number",
+          "doc": "Number of particles to simulate (WebGPU compute handles 10k–250k+ easily). (default: 4096)"
+        },
+        {
+          "sig": "emitter?: ParticleEmitterShape",
+          "doc": "Emitter shape used on initialization and respawn. (default: \"sphere\")"
+        },
+        {
+          "sig": "origin?: [number, number, number]",
+          "doc": "Emitter center `[x, y, z]`. (default: [0,) 0, 0]"
+        },
+        {
+          "sig": "emitterRadius?: number",
+          "doc": "Emitter radius (or half-extents for `\"box\"`). (default: 260)"
+        },
+        {
+          "sig": "initialSpeed?: number",
+          "doc": "Initial random speed spread. (default: 45)"
+        },
+        {
+          "sig": "lifeRange?: [number, number]",
+          "doc": "Minimum/maximum particle lifetime in seconds. (default: [2.2,) 5.8]"
+        },
+        {
+          "sig": "sizeRange?: [number, number]",
+          "doc": "Minimum/maximum billboard size in world units. (default: [2.5,) 6.5]"
+        },
+        {
+          "sig": "colorStart?: string",
+          "doc": "Start color (slow / newborn particles). (default: \"#38bdf8\")"
+        },
+        {
+          "sig": "colorMid?: string",
+          "doc": "Mid-life / medium-speed color. (default: \"#818cf8\")"
+        },
+        {
+          "sig": "colorEnd?: string",
+          "doc": "Fast / peak-energy color. (default: \"#f472b6\")"
+        },
+        {
+          "sig": "timeScale?: number",
+          "doc": "Global simulation time scale. (default: 1.0)"
+        },
+        {
+          "sig": "maxSpeed?: number",
+          "doc": "Maximum particle speed clamp (prevents tunneling / explosions). (default: 650)"
+        },
+        {
+          "sig": "seed?: number",
+          "doc": "Deterministic PRNG seed. (default: 1337)"
+        },
+        {
+          "sig": "backend?: ParticleBackendMode",
+          "doc": "Preferred execution backend: `\"auto\"` (WebGPU compute when available, else WebGL2 instanced fallback). (default: \"auto\")"
+        },
+        {
+          "sig": "forces?: ParticleForceField[]",
+          "doc": "Initial force fields applied to this particle system."
+        },
+        {
+          "sig": "autoStep?: boolean",
+          "doc": "Automatically advance simulation inside `draw()` using real frame time. (default: false)"
+        },
+        {
+          "sig": "name?: string",
+          "doc": "Optional debug name."
+        },
+        {
+          "sig": "renderOrder?: number",
+          "doc": "Optional draw order. (default: 5)"
+        }
+      ]
     },
     {
       "kind": "function",
@@ -12972,7 +13537,7 @@
       "module": "core/WebGPUContext",
       "doc": "Standard WebGPU bit flags (avoids depending on global `GPUBufferUsage` / `GPUTextureUsage`).",
       "example": "",
-      "signature": "{ readonly VERTEX: 32",
+      "signature": "{ readonly COPY_SRC: 4",
       "members": []
     },
     {
@@ -13130,6 +13695,16 @@
           "doc": ""
         }
       ]
+    },
+    {
+      "kind": "const",
+      "name": "WebGPUShaderStage",
+      "category": "core",
+      "module": "core/WebGPUContext",
+      "doc": "",
+      "example": "",
+      "signature": "{ readonly VERTEX: 1",
+      "members": []
     },
     {
       "kind": "const",

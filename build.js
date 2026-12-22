@@ -33,6 +33,7 @@ const PAGES = [
   { file: "textures-and-fx", out: "textures-and-fx.html", title: "Textures, Blend & Shaders", section: "Textures, Glass & 3D" },
   { file: "glass-and-shaders", out: "glass-and-shaders.html", title: "GlassMaterial & Interactive Lab", section: "Textures, Glass & 3D" },
   { file: "procedural", out: "procedural.html", title: "Procedural Fields, Cloners & Null", section: "Textures, Glass & 3D" },
+  { file: "api-particles", out: "api-particles.html", title: "ParticleSystem", section: "API" },
   { file: "shapes-3d", out: "shapes-3d.html", title: "3D Mesh, Deform & Lights", section: "Textures, Glass & 3D" },
   { file: "lights", out: "lights.html", title: "Lights", section: "API" },
   { file: "api-spotlight", out: "api-spotlight.html", title: "SpotLight", section: "API" },
