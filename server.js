@@ -2,6 +2,7 @@ import fs from "node:fs";
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildApiIndex } from "./api-symbols.js";
 import { highlightCode, highlightHtmlCodeBlocks } from "./highlight.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -26,6 +27,9 @@ const PAGES = [
   { file: "glass-and-shaders", route: "glass-and-shaders", title: "GlassMaterial Lab", section: "Textures, Glass & 3D" },
   { file: "procedural", route: "procedural", title: "Procedural Fields, Cloners & Null", section: "Textures, Glass & 3D" },
   { file: "api-particles", route: "api-particles", title: "ParticleSystem", section: "API" },
+  { file: "api-physics", route: "api-physics", title: "Physics & Simulation", section: "API" },
+  { file: "api-distributions", route: "api-distributions", title: "Distributions & Symmetry", section: "API" },
+  { file: "api-surface-maps", route: "api-surface-maps", title: "Surface Maps", section: "API" },
   { file: "shapes-3d", route: "shapes-3d", title: "3D Mesh, Deform & Lights", section: "Textures, Glass & 3D" },
   { file: "lights", route: "lights", title: "Lights", section: "API" },
   { file: "api-spotlight", route: "api-spotlight", title: "SpotLight", section: "API" },
@@ -61,16 +65,20 @@ function renderPage(res, index) {
   const prevPage = index > 0 ? { title: PAGES[index - 1].title, href: hrefFor(PAGES[index - 1]) } : null;
   const nextPage = index < PAGES.length - 1 ? { title: PAGES[index + 1].title, href: hrefFor(PAGES[index + 1]) } : null;
 
+  const apiData = readApiData();
+  const apiIndex = buildApiIndex(apiData);
   res.render(
     `pages/${p.file}`,
     {
       activePage: p.file,
+      activeCategory: "",
       pageTitle: p.title,
       sectionName: p.section,
       hideSidebar: Boolean(p.hideSidebar),
       prevPage,
       nextPage,
-      apiData: readApiData(),
+      apiData,
+      apiIndex,
       highlight: highlightCode,
     },
     (err, html) => {
@@ -90,6 +98,37 @@ for (let i = 0; i < PAGES.length; i++) {
   app.get(`/${r}`, (_req, res) => renderPage(res, i));
   app.get(`/${r}.html`, (_req, res) => renderPage(res, i));
 }
+
+// Dynamic SSR routes for Motion Canvas-style per-symbol API pages: /api/<module>/<Symbol>
+app.get("/api/:category/:symbol", (req, res) => {
+  const apiData = readApiData();
+  const apiIndex = buildApiIndex(apiData);
+  const symName = String(req.params.symbol).replace(/\.html$/i, "");
+  const key = `${req.params.category}/${symName}`;
+  const sym = apiIndex.byRoute.get(key) ?? apiIndex.byName.get(symName);
+  if (!sym) return res.status(404).type("text/plain").send(`API symbol not found: ${key}`);
+
+  res.render(
+    "pages/api-symbol",
+    {
+      activePage: `sym:${sym.categorySlug}/${sym.name}`,
+      activeCategory: sym.categorySlug,
+      pageTitle: sym.name,
+      sectionName: "API",
+      hideSidebar: false,
+      prevPage: null,
+      nextPage: null,
+      symbol: sym,
+      apiData,
+      apiIndex,
+      highlight: highlightCode,
+    },
+    (err, html) => {
+      if (err) return res.status(500).type("text/plain").send(err.message);
+      res.type("html").send(highlightHtmlCodeBlocks(html));
+    },
+  );
+});
 
 app.use((_req, res) => {
   res.status(404).type("text/plain").send("Page not found");

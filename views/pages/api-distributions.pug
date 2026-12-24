@@ -1,0 +1,21 @@
+extends ../layout-api
+
+block content
+  +apiHeader(
+    "Distributions & Symmetry",
+    "module",
+    "packages/beast-canvas/src/procedural/",
+    "Deterministic spatial samplers (Fibonacci, weighted Scatter, Bridson Poisson Disk, Lloyd-relaxed Voronoi) plus symmetry, tessellation, frieze, wallpaper, and recursive modifiers."
+  )
+
+  +apiMethods([
+    ["sampleFibonacci", "(options?): Vec3[]", "Golden-angle phyllotaxis disk or 3D sphere (sphere3D: true)."],
+    ["sampleScatter", "(options?): Vec3[]", "Seeded weighted scatter with optional weight(pos) probability callback."],
+    ["samplePoissonDisk", "(options?): Vec3[]", "Bridson blue-noise sampling guaranteeing minDistance between points."],
+    ["sampleVoronoiCells", "(options?): VoronoiCell[]", "Deterministic Voronoi seeds with Lloyd relaxation and nearestDistance."],
+    ["SymmetryModifier", "new SymmetryModifier({ mode, folds })", "N-fold radial or X/Y/Z axis mirror symmetry modifier."],
+    ["generateTessellation", "(options?): Vec3[]", 'Tile centers for "square", "triangle", or "hex" tessellations.'],
+    ["FriezeModifier", "new FriezeModifier({ pattern, spacing })", '1D repeating frieze groups: "hop", "jump", "sidle", "spin".'],
+    ["generateWallpaperTransforms", "(options?)", '2D wallpaper symmetry groups: "p1", "p2", "pm", "p4m", "p6m".'],
+    ["RecursiveModifier", "new RecursiveModifier({ scaleDecay, rotationStep })", "Self-similar fractal scale decay and rotation modifier."],
+  ], "Samplers & Modifiers")

@@ -1,12 +1,13 @@
 {
-  "generatedAt": "2026-12-22T15:49:41.703Z",
-  "total": 476,
-  "documented": 249,
+  "generatedAt": "2026-12-23T09:39:42.085Z",
+  "total": 526,
+  "documented": 275,
   "categories": [
     "animation",
     "buffer",
     "core",
     "particles",
+    "physics",
     "procedural",
     "renderer",
     "scene",
@@ -534,7 +535,7 @@
       "kind": "type",
       "name": "BackendInstance",
       "category": "core",
-      "module": "core/backend",
+      "module": "core/engine",
       "doc": "",
       "example": "",
       "signature": "{ kind: \"webgl2\"",
@@ -544,7 +545,7 @@
       "kind": "interface",
       "name": "BackendOptions",
       "category": "core",
-      "module": "core/backend",
+      "module": "core/engine",
       "doc": "",
       "example": "",
       "signature": "",
@@ -985,6 +986,41 @@
       "example": "",
       "signature": "(scene: SceneView, opts?: TransitionOptions): ThreadGenerator",
       "members": []
+    },
+    {
+      "kind": "interface",
+      "name": "Boid",
+      "category": "physics",
+      "module": "physics/Flocking",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "x: number",
+          "doc": ""
+        },
+        {
+          "sig": "y: number",
+          "doc": ""
+        },
+        {
+          "sig": "z: number",
+          "doc": ""
+        },
+        {
+          "sig": "vx: number",
+          "doc": ""
+        },
+        {
+          "sig": "vy: number",
+          "doc": ""
+        },
+        {
+          "sig": "vz: number",
+          "doc": ""
+        }
+      ]
     },
     {
       "kind": "function",
@@ -1688,7 +1724,7 @@
       "module": "procedural/Cloner",
       "doc": "",
       "example": "",
-      "signature": "\"grid\" | \"line\" | \"circle\" | \"spiral\" | \"curve\" | \"random\" | \"custom\"",
+      "signature": "\"grid\" | \"line\" | \"circle\" | \"spiral\" | \"curve\" | \"random\" | \"fibonacci\" | \"scatter\" | \"poisson\" | \"voronoi\" | \"custom\"",
       "members": []
     },
     {
@@ -1774,11 +1810,23 @@
         },
         {
           "sig": "spread?: [number, number]",
-          "doc": "Random bounds `[width, height]` for `\"random\"` layout. (default: [800,) 500]"
+          "doc": "Random bounds `[width, height]` for `\"random\"`, `\"scatter\"`, `\"poisson\"`, `\"voronoi\"` layouts. (default: [800,) 500]"
+        },
+        {
+          "sig": "minDistance?: number",
+          "doc": "Minimum spacing for `\"poisson\"` layout. (default: 42)"
+        },
+        {
+          "sig": "fibonacci3D?: boolean",
+          "doc": "Generate 3D Fibonacci sphere points for `\"fibonacci\"` layout. (default: false)"
+        },
+        {
+          "sig": "relaxIterations?: number",
+          "doc": "Lloyd relaxation iterations for `\"voronoi\"` layout. (default: 2)"
         },
         {
           "sig": "seed?: number",
-          "doc": "Deterministic PRNG seed for `\"random\"` layout. (default: 1337)"
+          "doc": "Deterministic PRNG seed for `\"random\"`, `\"scatter\"`, `\"poisson\"`, `\"voronoi\"` layouts. (default: 1337)"
         },
         {
           "sig": "curvePoints?: Vec3[]",
@@ -1803,6 +1851,174 @@
         {
           "sig": "baseColor?: string",
           "doc": "Optional initial base color for instanced-only clones."
+        }
+      ]
+    },
+    {
+      "kind": "class",
+      "name": "Cloth",
+      "category": "physics",
+      "module": "physics/Cloth",
+      "doc": "Lightweight deterministic **Verlet Cloth** simulator with structural distance constraints, pinned vertices, gravity, and animated wind forces.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "readonly rows: number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly cols: number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly spacing: number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly points: ClothPoint[]",
+          "doc": ""
+        },
+        {
+          "sig": "readonly links: ClothLink[]",
+          "doc": ""
+        },
+        {
+          "sig": "damping: number",
+          "doc": ""
+        },
+        {
+          "sig": "iterations: number",
+          "doc": ""
+        },
+        {
+          "sig": "gravity: [number, number, number]",
+          "doc": ""
+        },
+        {
+          "sig": "wind: [number, number, number]",
+          "doc": ""
+        },
+        {
+          "sig": "constructor(options?: ClothOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "reset(pinTopRow?: boolean): this",
+          "doc": ""
+        },
+        {
+          "sig": "pin(row: number, col: number, pinned?: boolean): this",
+          "doc": ""
+        },
+        {
+          "sig": "setWind(x: number, y: number, z: number): this",
+          "doc": ""
+        },
+        {
+          "sig": "step(dt: number): this",
+          "doc": ""
+        },
+        {
+          "sig": "toPositionsArray(out?: Float32Array<ArrayBuffer>): Float32Array",
+          "doc": "Packs vertex positions into a flat `Float32Array` for `Mesh3D` rendering."
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "ClothLink",
+      "category": "physics",
+      "module": "physics/Cloth",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "a: number",
+          "doc": ""
+        },
+        {
+          "sig": "b: number",
+          "doc": ""
+        },
+        {
+          "sig": "restLength: number",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "ClothOptions",
+      "category": "physics",
+      "module": "physics/Cloth",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "rows?: number",
+          "doc": "Grid rows. (default: 12)"
+        },
+        {
+          "sig": "cols?: number",
+          "doc": "Grid columns. (default: 16)"
+        },
+        {
+          "sig": "spacing?: number",
+          "doc": "Rest spacing between adjacent cloth nodes. (default: 26)"
+        },
+        {
+          "sig": "damping?: number",
+          "doc": "Velocity damping factor (`0.95..0.999`). (default: 0.985)"
+        },
+        {
+          "sig": "iterations?: number",
+          "doc": "Constraint solver iterations per step. (default: 4)"
+        },
+        {
+          "sig": "pinTopRow?: boolean",
+          "doc": "Pin the top row automatically. (default: true)"
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "ClothPoint",
+      "category": "physics",
+      "module": "physics/Cloth",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "x: number",
+          "doc": ""
+        },
+        {
+          "sig": "y: number",
+          "doc": ""
+        },
+        {
+          "sig": "z: number",
+          "doc": ""
+        },
+        {
+          "sig": "px: number",
+          "doc": ""
+        },
+        {
+          "sig": "py: number",
+          "doc": ""
+        },
+        {
+          "sig": "pz: number",
+          "doc": ""
+        },
+        {
+          "sig": "pinned: boolean",
+          "doc": ""
         }
       ]
     },
@@ -1888,6 +2104,49 @@
         },
         {
           "sig": "padding?: number",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "CollisionBody",
+      "category": "physics",
+      "module": "physics/Collision",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "x: number",
+          "doc": ""
+        },
+        {
+          "sig": "y: number",
+          "doc": ""
+        },
+        {
+          "sig": "z?: number",
+          "doc": ""
+        },
+        {
+          "sig": "vx?: number",
+          "doc": ""
+        },
+        {
+          "sig": "vy?: number",
+          "doc": ""
+        },
+        {
+          "sig": "vz?: number",
+          "doc": ""
+        },
+        {
+          "sig": "radius: number",
+          "doc": ""
+        },
+        {
+          "sig": "mass?: number",
           "doc": ""
         }
       ]
@@ -2059,7 +2318,7 @@
       "kind": "class",
       "name": "Cone",
       "category": "shapes",
-      "module": "shapes/3D/Cone",
+      "module": "shapes/3D/Cylinder",
       "doc": "3D Cone primitive built on `Cylinder` (`radiusTop = 0`) with full Blinn-Phong lighting and Solid / Wireframe / Vertex / Normals view modes.",
       "example": "",
       "signature": "",
@@ -2074,7 +2333,7 @@
       "kind": "interface",
       "name": "ConeOptions",
       "category": "shapes",
-      "module": "shapes/3D/Cone",
+      "module": "shapes/3D/Cylinder",
       "doc": "",
       "example": "",
       "signature": "",
@@ -2355,7 +2614,7 @@
       "kind": "function",
       "name": "createBackend",
       "category": "core",
-      "module": "core/backend",
+      "module": "core/engine",
       "doc": "Creates either a **WebGL2** or **WebGPU** rendering backend (or automatically selects WebGPU with graceful WebGL2 fallback when `backend: \"auto\"`).",
       "example": "",
       "signature": "(target: HTMLCanvasElement | string, options?: BackendOptions): Promise<BackendInstance>",
@@ -3806,7 +4065,7 @@
       "kind": "type",
       "name": "FalloffFn",
       "category": "procedural",
-      "module": "procedural/falloff",
+      "module": "procedural/fields",
       "doc": "Reusable falloff curve mapping normalized influence `t ∈ [0, 1]` to `[0, 1]`.",
       "example": "",
       "signature": "(t: number) => number",
@@ -3816,7 +4075,7 @@
       "kind": "type",
       "name": "FalloffInput",
       "category": "procedural",
-      "module": "procedural/falloff",
+      "module": "procedural/fields",
       "doc": "",
       "example": "",
       "signature": "FalloffPreset | FalloffFn",
@@ -3826,7 +4085,7 @@
       "kind": "type",
       "name": "FalloffPreset",
       "category": "procedural",
-      "module": "procedural/falloff",
+      "module": "procedural/fields",
       "doc": "",
       "example": "",
       "signature": "\"linear\" | \"smooth\" | \"easeIn\" | \"easeOut\" | \"easeInOut\" | \"exponential\" | \"step\"",
@@ -3841,6 +4100,33 @@
       "example": "",
       "signature": "(x: number, y: number, seed?: number, octaves?: number, lacunarity?: number, persistence?: number): number",
       "members": []
+    },
+    {
+      "kind": "interface",
+      "name": "FibonacciOptions",
+      "category": "procedural",
+      "module": "procedural/distributions",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "count?: number",
+          "doc": "Number of points to generate. (default: 64)"
+        },
+        {
+          "sig": "radius?: number",
+          "doc": "Outer disk or sphere radius. (default: 260)"
+        },
+        {
+          "sig": "sphere3D?: boolean",
+          "doc": "Generate on a 3D unit sphere instead of a 2D phyllotaxis disk. (default: false)"
+        },
+        {
+          "sig": "plane?: \"xy\" | \"xz\"",
+          "doc": "Target plane for 2D disk layout (`\"xy\"` or `\"xz\"`). (default: \"xy\")"
+        }
+      ]
     },
     {
       "kind": "interface",
@@ -3963,6 +4249,237 @@
       "example": "",
       "signature": "(shape: Shape, amplitude?: number, duration?: number, cycles?: number): ThreadGenerator",
       "members": []
+    },
+    {
+      "kind": "interface",
+      "name": "FlockingOptions",
+      "category": "physics",
+      "module": "physics/Flocking",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "count?: number",
+          "doc": "Number of boids in the flock/swarm. (default: 80)"
+        },
+        {
+          "sig": "spread?: number",
+          "doc": "Initial spawn spread radius. (default: 260)"
+        },
+        {
+          "sig": "perceptionRadius?: number",
+          "doc": "Perception neighborhood radius. (default: 95)"
+        },
+        {
+          "sig": "separationRadius?: number",
+          "doc": "Minimum desired distance for separation. (default: 34)"
+        },
+        {
+          "sig": "separationWeight?: number",
+          "doc": "Separation steering weight. (default: 1.5)"
+        },
+        {
+          "sig": "alignmentWeight?: number",
+          "doc": "Alignment steering weight. (default: 1.0)"
+        },
+        {
+          "sig": "cohesionWeight?: number",
+          "doc": "Cohesion steering weight. (default: 0.9)"
+        },
+        {
+          "sig": "targetWeight?: number",
+          "doc": "Optional target seek weight (`0` = free flocking). (default: 0.35)"
+        },
+        {
+          "sig": "maxSpeed?: number",
+          "doc": "Maximum boid speed. (default: 220)"
+        },
+        {
+          "sig": "seed?: number",
+          "doc": "Deterministic PRNG seed. (default: 1337)"
+        }
+      ]
+    },
+    {
+      "kind": "class",
+      "name": "FlockingSystem",
+      "category": "physics",
+      "module": "physics/Flocking",
+      "doc": "Deterministic **Flocking / Swarming** (Reynolds Boids) solver supporting separation, alignment, cohesion, and optional moving target seeking.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "readonly boids: Boid[]",
+          "doc": ""
+        },
+        {
+          "sig": "perceptionRadius: number",
+          "doc": ""
+        },
+        {
+          "sig": "separationRadius: number",
+          "doc": ""
+        },
+        {
+          "sig": "separationWeight: number",
+          "doc": ""
+        },
+        {
+          "sig": "alignmentWeight: number",
+          "doc": ""
+        },
+        {
+          "sig": "cohesionWeight: number",
+          "doc": ""
+        },
+        {
+          "sig": "targetWeight: number",
+          "doc": ""
+        },
+        {
+          "sig": "maxSpeed: number",
+          "doc": ""
+        },
+        {
+          "sig": "target: [number, number, number] | null",
+          "doc": ""
+        },
+        {
+          "sig": "constructor(options?: FlockingOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "reset(): this",
+          "doc": ""
+        },
+        {
+          "sig": "setTarget(x: number, y: number, z?: number): this",
+          "doc": ""
+        },
+        {
+          "sig": "step(dt: number): this",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "FluidParticle",
+      "category": "physics",
+      "module": "physics/Fluid",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "x: number",
+          "doc": ""
+        },
+        {
+          "sig": "y: number",
+          "doc": ""
+        },
+        {
+          "sig": "vx: number",
+          "doc": ""
+        },
+        {
+          "sig": "vy: number",
+          "doc": ""
+        },
+        {
+          "sig": "density: number",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "class",
+      "name": "FluidSim2D",
+      "category": "physics",
+      "module": "physics/Fluid",
+      "doc": "Lightweight 2D **Fluid** (SPH-inspired pressure + viscosity) particle solver.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "readonly particles: FluidParticle[]",
+          "doc": ""
+        },
+        {
+          "sig": "smoothingRadius: number",
+          "doc": ""
+        },
+        {
+          "sig": "restDensity: number",
+          "doc": ""
+        },
+        {
+          "sig": "stiffness: number",
+          "doc": ""
+        },
+        {
+          "sig": "viscosity: number",
+          "doc": ""
+        },
+        {
+          "sig": "bounds: [number, number]",
+          "doc": ""
+        },
+        {
+          "sig": "gravityY: number",
+          "doc": ""
+        },
+        {
+          "sig": "constructor(options?: FluidSim2DOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "step(dt: number): this",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "FluidSim2DOptions",
+      "category": "physics",
+      "module": "physics/Fluid",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "count?: number",
+          "doc": "Number of fluid particles. (default: 120)"
+        },
+        {
+          "sig": "smoothingRadius?: number",
+          "doc": "Kernel smoothing radius. (default: 34)"
+        },
+        {
+          "sig": "restDensity?: number",
+          "doc": "Rest density target. (default: 2.2)"
+        },
+        {
+          "sig": "stiffness?: number",
+          "doc": "Pressure stiffness constant. (default: 180)"
+        },
+        {
+          "sig": "viscosity?: number",
+          "doc": "Viscosity damping. (default: 0.14)"
+        },
+        {
+          "sig": "bounds?: [number, number]",
+          "doc": "Half bounds `[halfW, halfH]`. (default: [300,) 220]"
+        },
+        {
+          "sig": "seed?: number",
+          "doc": "Deterministic seed. (default: 1337)"
+        }
+      ]
     },
     {
       "kind": "function",
@@ -4100,7 +4617,7 @@
       "module": "particles/types",
       "doc": "",
       "example": "",
-      "signature": "\"attractor\" | \"repulsor\" | \"vortex\" | \"turbulence\" | \"drag\" | \"gravity\" | \"wind\" | \"boxBounds\"",
+      "signature": "\"attractor\" | \"repulsor\" | \"vortex\" | \"turbulence\" | \"drag\" | \"gravity\" | \"wind\" | \"boxBounds\" | \"friction\"",
       "members": []
     },
     {
@@ -4294,6 +4811,151 @@
       ]
     },
     {
+      "kind": "class",
+      "name": "FriezeModifier",
+      "category": "procedural",
+      "module": "procedural/symmetry",
+      "doc": "Arranges items into classic 1D repeating **Frieze symmetry groups**.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "pattern: FriezePattern",
+          "doc": ""
+        },
+        {
+          "sig": "spacing: number",
+          "doc": ""
+        },
+        {
+          "sig": "amplitude: number",
+          "doc": ""
+        },
+        {
+          "sig": "enabled: boolean",
+          "doc": ""
+        },
+        {
+          "sig": "constructor(options?: {",
+          "doc": ""
+        },
+        {
+          "sig": "pattern?: FriezePattern",
+          "doc": ""
+        },
+        {
+          "sig": "spacing?: number",
+          "doc": ""
+        },
+        {
+          "sig": "amplitude?: number",
+          "doc": ""
+        },
+        {
+          "sig": "enabled?: boolean",
+          "doc": ""
+        },
+        {
+          "sig": "})",
+          "doc": ""
+        },
+        {
+          "sig": "evaluate(items: readonly ItemState[]): void",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "FriezePattern",
+      "category": "procedural",
+      "module": "procedural/symmetry",
+      "doc": "",
+      "example": "",
+      "signature": "\"hop\" | \"jump\" | \"sidle\" | \"spin\"",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "generateContourMap",
+      "category": "core",
+      "module": "core/surfaceMaps",
+      "doc": "Converts a heightfield into sharp **contour lines** (isolines, `0` = bg, `1` = line).",
+      "example": "",
+      "signature": "(height: Float32Array, width: number, heightPx: number, bands?: number, thickness?: number): SurfaceHeightMap",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "generateCracksMap",
+      "category": "core",
+      "module": "core/surfaceMaps",
+      "doc": "Generates a procedural Voronoi edge **cracks** grayscale heightfield (`0` = crack, `1` = surface).",
+      "example": "",
+      "signature": "(options?: SurfaceMapOptions & { cells?: number; }): SurfaceHeightMap",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "generateErosionMap",
+      "category": "core",
+      "module": "core/surfaceMaps",
+      "doc": "Generates an iteratively thermally eroded procedural heightfield.",
+      "example": "",
+      "signature": "(options?: SurfaceMapOptions & { iterations?: number; }): SurfaceHeightMap",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "generateFlowMap",
+      "category": "core",
+      "module": "core/surfaceMaps",
+      "doc": "Generates a curl-like RG **surface flow map** (`RGBA`) for UV advection/distortion shaders.",
+      "example": "",
+      "signature": "(options?: SurfaceMapOptions): Uint8ClampedArray",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "generateTessellation",
+      "category": "procedural",
+      "module": "procedural/symmetry",
+      "doc": "Generates tile centers for **square, triangle, or hexagonal tessellations**.",
+      "example": "",
+      "signature": "(options?: { pattern?: TessellationPattern; rows?: number; cols?: number; size?: number; }): Vec3[]",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "generateTopographicMap",
+      "category": "core",
+      "module": "core/surfaceMaps",
+      "doc": "Converts a heightfield into a color-banded **topographic map** (`RGBA`).",
+      "example": "",
+      "signature": "(height: Float32Array, width: number, heightPx: number, bands?: number): Uint8ClampedArray",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "generateWallpaperTransforms",
+      "category": "procedural",
+      "module": "procedural/symmetry",
+      "doc": "Generates fundamental-domain clone transforms for 2D **Wallpaper symmetry groups**.",
+      "example": "",
+      "signature": "(options?: { group?: WallpaperGroup; rows?: number; cols?: number; cellSize?: number; }): Array<",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "generateWeatheringMap",
+      "category": "core",
+      "module": "core/surfaceMaps",
+      "doc": "Generates a multi-octave procedural **weathering** / edge-wear mask (`[0..1]`).",
+      "example": "",
+      "signature": "(options?: SurfaceMapOptions): SurfaceHeightMap",
+      "members": []
+    },
+    {
       "kind": "type",
       "name": "GeometryModifierEntry",
       "category": "procedural",
@@ -4307,7 +4969,7 @@
       "kind": "type",
       "name": "GeometryModifierFn",
       "category": "procedural",
-      "module": "procedural/Modifier",
+      "module": "procedural/modifiers",
       "doc": "Reusable geometry modifier function (pairs directly with `bendMesh`, `twistMesh`, `waveMesh`, etc.).",
       "example": "",
       "signature": "(geometry: MeshGeometry, context: EvaluationContext) => MeshGeometry",
@@ -5645,6 +6307,16 @@
       "members": []
     },
     {
+      "kind": "function",
+      "name": "heightToNormalMap",
+      "category": "core",
+      "module": "core/surfaceMaps",
+      "doc": "Converts a grayscale heightfield (`[0..1]`) into a tangent-space RGB normal map (`RGBA`).",
+      "example": "",
+      "signature": "(height: Float32Array, width: number, heightPx: number, strength?: number): Uint8ClampedArray",
+      "members": []
+    },
+    {
       "kind": "type",
       "name": "ImageSource",
       "category": "shapes",
@@ -6086,7 +6758,7 @@
       "kind": "type",
       "name": "ItemModifierFn",
       "category": "procedural",
-      "module": "procedural/Modifier",
+      "module": "procedural/modifiers",
       "doc": "Reusable per-item property modifier function.",
       "example": "",
       "signature": "(item: ItemState, context: EvaluationContext) => void",
@@ -7194,6 +7866,14 @@
           "doc": "Convenience factory for a glowing emissive surface."
         },
         {
+          "sig": "scrollUV(vx: number, vy: number, dt: number): this",
+          "doc": "Convenience method for animating texture scrolling (e.g., water, energy, conveyors)."
+        },
+        {
+          "sig": "setUVOffset(u: number, v: number): this",
+          "doc": "Sets the material UV offset directly."
+        },
+        {
           "sig": "getEffectiveShininess(fallback?: number): number",
           "doc": "Effective Blinn-Phong shininess derived from `roughness` when `shininess` isn't explicitly set."
         },
@@ -7655,7 +8335,7 @@
       "kind": "class",
       "name": "Modifier",
       "category": "procedural",
-      "module": "procedural/Modifier",
+      "module": "procedural/modifiers",
       "doc": "Composable Modifier wrapping either a custom 3D geometry deformer or an item-state operation.",
       "example": "",
       "signature": "",
@@ -8525,6 +9205,10 @@
           "doc": "Reports whether this instance is currently executing on WebGPU compute or WebGL2 instanced fallback."
         },
         {
+          "sig": "hasWebGPU(): boolean",
+          "doc": "Returns `true` once `initWebGPU()` has succeeded and compute shaders are active."
+        },
+        {
           "sig": "get time(): number",
           "doc": "Current elapsed simulation time in seconds."
         },
@@ -8760,6 +9444,41 @@
       "members": []
     },
     {
+      "kind": "interface",
+      "name": "PoissonDiskOptions",
+      "category": "procedural",
+      "module": "procedural/distributions",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "spread?: [number, number]",
+          "doc": "Area `[width, height]` centered at origin. (default: [800,) 500]"
+        },
+        {
+          "sig": "minDistance?: number",
+          "doc": "Minimum distance between any two sampled points. (default: 42)"
+        },
+        {
+          "sig": "maxCount?: number",
+          "doc": "Maximum number of points to emit (0 = fill area). (default: 0)"
+        },
+        {
+          "sig": "attempts?: number",
+          "doc": "Candidate attempts per active point. (default: 20)"
+        },
+        {
+          "sig": "seed?: number",
+          "doc": "Deterministic PRNG seed. (default: 1337)"
+        },
+        {
+          "sig": "plane?: \"xy\" | \"xz\"",
+          "doc": "Target plane (`\"xy\"` or `\"xz\"`). (default: \"xy\")"
+        }
+      ]
+    },
+    {
       "kind": "function",
       "name": "popIn",
       "category": "animation",
@@ -8881,6 +9600,26 @@
           "doc": ""
         },
         {
+          "sig": "readonly embossSignal: Signal<number>",
+          "doc": ""
+        },
+        {
+          "sig": "readonly mirrorSignal: Signal<number>",
+          "doc": ""
+        },
+        {
+          "sig": "readonly kaleidoscopeSignal: Signal<number>",
+          "doc": ""
+        },
+        {
+          "sig": "readonly tileSignal: Signal<number>",
+          "doc": ""
+        },
+        {
+          "sig": "readonly infiniteZoomSignal: Signal<number>",
+          "doc": ""
+        },
+        {
           "sig": "readonly bloom: NumberSignal<this>",
           "doc": ""
         },
@@ -8973,6 +9712,26 @@
           "doc": ""
         },
         {
+          "sig": "readonly emboss: NumberSignal<this>",
+          "doc": ""
+        },
+        {
+          "sig": "readonly mirror: NumberSignal<this>",
+          "doc": ""
+        },
+        {
+          "sig": "readonly kaleidoscope: NumberSignal<this>",
+          "doc": ""
+        },
+        {
+          "sig": "readonly tile: NumberSignal<this>",
+          "doc": ""
+        },
+        {
+          "sig": "readonly infiniteZoom: NumberSignal<this>",
+          "doc": ""
+        },
+        {
           "sig": "constructor()",
           "doc": ""
         },
@@ -8987,10 +9746,6 @@
         {
           "sig": "static compositeMasked(ctx: GLContext, contentTex: WebGLTexture, maskTex: WebGLTexture, width: number, height: number, invertMask?: boolean): void",
           "doc": "Composites `contentTex` masked by `maskTex` alpha onto the currently bound draw target."
-        },
-        {
-          "sig": "apply(ctx: GLContext, sourceTex: WebGLTexture, width: number, height: number, timeSeconds: number, highQuality?: boolean, preserveAlpha?: boolean, bindScreen...",
-          "doc": "Runs the multi-pass separable post-processing & filter pipeline from `sourceTex`."
         }
       ]
     },
@@ -9387,6 +10142,110 @@
       ]
     },
     {
+      "kind": "class",
+      "name": "ReactionDiffusion",
+      "category": "physics",
+      "module": "physics/ReactionDiffusion",
+      "doc": "Deterministic Gray-Scott 2D **Reaction-Diffusion** solver outputting float fields or canvas textures.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "readonly width: number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly height: number",
+          "doc": ""
+        },
+        {
+          "sig": "dA: number",
+          "doc": ""
+        },
+        {
+          "sig": "dB: number",
+          "doc": ""
+        },
+        {
+          "sig": "feed: number",
+          "doc": ""
+        },
+        {
+          "sig": "kill: number",
+          "doc": ""
+        },
+        {
+          "sig": "constructor(options?: ReactionDiffusionOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "reset(): this",
+          "doc": ""
+        },
+        {
+          "sig": "step(iterations?: number, dt?: number): this",
+          "doc": ""
+        },
+        {
+          "sig": "sample(x: number, y: number): number",
+          "doc": "Samples the normalized chemical concentration `(A - B)` at pixel `(x, y)`."
+        },
+        {
+          "sig": "toRGBA(): Uint8ClampedArray",
+          "doc": "Returns grayscale RGBA pixel bytes suitable for `ImageData` or WebGL2 texture upload."
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "ReactionDiffusionOptions",
+      "category": "physics",
+      "module": "physics/ReactionDiffusion",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "width?: number",
+          "doc": "Grid width. (default: 64)"
+        },
+        {
+          "sig": "height?: number",
+          "doc": "Grid height. (default: 64)"
+        },
+        {
+          "sig": "preset?: ReactionDiffusionPreset",
+          "doc": "Pattern preset (`\"coral\" | \"mitosis\" | \"mazes\" | \"spots\"`). (default: \"coral\")"
+        },
+        {
+          "sig": "dA?: number",
+          "doc": "Diffusion rate A. (default: 1.0)"
+        },
+        {
+          "sig": "dB?: number",
+          "doc": "Diffusion rate B. (default: 0.5)"
+        },
+        {
+          "sig": "feed?: number",
+          "doc": "Custom feed rate override."
+        },
+        {
+          "sig": "kill?: number",
+          "doc": "Custom kill rate override."
+        }
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "ReactionDiffusionPreset",
+      "category": "physics",
+      "module": "physics/ReactionDiffusion",
+      "doc": "",
+      "example": "",
+      "signature": "\"coral\" | \"mitosis\" | \"mazes\" | \"spots\"",
+      "members": []
+    },
+    {
       "kind": "function",
       "name": "recomputeNormals",
       "category": "shapes",
@@ -9459,6 +10318,61 @@
         {
           "sig": "radius?: SignalProp<number>",
           "doc": "Corner radius in world/CSS units or reactive getter `() => ...` (`0` = sharp corners, defaults to `0`)."
+        }
+      ]
+    },
+    {
+      "kind": "class",
+      "name": "RecursiveModifier",
+      "category": "procedural",
+      "module": "procedural/symmetry",
+      "doc": "Applies self-similar **Recursive Repetition** (fractal scale decay + rotation step).",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "scaleDecay: number",
+          "doc": ""
+        },
+        {
+          "sig": "rotationStep: number",
+          "doc": ""
+        },
+        {
+          "sig": "offsetStep: Partial<Vec3>",
+          "doc": ""
+        },
+        {
+          "sig": "enabled: boolean",
+          "doc": ""
+        },
+        {
+          "sig": "constructor(options?: {",
+          "doc": ""
+        },
+        {
+          "sig": "scaleDecay?: number",
+          "doc": ""
+        },
+        {
+          "sig": "rotationStep?: number",
+          "doc": ""
+        },
+        {
+          "sig": "offsetStep?: Partial<Vec3>",
+          "doc": ""
+        },
+        {
+          "sig": "enabled?: boolean",
+          "doc": ""
+        },
+        {
+          "sig": "})",
+          "doc": ""
+        },
+        {
+          "sig": "evaluate(items: readonly ItemState[]): void",
+          "doc": ""
         }
       ]
     },
@@ -9883,10 +10797,30 @@
       "kind": "function",
       "name": "resolveBackend",
       "category": "core",
-      "module": "core/backend",
+      "module": "core/engine",
       "doc": "Resolves a `GraphicsBackend` preference synchronously to `\"webgl2\"` or `\"webgpu\"`.",
       "example": "",
       "signature": "(preference?: GraphicsBackend): ActiveBackend",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "resolveBoxBounds",
+      "category": "physics",
+      "module": "physics/Collision",
+      "doc": "Clamps a body inside centered axis-aligned box half-extents with bounce & friction.",
+      "example": "",
+      "signature": "(body: CollisionBody, halfW: number, halfH: number, restitution?: number, friction?: number): void",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "resolveCircleCollisions",
+      "category": "physics",
+      "module": "physics/Collision",
+      "doc": "Separates overlapping 2D circles and optionally bounces their velocities. Returns the number of collision pairs resolved.",
+      "example": "",
+      "signature": "(bodies: CollisionBody[], restitution?: number): number",
       "members": []
     },
     {
@@ -9912,10 +10846,20 @@
       "kind": "function",
       "name": "resolveFalloff",
       "category": "procedural",
-      "module": "procedural/falloff",
+      "module": "procedural/fields",
       "doc": "Resolves a named falloff preset or custom function into a callable `FalloffFn`.",
       "example": "",
       "signature": "(input?: FalloffInput): FalloffFn",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "resolveSphereCollisions",
+      "category": "physics",
+      "module": "physics/Collision",
+      "doc": "Separates overlapping 3D spheres and applies elastic impulse if velocities exist.",
+      "example": "",
+      "signature": "(bodies: CollisionBody[], restitution?: number): number",
       "members": []
     },
     {
@@ -9957,6 +10901,167 @@
       "example": "",
       "signature": "[number, number, number, number]",
       "members": []
+    },
+    {
+      "kind": "class",
+      "name": "RigidBody",
+      "category": "physics",
+      "module": "physics/RigidBody",
+      "doc": "Simple 2D/3D kinematic **RigidBody** with mass, velocity, restitution, friction, and spin.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "x: number",
+          "doc": ""
+        },
+        {
+          "sig": "y: number",
+          "doc": ""
+        },
+        {
+          "sig": "z: number",
+          "doc": ""
+        },
+        {
+          "sig": "vx: number",
+          "doc": ""
+        },
+        {
+          "sig": "vy: number",
+          "doc": ""
+        },
+        {
+          "sig": "vz: number",
+          "doc": ""
+        },
+        {
+          "sig": "radius: number",
+          "doc": ""
+        },
+        {
+          "sig": "mass: number",
+          "doc": ""
+        },
+        {
+          "sig": "restitution: number",
+          "doc": ""
+        },
+        {
+          "sig": "friction: number",
+          "doc": ""
+        },
+        {
+          "sig": "rotation: number",
+          "doc": ""
+        },
+        {
+          "sig": "angularVelocity: number",
+          "doc": ""
+        },
+        {
+          "sig": "isStatic: boolean",
+          "doc": ""
+        },
+        {
+          "sig": "constructor(options?: RigidBodyOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "applyImpulse(ix: number, iy: number, iz?: number): this",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "RigidBodyOptions",
+      "category": "physics",
+      "module": "physics/RigidBody",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "x?: number",
+          "doc": ""
+        },
+        {
+          "sig": "y?: number",
+          "doc": ""
+        },
+        {
+          "sig": "z?: number",
+          "doc": ""
+        },
+        {
+          "sig": "vx?: number",
+          "doc": ""
+        },
+        {
+          "sig": "vy?: number",
+          "doc": ""
+        },
+        {
+          "sig": "vz?: number",
+          "doc": ""
+        },
+        {
+          "sig": "radius?: number",
+          "doc": ""
+        },
+        {
+          "sig": "mass?: number",
+          "doc": ""
+        },
+        {
+          "sig": "restitution?: number",
+          "doc": ""
+        },
+        {
+          "sig": "friction?: number",
+          "doc": ""
+        },
+        {
+          "sig": "angularVelocity?: number",
+          "doc": ""
+        },
+        {
+          "sig": "isStatic?: boolean",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "class",
+      "name": "RigidBodyWorld",
+      "category": "physics",
+      "module": "physics/RigidBody",
+      "doc": "Container stepping multiple `RigidBody` objects with gravity, bounce, and sphere collisions.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "readonly bodies: RigidBody[]",
+          "doc": ""
+        },
+        {
+          "sig": "gravity: [number, number, number]",
+          "doc": ""
+        },
+        {
+          "sig": "bounds: [number, number] | null",
+          "doc": ""
+        },
+        {
+          "sig": "add(...bodies: RigidBody[]): this",
+          "doc": ""
+        },
+        {
+          "sig": "step(dt: number): this",
+          "doc": ""
+        }
+      ]
     },
     {
       "kind": "class",
@@ -10003,12 +11108,52 @@
     },
     {
       "kind": "function",
+      "name": "sampleFibonacci",
+      "category": "procedural",
+      "module": "procedural/distributions",
+      "doc": "Generates evenly spaced golden-angle Fibonacci spiral points (2D disk or 3D sphere).",
+      "example": "",
+      "signature": "(options?: FibonacciOptions): Vec3[]",
+      "members": []
+    },
+    {
+      "kind": "function",
       "name": "sampleMetaballField",
       "category": "shapes",
       "module": "shapes/transform/pathOps",
       "doc": "Evaluates a smooth 2D metaball implicit scalar field (`>= 1` means inside the merged surface).",
       "example": "",
       "signature": "(x: number, y: number, balls: readonly Metaball2D[]): number",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "samplePoissonDisk",
+      "category": "procedural",
+      "module": "procedural/distributions",
+      "doc": "Deterministic Bridson-style **Poisson Disk** blue-noise sampling. Guarantees no two points are closer than `minDistance`.",
+      "example": "",
+      "signature": "(options?: PoissonDiskOptions): Vec3[]",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "sampleScatter",
+      "category": "procedural",
+      "module": "procedural/distributions",
+      "doc": "Deterministic weighted scatter across a 2D/3D box volume.",
+      "example": "",
+      "signature": "(options?: ScatterOptions): Vec3[]",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "sampleVoronoiCells",
+      "category": "procedural",
+      "module": "procedural/distributions",
+      "doc": "Generates deterministic **Voronoi cell seeds** with optional Lloyd relaxation, returning each cell's relaxed centroid and nearest-neighbor distance.",
+      "example": "",
+      "signature": "(options?: VoronoiOptions): VoronoiCell[]",
       "members": []
     },
     {
@@ -10051,6 +11196,37 @@
         {
           "sig": "})",
           "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "ScatterOptions",
+      "category": "procedural",
+      "module": "procedural/distributions",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "count?: number",
+          "doc": "Desired number of scattered points. (default: 64)"
+        },
+        {
+          "sig": "spread?: [number, number] | [number, number, number]",
+          "doc": "Bounds `[width, height, depth?]` centered at origin. (default: [800,) 500, 0]"
+        },
+        {
+          "sig": "seed?: number",
+          "doc": "Deterministic PRNG seed. (default: 1337)"
+        },
+        {
+          "sig": "weight?: (pos: Vec3) => number",
+          "doc": "Optional density probability callback returning `[0..1]` for weighted rejection sampling."
+        },
+        {
+          "sig": "plane?: \"xy\" | \"xz\"",
+          "doc": "Target plane when depth is 0 (`\"xy\"` or `\"xz\"`). (default: \"xy\")"
         }
       ]
     },
@@ -10247,6 +11423,46 @@
         {
           "sig": "remove(shape: Shape): SceneView",
           "doc": "Removes a shape from the scene root."
+        },
+        {
+          "sig": "transition(kind: TransitionKind, opts?: TransitionOptions): ThreadGenerator",
+          "doc": "Runs any built-in scene transition by name (`\"fade\"`, `\"slide\"`, `\"wipe\"`, etc.)."
+        },
+        {
+          "sig": "fadeTransition(opts?: TransitionOptions): ThreadGenerator",
+          "doc": "Smoothly fades the scene in from or out to a solid color curtain."
+        },
+        {
+          "sig": "slideTransition(opts?: TransitionOptions): ThreadGenerator",
+          "doc": "Slides a solid color curtain across the scene."
+        },
+        {
+          "sig": "wipeTransition(opts?: TransitionOptions): ThreadGenerator",
+          "doc": "Linear edge wipe transition."
+        },
+        {
+          "sig": "irisTransition(opts?: TransitionOptions): ThreadGenerator",
+          "doc": "Circular iris reveal/close transition."
+        },
+        {
+          "sig": "flashTransition(opts?: TransitionOptions): ThreadGenerator",
+          "doc": "Quick bright flash transition."
+        },
+        {
+          "sig": "zoomTransition(opts?: TransitionOptions): ThreadGenerator",
+          "doc": "Camera zoom transition."
+        },
+        {
+          "sig": "glitchTransition(opts?: TransitionOptions): ThreadGenerator",
+          "doc": "Glitch post-process transition."
+        },
+        {
+          "sig": "blurTransition(opts?: TransitionOptions): ThreadGenerator",
+          "doc": "Blur post-process transition."
+        },
+        {
+          "sig": "pixelateTransition(opts?: TransitionOptions): ThreadGenerator",
+          "doc": "Pixelate post-process transition."
         }
       ]
     },
@@ -10898,6 +12114,131 @@
       "example": "",
       "signature": "(scene: SceneView, opts?: TransitionOptions): ThreadGenerator",
       "members": []
+    },
+    {
+      "kind": "class",
+      "name": "SoftBody",
+      "category": "physics",
+      "module": "physics/SoftBody",
+      "doc": "Lightweight 2D Verlet **SoftBody** ring with structural edge constraints and pressure.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "readonly nodes: SoftNode[]",
+          "doc": ""
+        },
+        {
+          "sig": "readonly restEdge: number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly radius: number",
+          "doc": ""
+        },
+        {
+          "sig": "iterations: number",
+          "doc": ""
+        },
+        {
+          "sig": "damping: number",
+          "doc": ""
+        },
+        {
+          "sig": "pressure: number",
+          "doc": ""
+        },
+        {
+          "sig": "gravityY: number",
+          "doc": ""
+        },
+        {
+          "sig": "floorY: number",
+          "doc": ""
+        },
+        {
+          "sig": "constructor(options?: SoftBodyOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "step(dt: number): this",
+          "doc": ""
+        },
+        {
+          "sig": "getOutline(): Array<{",
+          "doc": ""
+        },
+        {
+          "sig": "x: number",
+          "doc": ""
+        },
+        {
+          "sig": "y: number",
+          "doc": ""
+        },
+        {
+          "sig": "}>",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "SoftBodyOptions",
+      "category": "physics",
+      "module": "physics/SoftBody",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "segments?: number",
+          "doc": "Number of ring vertices. (default: 18)"
+        },
+        {
+          "sig": "radius?: number",
+          "doc": "Rest radius of the soft body ring. (default: 80)"
+        },
+        {
+          "sig": "iterations?: number",
+          "doc": "Edge spring stiffness iterations per step. (default: 5)"
+        },
+        {
+          "sig": "damping?: number",
+          "doc": "Velocity damping (`0.95..0.999`). (default: 0.985)"
+        },
+        {
+          "sig": "pressure?: number",
+          "doc": "Internal pressure pushing outward. (default: 0.35)"
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "SoftNode",
+      "category": "physics",
+      "module": "physics/SoftBody",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "x: number",
+          "doc": ""
+        },
+        {
+          "sig": "y: number",
+          "doc": ""
+        },
+        {
+          "sig": "px: number",
+          "doc": ""
+        },
+        {
+          "sig": "py: number",
+          "doc": ""
+        }
+      ]
     },
     {
       "kind": "type",
@@ -11619,6 +12960,56 @@
       "members": []
     },
     {
+      "kind": "interface",
+      "name": "SurfaceHeightMap",
+      "category": "core",
+      "module": "core/surfaceMaps",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "readonly width: number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly height: number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly data: Float32Array",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "SurfaceMapOptions",
+      "category": "core",
+      "module": "core/surfaceMaps",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "width?: number",
+          "doc": "Map width in pixels. (default: 128)"
+        },
+        {
+          "sig": "height?: number",
+          "doc": "Map height in pixels. (default: 128)"
+        },
+        {
+          "sig": "seed?: number",
+          "doc": "Deterministic PRNG seed. (default: 1337)"
+        },
+        {
+          "sig": "scale?: number",
+          "doc": "Noise frequency scale. (default: 4)"
+        }
+      ]
+    },
+    {
       "kind": "type",
       "name": "SurfaceTextureInput",
       "category": "shapes",
@@ -11885,6 +13276,63 @@
       ]
     },
     {
+      "kind": "type",
+      "name": "SymmetryAxis",
+      "category": "procedural",
+      "module": "procedural/symmetry",
+      "doc": "",
+      "example": "",
+      "signature": "\"x\" | \"y\" | \"z\" | \"radial\"",
+      "members": []
+    },
+    {
+      "kind": "class",
+      "name": "SymmetryModifier",
+      "category": "procedural",
+      "module": "procedural/symmetry",
+      "doc": "Applies **N-fold radial or axis mirror symmetry** across `items`.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "mode: SymmetryAxis",
+          "doc": ""
+        },
+        {
+          "sig": "folds: number",
+          "doc": ""
+        },
+        {
+          "sig": "enabled: boolean",
+          "doc": ""
+        },
+        {
+          "sig": "constructor(options?: {",
+          "doc": ""
+        },
+        {
+          "sig": "mode?: SymmetryAxis",
+          "doc": ""
+        },
+        {
+          "sig": "folds?: number",
+          "doc": ""
+        },
+        {
+          "sig": "enabled?: boolean",
+          "doc": ""
+        },
+        {
+          "sig": "})",
+          "doc": ""
+        },
+        {
+          "sig": "evaluate(items: readonly ItemState[]): void",
+          "doc": ""
+        }
+      ]
+    },
+    {
       "kind": "function",
       "name": "syncItemsToInstancedMesh",
       "category": "procedural",
@@ -11932,6 +13380,16 @@
           "doc": "Whether the thread has finished or been cancelled."
         }
       ]
+    },
+    {
+      "kind": "type",
+      "name": "TessellationPattern",
+      "category": "procedural",
+      "module": "procedural/symmetry",
+      "doc": "",
+      "example": "",
+      "signature": "\"square\" | \"triangle\" | \"hex\"",
+      "members": []
     },
     {
       "kind": "class",
@@ -13387,6 +14845,64 @@
       "members": []
     },
     {
+      "kind": "interface",
+      "name": "VoronoiCell",
+      "category": "procedural",
+      "module": "procedural/distributions",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "index: number",
+          "doc": ""
+        },
+        {
+          "sig": "seed: Vec3",
+          "doc": ""
+        },
+        {
+          "sig": "centroid: Vec3",
+          "doc": ""
+        },
+        {
+          "sig": "nearestDistance: number",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "VoronoiOptions",
+      "category": "procedural",
+      "module": "procedural/distributions",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "count?: number",
+          "doc": "Number of Voronoi cells. (default: 24)"
+        },
+        {
+          "sig": "spread?: [number, number]",
+          "doc": "Bounds `[width, height]` centered at origin. (default: [800,) 500]"
+        },
+        {
+          "sig": "relaxIterations?: number",
+          "doc": "Lloyd relaxation iterations for more even organic cells. (default: 2)"
+        },
+        {
+          "sig": "seed?: number",
+          "doc": "Deterministic PRNG seed. (default: 1337)"
+        },
+        {
+          "sig": "plane?: \"xy\" | \"xz\"",
+          "doc": "Target plane (`\"xy\"` or `\"xz\"`). (default: \"xy\")"
+        }
+      ]
+    },
+    {
       "kind": "function",
       "name": "waitFor",
       "category": "animation",
@@ -13404,6 +14920,16 @@
       "doc": "Motion Canvas-style named timeline event: ```ts yield* animationOne(); yield* waitUntil(\"event\"); yield* animationTwo(); ``` Registers `\"event\"` on the timeline so you can drag its marker to adjust timing.",
       "example": "",
       "signature": "(eventName: string): ThreadGenerator",
+      "members": []
+    },
+    {
+      "kind": "type",
+      "name": "WallpaperGroup",
+      "category": "procedural",
+      "module": "procedural/symmetry",
+      "doc": "",
+      "example": "",
+      "signature": "\"p1\" | \"p2\" | \"pm\" | \"p4m\" | \"p6m\"",
       "members": []
     },
     {

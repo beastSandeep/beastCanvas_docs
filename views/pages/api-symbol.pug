@@ -1,0 +1,91 @@
+extends ../layout-api.pug
+
+block content
+  - var badgeColors = { class: "bg-sky-500/15 text-sky-400 border-sky-500/30", interface: "bg-amber-500/15 text-amber-400 border-amber-500/30", function: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30", type: "bg-violet-500/15 text-violet-400 border-violet-500/30", const: "bg-rose-500/15 text-rose-400 border-rose-500/30" }
+  - var badgeCls = badgeColors[symbol.kind] || "bg-slate-500/15 text-slate-300 border-slate-500/30"
+
+  nav(class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mb-5 font-mono")
+    a(href="/api" class="hover:text-sky-400 transition") API
+    span /
+    span(class="text-slate-400") #{symbol.categorySlug}
+    span /
+    span(class="text-slate-200 font-semibold") #{symbol.name}
+
+  header(class="mb-8 pb-6 border-b border-slate-200 dark:border-[#242936]")
+    div(class="flex flex-wrap items-center gap-3 mb-3")
+      span(class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border " + badgeCls) #{symbol.kind}
+      if symbol.module
+        span(class="text-xs font-mono text-slate-500 dark:text-slate-400") src/#{symbol.module}.ts
+
+    h1(class="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white font-mono") #{symbol.name}
+
+    if symbol.doc
+      p(class="mt-4 text-[15px] leading-7 text-slate-600 dark:text-slate-300") #{symbol.doc}
+    else
+      p(class="mt-4 text-sm italic text-slate-500 dark:text-slate-400") Exported #{symbol.kind} from src/#{symbol.module}.ts.
+
+  section(class="mb-8")
+    h2(class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2") Import
+    pre(class="rounded-xl border border-slate-200 dark:border-[#262b38] bg-[#0e1117] text-slate-200 p-4 text-[13px] font-mono overflow-x-auto")
+      code(class="language-ts") import { #{symbol.name} } from "beast-canvas";
+
+  if symbol.signature
+    section(class="mb-8")
+      h2(class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2") Signature
+      pre(class="rounded-xl border border-slate-200 dark:border-[#262b38] bg-[#0e1117] text-slate-200 p-4 text-[13px] font-mono overflow-x-auto")
+        code(class="language-ts") #{symbol.signature}
+
+  if symbol.related && symbol.related.length
+    section(class="mb-8")
+      h2(class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2") Related
+      div(class="flex flex-wrap gap-2")
+        each rel in symbol.related
+          a(
+            href=rel.route
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-[#2a3040] bg-white dark:bg-[#171b24] hover:border-sky-400 text-xs font-mono text-sky-500 dark:text-sky-400 transition"
+          )
+            span(class="text-[10px] uppercase text-slate-400") #{rel.kind}
+            span #{rel.name}
+
+  if symbol.constructors && symbol.constructors.length
+    section(class="mb-10")
+      h2(class="text-lg font-bold text-slate-900 dark:text-white mb-3 pb-2 border-b border-slate-200 dark:border-[#242936]") Constructor
+      div(class="space-y-3")
+        each m in symbol.constructors
+          div(class="rounded-xl border border-slate-200 dark:border-[#242936] bg-white dark:bg-[#161a23] p-4")
+            pre(class="text-[13px] font-mono text-slate-900 dark:text-slate-100 overflow-x-auto")
+              code(class="language-ts") #{m.sig}
+            if m.doc
+              p(class="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-6") #{m.doc}
+
+  if symbol.properties && symbol.properties.length
+    section(class="mb-10")
+      h2(class="text-lg font-bold text-slate-900 dark:text-white mb-3 pb-2 border-b border-slate-200 dark:border-[#242936]") Properties
+      div(class="overflow-x-auto rounded-xl border border-slate-200 dark:border-[#242936]")
+        table(class="w-full text-left border-collapse text-sm")
+          thead(class="bg-slate-100 dark:bg-[#1a1f2b] text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400")
+            tr
+              th(class="px-4 py-2.5 font-semibold") Property
+              th(class="px-4 py-2.5 font-semibold") Description
+          tbody(class="divide-y divide-slate-200 dark:divide-[#242936] bg-white dark:bg-[#141821]")
+            each m in symbol.properties
+              tr
+                td(class="px-4 py-2.5 font-mono text-[12.5px] text-sky-600 dark:text-sky-300 align-top whitespace-nowrap") #{m.sig}
+                td(class="px-4 py-2.5 text-slate-600 dark:text-slate-300 text-[13px] leading-6") #{m.doc || "—"}
+
+  if symbol.methods && symbol.methods.length
+    section(class="mb-10")
+      h2(class="text-lg font-bold text-slate-900 dark:text-white mb-3 pb-2 border-b border-slate-200 dark:border-[#242936]") Methods
+      div(class="space-y-3")
+        each m in symbol.methods
+          div(class="rounded-xl border border-slate-200 dark:border-[#242936] bg-white dark:bg-[#161a23] p-4")
+            pre(class="text-[13px] font-mono text-slate-900 dark:text-slate-100 overflow-x-auto")
+              code(class="language-ts") #{m.sig}
+            if m.doc
+              p(class="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-6") #{m.doc}
+
+  if symbol.example
+    section(class="mb-10")
+      h2(class="text-lg font-bold text-slate-900 dark:text-white mb-3 pb-2 border-b border-slate-200 dark:border-[#242936]") Example
+      pre(class="rounded-xl border border-slate-200 dark:border-[#262b38] bg-[#0e1117] text-slate-200 p-4 text-[13px] font-mono overflow-x-auto")
+        code(class="language-ts") #{symbol.example}

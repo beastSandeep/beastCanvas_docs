@@ -1,0 +1,21 @@
+extends ../layout-api
+
+block content
+  +apiHeader(
+    "Surface Maps",
+    "module",
+    "packages/beast-canvas/src/core/surfaceMaps.ts",
+    "Procedural surface height, normal, erosion, cracks, weathering, contour, topographic, and flow map generators, plus Material.scrollUV() and Material.setUVOffset()."
+  )
+
+  +apiMethods([
+    ["heightToNormalMap", "(height, width, heightPx, strength = 2): Uint8ClampedArray", "Converts any [0..1] heightfield into a tangent-space RGB normal map."],
+    ["generateCracksMap", "(options?): SurfaceHeightMap", "Voronoi edge cracks grayscale heightfield."],
+    ["generateErosionMap", "(options?): SurfaceHeightMap", "Iterative thermal/hydraulic heightfield erosion."],
+    ["generateWeatheringMap", "(options?): SurfaceHeightMap", "Multi-octave wear and streak mask."],
+    ["generateContourMap", "(height, w, h, bands = 10, thickness = 0.08)", "Crisp isoline contour bands from a heightfield."],
+    ["generateTopographicMap", "(height, w, h, bands = 10): Uint8ClampedArray", "Color-banded elevation map with darkened contour isolines."],
+    ["generateFlowMap", "(options?): Uint8ClampedArray", "Curl-like RG flow map for UV advection shaders."],
+    ["Material.scrollUV", "(vx, vy, dt): this", "Scrolls Material uvOffset smoothly for animated water, energy, or belts."],
+    ["Material.setUVOffset", "(u, v): this", "Sets Material uvOffset directly."],
+  ], "Functions & Material Helpers")

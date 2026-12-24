@@ -1,0 +1,21 @@
+extends ../layout-api
+
+block content
+  +apiHeader(
+    "Physics & Simulation",
+    "module",
+    "packages/beast-canvas/src/physics/",
+    "Lightweight, deterministic physics solvers: circle/sphere/box collision, Reynolds Boids flocking, Verlet cloth, soft-body rings, rigid bodies, SPH-style 2D fluid, and Gray-Scott reaction-diffusion."
+  )
+
+  +apiMethods([
+    ["resolveCircleCollisions", "(bodies: CollisionBody[], restitution = 0.7): number", "Separates overlapping 2D circles and applies elastic impulse."],
+    ["resolveSphereCollisions", "(bodies: CollisionBody[], restitution = 0.65): number", "Separates overlapping 3D spheres and applies elastic impulse."],
+    ["resolveBoxBounds", "(body, halfW, halfH, restitution = 0.7, friction = 0.08): void", "Clamps a body inside centered bounds with bounce and friction."],
+    ["FlockingSystem", "new FlockingSystem(options?)", "Boids solver: separation, alignment, cohesion, setTarget(), step(dt)."],
+    ["Cloth", "new Cloth(options?)", "Verlet cloth grid: pin(r, c), setWind(x, y, z), step(dt), toPositionsArray()."],
+    ["SoftBody", "new SoftBody(options?)", "Verlet ring with edge constraints & internal pressure: step(dt), getOutline()."],
+    ["RigidBody / RigidBodyWorld", "new RigidBodyWorld()", "Kinematic 2D/3D bodies with gravity, impulse, friction, restitution, bounds."],
+    ["FluidSim2D", "new FluidSim2D(options?)", "Lightweight 2D pressure + viscosity SPH particle solver: step(dt)."],
+    ["ReactionDiffusion", "new ReactionDiffusion({ preset })", 'Gray-Scott 2D solver ("coral" | "mitosis" | "mazes" | "spots"): step(), sample(), toRGBA().'],
+  ], "Classes & Functions")

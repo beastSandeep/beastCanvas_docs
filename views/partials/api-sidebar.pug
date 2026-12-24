@@ -1,50 +1,47 @@
-mixin apiCat(title)
-  div(class="mb-4" x-data="{ open: true }")
+mixin apiCat(title, defaultOpen)
+  - var startOpen = defaultOpen === undefined ? true : defaultOpen
+  div(class="mb-3" x-data=`{ open: ${startOpen ? "true" : "false"} }`)
     button(type="button" @click="open = !open" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer")
       span #{title}
       svg(class="w-3 h-3 transition-transform" :class="open ? 'rotate-0' : '-rotate-90'" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24")
         path(d="m6 9 6 6 6-6")
-    div(x-show="open" class="mt-1 space-y-0.5 pl-1")
+    div(x-show="open" class="mt-0.5 space-y-0.5 pl-1")
       block
 
 mixin apiLink(id, label, href)
   a(
     href=href
-    class="block px-2.5 py-1 rounded-md text-[13px] font-mono border-l-2 transition " + (activePage === id ? "border-sky-400 bg-sky-500/12 text-sky-500 dark:text-sky-400 font-semibold" : "border-transparent text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-[#1e2330] hover:text-slate-900 dark:hover:text-slate-100")
+    class="block px-2.5 py-1 rounded-md text-[12.5px] font-mono border-l-2 transition truncate " + (activePage === id ? "border-sky-400 bg-sky-500/12 text-sky-500 dark:text-sky-400 font-semibold" : "border-transparent text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-[#1e2330] hover:text-slate-900 dark:hover:text-slate-100")
   ) #{label}
 
 aside(class="hidden lg:block sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto px-3 py-6 border-r border-slate-200/80 dark:border-[#242936] bg-white/70 dark:bg-[#141720]")
   a(href="/" class="inline-flex items-center gap-1.5 px-2.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-sky-400 mb-4 transition")
     span ← Back to Docs
 
-  +apiCat("Overview")
+  +apiCat("Overview", true)
     +apiLink("api-guide", "API Index", "/api")
     +apiLink("api-reference", "All Symbols (JSON)", "/api-reference")
 
-  +apiCat("Core & Signals")
+  +apiCat("Curated Guides", false)
     +apiLink("node-and-shape", "Node", "/node-and-shape")
     +apiLink("api-shape", "Shape", "/api-shape")
-    +apiLink("signals", "Signal / SignalVector3", "/signals")
-
-  +apiCat("Lighting")
-    +apiLink("lights", "Light (Overview)", "/lights")
     +apiLink("api-spotlight", "SpotLight", "/api-spotlight")
     +apiLink("api-pointlight", "PointLight", "/api-pointlight")
     +apiLink("api-directionallight", "DirectionalLight", "/api-directionallight")
     +apiLink("api-arealight", "AreaLight", "/api-arealight")
-
-  +apiCat("Camera & 3D")
     +apiLink("camera", "Camera", "/camera")
-    +apiLink("shapes-3d", "Mesh3D / InstancedMesh", "/shapes-3d")
-    +apiLink("glass-and-shaders", "GlassMaterial", "/glass-and-shaders")
-
-  +apiCat("Procedural")
-    +apiLink("procedural", "Grid / Fields / Effectors", "/procedural")
     +apiLink("api-particles", "ParticleSystem", "/api-particles")
-    +apiLink("constraints-and-motion", "Constraints", "/constraints-and-motion")
-
-  +apiCat("2D & Media")
-    +apiLink("shapes-2d", "2D Primitives", "/shapes-2d")
+    +apiLink("api-physics", "Physics & Simulation", "/api-physics")
+    +apiLink("api-distributions", "Distributions & Symmetry", "/api-distributions")
+    +apiLink("api-surface-maps", "Surface Maps", "/api-surface-maps")
     +apiLink("api-txt", "Txt", "/api-txt")
     +apiLink("api-latex", "Latex", "/api-latex")
-    +apiLink("svg-and-media", "Svg / Img / Video / Code", "/svg-and-media")
+
+  if apiIndex && apiIndex.categories
+    div(class="mt-4 pt-3 border-t border-slate-200/70 dark:border-[#242936]")
+      p(class="px-2.5 mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500") Modules (1 page / symbol)
+      each cat in apiIndex.categories
+        - var isActiveCat = activeCategory === cat.slug
+        +apiCat(`${cat.label} (${cat.items.length})`, isActiveCat)
+          each sym in cat.items
+            +apiLink(`sym:${cat.slug}/${sym.name}`, sym.name, sym.route)

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pug from "pug";
+import { buildApiIndex } from "./api-symbols.js";
 import { highlightCode, highlightHtmlCodeBlocks } from "./highlight.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -16,6 +17,7 @@ if (fs.existsSync(logoSrc)) {
 }
 
 const apiData = JSON.parse(fs.readFileSync(path.join(__dirname, "api-data.json"), "utf-8"));
+const apiIndex = buildApiIndex(apiData);
 
 const PAGES = [
   { file: "intro", out: "index.html", title: "Overview", section: "Getting Started" },
@@ -34,6 +36,9 @@ const PAGES = [
   { file: "glass-and-shaders", out: "glass-and-shaders.html", title: "GlassMaterial & Interactive Lab", section: "Textures, Glass & 3D" },
   { file: "procedural", out: "procedural.html", title: "Procedural Fields, Cloners & Null", section: "Textures, Glass & 3D" },
   { file: "api-particles", out: "api-particles.html", title: "ParticleSystem", section: "API" },
+  { file: "api-physics", out: "api-physics.html", title: "Physics & Simulation", section: "API" },
+  { file: "api-distributions", out: "api-distributions.html", title: "Distributions & Symmetry", section: "API" },
+  { file: "api-surface-maps", out: "api-surface-maps.html", title: "Surface Maps", section: "API" },
   { file: "shapes-3d", out: "shapes-3d.html", title: "3D Mesh, Deform & Lights", section: "Textures, Glass & 3D" },
   { file: "lights", out: "lights.html", title: "Lights", section: "API" },
   { file: "api-spotlight", out: "api-spotlight.html", title: "SpotLight", section: "API" },
@@ -62,6 +67,8 @@ for (let i = 0; i < PAGES.length; i++) {
     prevPage,
     nextPage,
     apiData,
+    apiIndex,
+    activeCategory: "",
     highlight: highlightCode,
   });
 
@@ -69,3 +76,29 @@ for (let i = 0; i < PAGES.length; i++) {
   fs.writeFileSync(path.join(outDir, p.out), html, "utf-8");
   console.log(`Built dist/${p.out} (${(Buffer.byteLength(html) / 1024).toFixed(1)} kB)`);
 }
+
+// Motion Canvas-style per-symbol API pages: dist/api/<module>/<Symbol>.html
+const symbolTplPath = path.join(__dirname, "views", "pages", "api-symbol.pug");
+const renderSymbol = pug.compileFile(symbolTplPath);
+let symCount = 0;
+for (const sym of apiIndex.all) {
+  const dest = path.join(outDir, sym.outPath);
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  const rawHtml = renderSymbol({
+    activePage: `sym:${sym.categorySlug}/${sym.name}`,
+    activeCategory: sym.categorySlug,
+    pageTitle: sym.name,
+    sectionName: "API",
+    hideSidebar: false,
+    prevPage: null,
+    nextPage: null,
+    symbol: sym,
+    apiData,
+    apiIndex,
+    highlight: highlightCode,
+  });
+  const html = highlightHtmlCodeBlocks(rawHtml);
+  fs.writeFileSync(dest, html, "utf-8");
+  symCount++;
+}
+console.log(`Built ${symCount} per-symbol API pages under dist/api/<module>/<Symbol>.html`);
