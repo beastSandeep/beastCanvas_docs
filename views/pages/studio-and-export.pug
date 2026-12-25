@@ -60,6 +60,22 @@ createStudio({
     ]
   )
 
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Interactive Path Builder (Object Generator)
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Open the Adobe Pen Tool–inspired
+    strong  Path Builder
+    |  modal inside the Object Generator tab to draw complex curves with smooth/corner anchors (
+    code.inline Alt
+    |  to break handles), live curve preview, snap-to-grid, undo (
+    code.inline Ctrl+Z
+    | ), fill/stroke/width/closed controls, one-click
+    strong  Add SvgPath to Scene
+    | ,
+    strong  Copy SvgPath Code
+    | , and
+    strong  Copy SVG d String
+    | .
+
   h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") View Modes &amp; Scene Graph
   p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
     | Switch between
@@ -72,11 +88,21 @@ createStudio({
     code.inline vertex
     | , and
     code.inline normals
-    |  (works on both 3D meshes in WebGL2 and 2D shapes via the overlay canvas). The Scene Graph sidebar supports collapsible groups with child counts,
+    |  (works on both 3D meshes in WebGL2 and 2D shapes via the overlay canvas). The Scene Graph sidebar auto-refreshes when nodes are added or removed dynamically during playback or scrubbing, shows hover tooltips (
+    code.inline name (Type)
+    | ), supports collapsible groups with child counts,
     strong  Collapse All / Expand All
     | , and a live top-bar transition badge (
     code.inline ⇄ fade (in)
-    | ) whenever a transition plays.
+    | ). Studio also syncs
+    code.inline scene.width
+    | /
+    code.inline scene.height
+    |  before creating
+    code.inline SceneView
+    | , and HMR
+    code.inline replaceScene()
+    |  recomputes timeline duration, ruler ticks, waveform, clips, and playhead clamping immediately.
 
   h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Export Formats
   +table(
@@ -95,7 +121,13 @@ createStudio({
     code.inline .meta
     |  files on disk when using
     code.inline beastCanvasMetaPlugin()
-    | . Clicking
+    |  (returning
+    code.inline 200 OK
+    |  with
+    code.inline null
+    |  when a
+    code.inline .meta
+    |  file does not exist yet—no console 404). Clicking
     strong  Close
     |  in the top bar sends
     code.inline POST /__beast_shutdown

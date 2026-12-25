@@ -17,8 +17,9 @@ block content
     | .
 
   h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Constructor &amp; Options
-  +code("ts", `import { Node, Vector3 } from "beast-canvas";
+  +code("ts", `import { Node, Group, Rect, createRef, is, Polygon } from "beast-canvas";
 
+const rootRef = createRef<Group>();
 const node = new Node({
   name: "RigRoot",
   x: 0,
@@ -26,13 +27,29 @@ const node = new Node({
   z: 0,
   rotationX: 0,
   rotationY: 0,
-  rotationZ: 0,
-  scale: 1,
-  pivot: new Vector3(0, 0, 0),
+  rotationZ: 0, // positive degrees rotate CLOCKWISE
+  scale: [1, 1],
+  pivot: [0, 0, 0], // independent of translation
   opacity: 1,
   visible: true,
   renderOrder: 0,
-});`, "node.ts")
+});
+
+// Group accepts children and ref directly in options
+const group = new Group({
+  name: "Cards",
+  ref: rootRef,
+  children: [
+    new Rect({ width: 120, height: 80, fill: "#38bdf8" }),
+  ],
+});
+
+// Filter & narrow child types cleanly with is()
+yield* all(
+  ...group.children
+    .filter(is(Polygon))
+    .map((p) => p.radius(10, 0.6)),
+);`, "node.ts")
 
   h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Properties
   +table(
@@ -41,11 +58,12 @@ const node = new Node({
       ["name", "string", "constructor.name", "Label displayed in Scene Graph, BBox overlay, and Debug logs."],
       ["parent", "Node | null", "null", "Parent node in the scene graph, or null at root."],
       ["children", "Node[]", "[]", "Child nodes inheriting transform and opacity."],
-      ["position", "SignalVector3", "(0, 0, 0)", "Local/world position. Accepts reactive getters via constructor x/y/z."],
-      ["rotation", "SignalVector3", "(0, 0, 0)", "Euler rotation in degrees (rotation option aliases rotationZ)."],
-      ["scale", "SignalVector3", "(1, 1, 1)", "Axis scale multipliers (number or Vector3 in constructor)."],
-      ["pivot", "SignalVector3", "(0, 0, 0)", "Local origin around which rotation and scaling occur."],
-      ["opacity", "number | () => number", "1", "Opacity in [0, 1]. Multiplies down to descendants."],
+      ["position", "SignalVector3", "(0, 0, 0)", "Callable local position ([x, y?, z?]). Reactive constructor getters (x/y/z) are deferred to syncReactiveProps() to avoid TDZ errors."],
+      ["rotation", "SignalVector3", "(0, 0, 0)", "Euler rotation in degrees (rotation option aliases rotationZ). Positive rotation.z rotates CLOCKWISE."],
+      ["scale", "SignalVector3", "(1, 1, 1)", "Axis scale multipliers (number, Vec3Input tuple, or Vector3 in constructor)."],
+      ["pivot", "SignalVector3", "(0, 0, 0)", "Independent origin for rotation and scale: T(pos) * T(pivot) * R * S * T(-pivot)."],
+      ["opacity", "NumberSignal<this>", "1", "Callable & tweenable opacity in [0, 1] (also accepts reactive getter in options). Multiplies down to descendants."],
+      ["ref", "(value: any) => unknown", "undefined", "Optional callback/Reference populated automatically with the created instance."],
       ["visible", "boolean | () => boolean", "true", "Toggles rendering without detaching from the scene graph."],
       ["renderOrder", "number", "0", "Sort bias in the transparent pass (negative values render earlier)."],
       ["constraints", "Constraint[]", "[]", "Enabled constraints evaluated before matrix composition."],
@@ -63,7 +81,13 @@ const node = new Node({
       ["removeConstraint", "(constraint: Constraint): this", "Removes a previously attached constraint."],
       ["clearConstraints", "(): this", "Removes all attached constraints."],
       ["evaluateConstraints", "(context?: EvaluationContext): void", "Runs all enabled constraints on this node."],
-      ["lookAt", '(target: Node, mode = "2d", angleOffset = 0): this', 'Orients toward target immediately ("2d" Z-axis or "3d" yaw/pitch).'],
+      ["getWorldMatrix", "(): Matrix4", "Returns the full local-to-world transformation Matrix4."],
+      ["worldPosition", "(target?): [number, number, number]", "Reads or sets the node's position in scene world coordinates (adjusting local position if parented)."],
+      ["localToWorld", "(point: [number, number, number]): [number, number, number]", "Converts a point from local space into scene world space."],
+      ["worldToLocal", "(point: [number, number, number]): [number, number, number]", "Converts a point from scene world space into local space."],
+      ["lookAt", '(target: Node, mode = "2d", angleOffset = 0): this', 'Orients toward target immediately ("2d" clockwise Z-axis or "3d" yaw/pitch).'],
+      ["*followPath", "(curve: BezierCurve | Spline, duration, options?): ThreadGenerator", "Moves the node along a BezierCurve or Spline with optional orient: true and tangent fallback at degenerate endpoints."],
+      ["is", "(Type) / (node, Type)", "Type guard helper for filtering nodes: group.children.filter(is(Polygon)) or if (is(child, Polygon))."],
     ]
   )
 

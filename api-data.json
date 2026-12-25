@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-23T09:39:42.085Z",
-  "total": 526,
-  "documented": 275,
+  "generatedAt": "2026-12-25T08:57:20.217Z",
+  "total": 576,
+  "documented": 294,
   "categories": [
     "animation",
     "buffer",
@@ -12,6 +12,7 @@
     "renderer",
     "scene",
     "shapes",
+    "textures",
     "types.d.ts",
     "ui",
     "utils.d.ts",
@@ -33,10 +34,49 @@
       "name": "all",
       "category": "animation",
       "module": "animation/flow",
-      "doc": "Runs multiple generator animations in parallel until ALL of them (and any child threads they fork via `yield`) finish.",
+      "doc": "Runs multiple generator animations in parallel until ALL of them (and any child threads they fork via `yield`) finish. Safely ignores `undefined`/`null`/`false`.",
       "example": "",
-      "signature": "(...tasks: ThreadGenerator[]): ThreadGenerator",
+      "signature": "(...tasks: Array<ThreadGenerator | undefined | null | false>): ThreadGenerator",
       "members": []
+    },
+    {
+      "kind": "interface",
+      "name": "AnchorSignal",
+      "category": "scene",
+      "module": "scene/makeScene",
+      "doc": "Callable anchor point supporting static `.x`/`.y`, dynamic `()`, set `([x, y])`, and reactive `(() => [x, y])`.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "(): [number, number]",
+          "doc": ""
+        },
+        {
+          "sig": "(value: [number, number]): AnchorSignal",
+          "doc": ""
+        },
+        {
+          "sig": "(getter: () => [number, number]): AnchorSignal",
+          "doc": ""
+        },
+        {
+          "sig": "readonly x: number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly y: number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly 0: number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly 1: number",
+          "doc": ""
+        }
+      ]
     },
     {
       "kind": "function",
@@ -147,9 +187,9 @@
       "name": "any",
       "category": "animation",
       "module": "animation/flow",
-      "doc": "Runs multiple generator animations in parallel and finishes as soon as the FIRST one completes.",
+      "doc": "Runs multiple generator animations in parallel and finishes as soon as the FIRST one completes. Safely ignores `undefined`/`null`/`false`.",
       "example": "",
-      "signature": "(...tasks: ThreadGenerator[]): ThreadGenerator",
+      "signature": "(...tasks: Array<ThreadGenerator | undefined | null | false>): ThreadGenerator",
       "members": []
     },
     {
@@ -561,6 +601,65 @@
         {
           "sig": "webgpu?: WebGPUContextOptions",
           "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "BaseProceduralTextureOptions",
+      "category": "textures",
+      "module": "textures/ProceduralTexture",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "width?: number",
+          "doc": "Backing-store width in pixels. (default: 512)"
+        },
+        {
+          "sig": "height?: number",
+          "doc": "Backing-store height in pixels. (default: 512)"
+        },
+        {
+          "sig": "scale?: number",
+          "doc": "Pattern frequency/scale multiplier. (default: 6)"
+        },
+        {
+          "sig": "seed?: number",
+          "doc": "Deterministic seed offset. (default: 0)"
+        },
+        {
+          "sig": "offset?: [number, number]",
+          "doc": "UV translation offset `[x, y]`. (default: [0,) 0]"
+        },
+        {
+          "sig": "speed?: number",
+          "doc": "Animation speed multiplier (`0` = static, cached after first render). (default: 0)"
+        },
+        {
+          "sig": "contrast?: number",
+          "doc": "Output contrast multiplier around `0.5`. (default: 1)"
+        },
+        {
+          "sig": "brightness?: number",
+          "doc": "Output brightness additive offset. (default: 0)"
+        },
+        {
+          "sig": "threshold?: number",
+          "doc": "Optional smoothstep threshold in `[0..1]`; omit or set `< 0` for raw continuous values."
+        },
+        {
+          "sig": "softness?: number",
+          "doc": "Edge softness around `threshold`. (default: 0.15)"
+        },
+        {
+          "sig": "invert?: boolean",
+          "doc": "Invert output (`1 - v`). (default: false)"
+        },
+        {
+          "sig": "wrap?: TextureWrap",
+          "doc": "WebGL2 texture wrap mode when sampled. (default: \"repeat\")"
         }
       ]
     },
@@ -1121,6 +1220,140 @@
       ]
     },
     {
+      "kind": "class",
+      "name": "BrickTexture",
+      "category": "textures",
+      "module": "textures/BrickTexture",
+      "doc": "Blender-inspired GPU **BrickTexture** with configurable brick size, row offset, alternating row squash, mortar width/softness, and per-brick color variation.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "constructor(options?: BrickTextureOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "get rowOffset(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set rowOffset(value: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get squash(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set squash(value: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get brickWidth(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set brickWidth(value: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get rowHeight(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set rowHeight(value: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get mortarSize(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set mortarSize(value: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get mortarSmooth(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set mortarSmooth(value: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get colorA(): SolidColorInput",
+          "doc": ""
+        },
+        {
+          "sig": "set colorA(value: SolidColorInput)",
+          "doc": ""
+        },
+        {
+          "sig": "get colorB(): SolidColorInput",
+          "doc": ""
+        },
+        {
+          "sig": "set colorB(value: SolidColorInput)",
+          "doc": ""
+        },
+        {
+          "sig": "get mortarColor(): SolidColorInput",
+          "doc": ""
+        },
+        {
+          "sig": "set mortarColor(value: SolidColorInput)",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "BrickTextureOptions",
+      "category": "textures",
+      "module": "textures/BrickTexture",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "rowOffset?: number",
+          "doc": "Horizontal offset fraction for alternating rows (`0..1`). (default: 0.5)"
+        },
+        {
+          "sig": "squash?: number",
+          "doc": "Width multiplier on alternating rows. (default: 1)"
+        },
+        {
+          "sig": "brickWidth?: number",
+          "doc": "Brick width in UV cell units. (default: 0.5)"
+        },
+        {
+          "sig": "rowHeight?: number",
+          "doc": "Row height in UV cell units. (default: 0.25)"
+        },
+        {
+          "sig": "mortarSize?: number",
+          "doc": "Mortar thickness (`0..0.2`). (default: 0.02)"
+        },
+        {
+          "sig": "mortarSmooth?: number",
+          "doc": "Mortar edge softness (`0..1`). (default: 0.1)"
+        },
+        {
+          "sig": "colorA?: SolidColorInput",
+          "doc": "First brick color (defaults to white)."
+        },
+        {
+          "sig": "colorB?: SolidColorInput",
+          "doc": "Second brick color (defaults to light gray)."
+        },
+        {
+          "sig": "mortarColor?: SolidColorInput",
+          "doc": "Mortar color (defaults to black so mortar cuts out cleanly in masks)."
+        }
+      ]
+    },
+    {
       "kind": "type",
       "name": "BufferTarget",
       "category": "types.d.ts",
@@ -1148,6 +1381,16 @@
       "doc": "Builds a Beast Canvas `Group` hierarchy of `Mesh3D` + `Material` nodes from a parsed glTF 2.0 document and binary buffers (static meshes, PBR textures, node hierarchy).",
       "example": "",
       "signature": "(gltf: GLTFJson, bins: ArrayBuffer[], options?: GLTFLoadOptions): Promise<Group>",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "buildSvgPathD",
+      "category": "ui",
+      "module": "ui/PathBuilder",
+      "doc": "Converts an array of Bezier `PathNode`s into a clean SVG `d` string.",
+      "example": "",
+      "signature": "(nodes: PathNode[], closed: boolean): string",
       "members": []
     },
     {
@@ -1247,8 +1490,24 @@
           "doc": ""
         },
         {
+          "sig": "depthOfField: Required<DepthOfFieldOptions>",
+          "doc": ""
+        },
+        {
           "sig": "constructor(options?: CameraOptions)",
           "doc": ""
+        },
+        {
+          "sig": "setDepthOfField(opts: DepthOfFieldOptions): this",
+          "doc": "Configures cinematic depth-of-field on this camera."
+        },
+        {
+          "sig": "getBlurForDepth(worldZ: number): number",
+          "doc": "Computes the blur radius (in pixels) for an object at world depth `z`."
+        },
+        {
+          "sig": "focusTo(distance: number, duration?: number, ease?: EasingFn): ThreadGenerator",
+          "doc": "Smoothly animates rack focus (`depthOfField.focusDistance`) over `duration` seconds."
         },
         {
           "sig": "fitViewportHeight(viewportHeight: number): this",
@@ -1376,6 +1635,10 @@
         {
           "sig": "target?: Vector3 | null",
           "doc": ""
+        },
+        {
+          "sig": "depthOfField?: DepthOfFieldOptions",
+          "doc": "Optional cinematic depth-of-field settings."
         }
       ]
     },
@@ -1496,6 +1759,56 @@
     },
     {
       "kind": "class",
+      "name": "CheckerTexture",
+      "category": "textures",
+      "module": "textures/CheckerTexture",
+      "doc": "Blender-inspired GPU **CheckerTexture** for masks, calibration grids, and stylized patterns.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "constructor(options?: CheckerTextureOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "get colorA(): SolidColorInput | null",
+          "doc": ""
+        },
+        {
+          "sig": "set colorA(value: SolidColorInput | null)",
+          "doc": ""
+        },
+        {
+          "sig": "get colorB(): SolidColorInput | null",
+          "doc": ""
+        },
+        {
+          "sig": "set colorB(value: SolidColorInput | null)",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "CheckerTextureOptions",
+      "category": "textures",
+      "module": "textures/CheckerTexture",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "colorA?: SolidColorInput",
+          "doc": "First tile color (or omit for grayscale `0`/`1` mask)."
+        },
+        {
+          "sig": "colorB?: SolidColorInput",
+          "doc": "Second tile color (or omit for grayscale `0`/`1` mask)."
+        }
+      ]
+    },
+    {
+      "kind": "class",
       "name": "Circle",
       "category": "shapes",
       "module": "shapes/2D/Circle",
@@ -1504,15 +1817,15 @@
       "signature": "",
       "members": [
         {
+          "sig": "readonly radius: NumberSignal<this>",
+          "doc": "Animatable radius signal (`circle.radius()`, `circle.radius(80)`, `yield* circle.radius(80, 0.5)`)."
+        },
+        {
           "sig": "constructor(options?: CircleOptions)",
           "doc": ""
         },
         {
-          "sig": "get radius(): number",
-          "doc": ""
-        },
-        {
-          "sig": "set radius(value: SignalProp<number>)",
+          "sig": "syncReactiveProps(): void",
           "doc": ""
         },
         {
@@ -2871,6 +3184,16 @@
     },
     {
       "kind": "function",
+      "name": "createShapeAnimateAPI",
+      "category": "animation",
+      "module": "animation/presets",
+      "doc": "Creates a `ShapeAnimateAPI` object bound to `shape`.",
+      "example": "",
+      "signature": "(shape: Shape): ShapeAnimateAPI",
+      "members": []
+    },
+    {
+      "kind": "function",
       "name": "createStudio",
       "category": "ui",
       "module": "ui/Studio",
@@ -3321,6 +3644,16 @@
       "members": []
     },
     {
+      "kind": "function",
+      "name": "delay",
+      "category": "animation",
+      "module": "animation/flow",
+      "doc": "Delays running `task` by `seconds` of animation time (matching Motion Canvas `delay()`). ```ts yield* all( circle.position([0, 0], 0.5, Easing.easeOutBack), delay(0.2, rect.height(100, 0.5, Easing.easeInExpo)), ); ```",
+      "example": "",
+      "signature": "(seconds: number, task?: ThreadGenerator | undefined | null | false): ThreadGenerator",
+      "members": []
+    },
+    {
       "kind": "class",
       "name": "DelayEffector",
       "category": "procedural",
@@ -3374,6 +3707,33 @@
         {
           "sig": "cancel(): void",
           "doc": "Cancels the scheduled callback before it fires."
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "DepthOfFieldOptions",
+      "category": "renderer",
+      "module": "renderer/Camera",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "enabled?: boolean",
+          "doc": "Enable cinematic depth-of-field blur simulation. (default: false)"
+        },
+        {
+          "sig": "focusDistance?: number",
+          "doc": "Distance from camera to the sharp focal plane in world units. (default: 1304)"
+        },
+        {
+          "sig": "aperture?: number",
+          "doc": "Aperture intensity (higher = shallower focus / stronger background bokeh). (default: 0.35)"
+        },
+        {
+          "sig": "maxBlur?: number",
+          "doc": "Maximum blur radius in pixels for out-of-focus layers. (default: 12)"
         }
       ]
     },
@@ -4486,9 +4846,9 @@
       "name": "followPath",
       "category": "animation",
       "module": "animation/motion",
-      "doc": "Animates any `Node`, `Shape`, `Light`, or `Group` smoothly along a `BezierCurve`. ```ts yield* followPath(dot, curve, 1.8, { orient: true }); ```",
+      "doc": "Animates any `Node`, `Shape`, `Light`, or `Group` smoothly along a `BezierCurve` or `Spline`. ```ts yield* followPath(dot, spline, 1.8, { orient: true }); ```",
       "example": "",
-      "signature": "(node: Node, curve: CurveLike, duration?: number, options?: FollowPathOptions): ThreadGenerator",
+      "signature": "(node: Node, curve: PathLike, duration?: number, options?: FollowPathOptions): ThreadGenerator",
       "members": []
     },
     {
@@ -6057,6 +6417,78 @@
       ]
     },
     {
+      "kind": "class",
+      "name": "GradientTexture",
+      "category": "textures",
+      "module": "textures/GradientTexture",
+      "doc": "Blender-inspired GPU **GradientTexture** (`linear`, `quadratic`, `easing`, `diagonal`, `spherical`, `quadratic-sphere`, `radial`).",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "constructor(options?: GradientTextureOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "get type(): GradientTextureType",
+          "doc": ""
+        },
+        {
+          "sig": "set type(value: GradientTextureType)",
+          "doc": ""
+        },
+        {
+          "sig": "get colorA(): SolidColorInput | null",
+          "doc": ""
+        },
+        {
+          "sig": "set colorA(value: SolidColorInput | null)",
+          "doc": ""
+        },
+        {
+          "sig": "get colorB(): SolidColorInput | null",
+          "doc": ""
+        },
+        {
+          "sig": "set colorB(value: SolidColorInput | null)",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "GradientTextureOptions",
+      "category": "textures",
+      "module": "textures/GradientTexture",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "type?: GradientTextureType",
+          "doc": "Gradient curve (matches Blender's Gradient Texture modes). (default: \"linear\")"
+        },
+        {
+          "sig": "colorA?: SolidColorInput",
+          "doc": "Optional color at `0`."
+        },
+        {
+          "sig": "colorB?: SolidColorInput",
+          "doc": "Optional color at `1`."
+        }
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "GradientTextureType",
+      "category": "textures",
+      "module": "textures/GradientTexture",
+      "doc": "",
+      "example": "",
+      "signature": "\"linear\" | \"quadratic\" | \"easing\" | \"diagonal\" | \"spherical\" | \"quadratic-sphere\" | \"radial\"",
+      "members": []
+    },
+    {
       "kind": "type",
       "name": "GraphicsBackend",
       "category": "types.d.ts",
@@ -6268,7 +6700,7 @@
       "name": "Group",
       "category": "shapes",
       "module": "shapes/Group",
-      "doc": "Empty hierarchy container that groups multiple shapes together. Moving, rotating, scaling, hiding, or fading a `Group` automatically propagates to every child added via `group.add(...)` during `Renderer.render()`.",
+      "doc": "Empty hierarchy container that groups multiple shapes together. Moving, rotating, scaling, hiding, or fading a `Group` automatically propagates to every child passed via `children: [...]` or added via `group.add(...)` during `Renderer.render()`.",
       "example": "",
       "signature": "",
       "members": [
@@ -6293,7 +6725,7 @@
       "module": "shapes/Group",
       "doc": "",
       "example": "",
-      "signature": "Pick<ShapeOptions, \"name\" | \"x\" | \"y\" | \"z\" | \"rotationX\" | \"rotationY\" | \"rotationZ\" | \"rotation\" | \"scale\" | \"pivot\" | \"opacity\" | \"visible\" | \"renderOrder\">",
+      "signature": "Pick<ShapeOptions, \"name\" | \"ref\" | \"x\" | \"y\" | \"z\" | \"rotationX\" | \"rotationY\" | \"rotationZ\" | \"rotation\" | \"scale\" | \"pivot\" | \"opacity\" | \"visible\" | \"renderOrder\" | \"mask\" | \"i",
       "members": []
     },
     {
@@ -6726,6 +7158,16 @@
     },
     {
       "kind": "function",
+      "name": "is",
+      "category": "shapes",
+      "module": "shapes/Node",
+      "doc": "Type guard and array filter helper for scene graph nodes (matching Motion Canvas `is()`): - Curried filter: `box.children.filter(is(Polygon)).map((p) => p.radius(10, 1))` - Direct guard: `if (is(child, Polygon)) return child.radius(10, 1);`",
+      "example": "",
+      "signature": "(ctor: NodeConstructor<T>): (node: unknown) => node is T",
+      "members": []
+    },
+    {
+      "kind": "function",
       "name": "isFileSystemAccessSupported",
       "category": "ui",
       "module": "ui/VideoExporter",
@@ -7048,6 +7490,92 @@
         {
           "sig": "padding?: number",
           "doc": "Inner padding (defaults to `0`)."
+        }
+      ]
+    },
+    {
+      "kind": "class",
+      "name": "LensFlare",
+      "category": "shapes",
+      "module": "shapes/2D/LensFlare",
+      "doc": "First-class additive **LensFlare** shape with needle-tapered anamorphic cross streaks, exponential radial glow halo, and hot center core — zero custom shaders required in scenes.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "readonly radius: NumberSignal<this>",
+          "doc": "Animatable outer radius signal (`flare.radius()`, `flare.radius(420, 0.5)`)."
+        },
+        {
+          "sig": "color: SolidColorInput",
+          "doc": ""
+        },
+        {
+          "sig": "coreColor: SolidColorInput",
+          "doc": ""
+        },
+        {
+          "sig": "readonly intensity: NumberSignal<this>",
+          "doc": "Animatable brightness multiplier signal (`flare.intensity()`, `flare.intensity(1.8, 0.25)`)."
+        },
+        {
+          "sig": "horizontalStreak: number",
+          "doc": ""
+        },
+        {
+          "sig": "verticalStreak: number",
+          "doc": ""
+        },
+        {
+          "sig": "streakSharpness: number",
+          "doc": ""
+        },
+        {
+          "sig": "constructor(options?: LensFlareOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "draw(ctx: GLContext, model: Matrix4, viewProj: Matrix4, worldOpacity?: number): void",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "LensFlareOptions",
+      "category": "shapes",
+      "module": "shapes/2D/LensFlare",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "radius?: number",
+          "doc": "Outer radius of the flare halo and streaks in world units. (default: 380)"
+        },
+        {
+          "sig": "color?: SolidColorInput",
+          "doc": "Primary glow/streak tint color. (default: \"#ff2a85\")"
+        },
+        {
+          "sig": "coreColor?: SolidColorInput",
+          "doc": "Hot center core color. (default: \"#ffffff\")"
+        },
+        {
+          "sig": "intensity?: number",
+          "doc": "Overall brightness multiplier. (default: 1.5)"
+        },
+        {
+          "sig": "horizontalStreak?: number",
+          "doc": "Horizontal anamorphic streak multiplier. (default: 1.25)"
+        },
+        {
+          "sig": "verticalStreak?: number",
+          "doc": "Vertical cross streak multiplier. (default: 1.0)"
+        },
+        {
+          "sig": "streakSharpness?: number",
+          "doc": "Streak sharpness (higher = thinner needle-like tips). (default: 58)"
         }
       ]
     },
@@ -7739,6 +8267,68 @@
       ]
     },
     {
+      "kind": "class",
+      "name": "MagicTexture",
+      "category": "textures",
+      "module": "textures/MagicTexture",
+      "doc": "Blender-inspired GPU **MagicTexture** producing swirling trigonometric interference patterns.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "constructor(options?: MagicTextureOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "get depth(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set depth(value: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get distortion(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set distortion(value: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get colorOutput(): boolean",
+          "doc": ""
+        },
+        {
+          "sig": "set colorOutput(value: boolean)",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "MagicTextureOptions",
+      "category": "textures",
+      "module": "textures/MagicTexture",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "depth?: number",
+          "doc": "Iteration depth of the trigonometric interference pattern (`1..10`). (default: 3)"
+        },
+        {
+          "sig": "distortion?: number",
+          "doc": "Distortion intensity (matches Blender's Distortion slider). (default: 1)"
+        },
+        {
+          "sig": "colorOutput?: boolean",
+          "doc": "Output psychedelic RGB interference colors instead of grayscale. (default: false)"
+        }
+      ]
+    },
+    {
       "kind": "function",
       "name": "makeScene",
       "category": "scene",
@@ -7746,6 +8336,26 @@
       "doc": "Creates a Motion Canvas-style scene definition. ```ts export default makeScene(function* (scene) { const box = new Rect({ width: 160, height: 100, radius: 16, fill: \"#38bdf8\" }); scene.add(box); yield* box.position.x(180, 1.0); // sequential yield box.rotation.z(90, 0.8); // parallel }); ```",
       "example": "",
       "signature": "(run: SceneGeneratorFn): SceneDefinition",
+      "members": []
+    },
+    {
+      "kind": "type",
+      "name": "MaskChannel",
+      "category": "shapes",
+      "module": "shapes/Shape",
+      "doc": "",
+      "example": "",
+      "signature": "\"alpha\" | \"luma\" | \"red\"",
+      "members": []
+    },
+    {
+      "kind": "type",
+      "name": "MaskInput",
+      "category": "shapes",
+      "module": "shapes/Shape",
+      "doc": "",
+      "example": "",
+      "signature": "Texture2D | ProceduralTexture | HTMLCanvasElement | HTMLImageElement | ImageBitmap | Shape | null",
       "members": []
     },
     {
@@ -8439,6 +9049,10 @@
           "doc": "Child nodes inheriting this node's transform and opacity."
         },
         {
+          "sig": "readonly opacity: NumberSignal<this>",
+          "doc": "Animatable opacity signal in `[0, 1]`: - `node.opacity()` reads - `node.opacity(0.5)` sets immediately - `yield* node.opacity(0, 0.5, ease)` tweens smoothly"
+        },
+        {
           "sig": "renderOrder: number",
           "doc": "Draw order bias within the transparent pass (lower draws earlier, e.g. `-1` for floors)."
         },
@@ -8448,14 +9062,6 @@
         },
         {
           "sig": "constructor(options?: NodeOptions)",
-          "doc": ""
-        },
-        {
-          "sig": "get opacity(): number",
-          "doc": ""
-        },
-        {
-          "sig": "set opacity(value: SignalProp<number>)",
           "doc": ""
         },
         {
@@ -8495,6 +9101,26 @@
           "doc": "Evaluates all enabled constraints attached to this node."
         },
         {
+          "sig": "getWorldMatrix(): Matrix4",
+          "doc": "Computes the full local-to-world 4x4 matrix by walking up `this.parent`."
+        },
+        {
+          "sig": "worldPosition(): [number, number, number]",
+          "doc": "Reads or sets this node's world (absolute) `[x, y, z]` position in scene coordinates: - `node.worldPosition()` → `[x, y, z]` - `node.worldPosition([200, 100])` → moves the node to that exact world spot (adjusting local `position` if parented)"
+        },
+        {
+          "sig": "worldPosition(target: Vec3Input): this",
+          "doc": ""
+        },
+        {
+          "sig": "localToWorld(point: [number, number, number]): [number, number, number]",
+          "doc": "Converts a point from this node's local space into scene world space."
+        },
+        {
+          "sig": "worldToLocal(point: [number, number, number]): [number, number, number]",
+          "doc": "Converts a point from scene world space into this node's local space."
+        },
+        {
           "sig": "lookAt(target: Node, mode?: \"2d\" | \"3d\", angleOffset?: number): this",
           "doc": "Immediately orients this node toward a `target` (`\"2d\"` Z-axis or `\"3d\"` yaw/pitch)."
         },
@@ -8527,6 +9153,10 @@
           "doc": "Physics-inspired damped pendulum swing around `rotation.z`."
         },
         {
+          "sig": "followPath(curve: Parameters<typeof followPath>[1], duration?: number, options?: FollowPathOptions): ThreadGenerator",
+          "doc": "Smoothly animates this node along a `BezierCurve` or `Spline` (`yield* node.followPath(curve, 1.5, { orient: true })`)."
+        },
+        {
           "sig": "orbit(radiusX?: number, radiusY?: number, centerX?: number, centerY?: number, duration?: number, turns?: number): ThreadGenerator",
           "doc": "Circular or elliptical orbit around `(centerX, centerY)`."
         }
@@ -8544,6 +9174,10 @@
         {
           "sig": "name?: string",
           "doc": "Human-readable label shown in Scene Graph, `BBox` overlay, and `Debug` logs."
+        },
+        {
+          "sig": "ref?: (value: any) => unknown",
+          "doc": "Optional Motion Canvas-style reference (`createRef<T>()`) populated automatically on construction."
         },
         {
           "sig": "x?: SignalProp<number>",
@@ -8574,12 +9208,12 @@
           "doc": "Shorthand alias for `rotationZ` in degrees. (default: 0)"
         },
         {
-          "sig": "scale?: number | Vector3",
-          "doc": "Uniform scale multiplier or 3D `Vector3`. (default: 1)"
+          "sig": "scale?: Vec3Input | Vector3",
+          "doc": "Uniform scale multiplier, `[sx, sy?, sz?]`, or 3D `Vector3`. (default: 1)"
         },
         {
-          "sig": "pivot?: Vector3",
-          "doc": "Local pivot `Vector3` around which rotation and scaling occur. (default: (0,) 0, 0)"
+          "sig": "pivot?: Vec3Input | Vector3",
+          "doc": "Local pivot (`[px, py?, pz?]`, uniform `number`, or `Vector3`) around which rotation and scaling occur. (default: (0,) 0, 0)"
         },
         {
           "sig": "opacity?: SignalProp<number>",
@@ -8751,6 +9385,158 @@
     },
     {
       "kind": "class",
+      "name": "NoiseTexture",
+      "category": "textures",
+      "module": "textures/NoiseTexture",
+      "doc": "Blender 4.x-style GPU **NoiseTexture** following Cycles' `fractal_noise.h` math: unit-length 3D Perlin gradients, `detail` (`0..15`, fractional, base octave included), clamped `roughness` (`0..1`), `lacunarity`, 3D domain-warp `distortion`, `normalize`, `w` in-place evolution, `colorOutput`, and `colorA`/`colorB` tinting.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "readonly w: NumberSignal<this>",
+          "doc": ""
+        },
+        {
+          "sig": "readonly detail: NumberSignal<this>",
+          "doc": ""
+        },
+        {
+          "sig": "readonly lacunarity: NumberSignal<this>",
+          "doc": ""
+        },
+        {
+          "sig": "readonly roughness: NumberSignal<this>",
+          "doc": ""
+        },
+        {
+          "sig": "readonly distortion: NumberSignal<this>",
+          "doc": ""
+        },
+        {
+          "sig": "constructor(options?: NoiseTextureOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "get octaves(): NumberSignal<this>",
+          "doc": "Alias for `detail` signal."
+        },
+        {
+          "sig": "get gain(): NumberSignal<this>",
+          "doc": "Alias for `roughness` signal."
+        },
+        {
+          "sig": "get type(): NoiseTextureType",
+          "doc": ""
+        },
+        {
+          "sig": "set type(value: NoiseTextureType)",
+          "doc": ""
+        },
+        {
+          "sig": "get normalize(): boolean",
+          "doc": ""
+        },
+        {
+          "sig": "set normalize(value: boolean)",
+          "doc": ""
+        },
+        {
+          "sig": "get colorOutput(): boolean",
+          "doc": ""
+        },
+        {
+          "sig": "set colorOutput(value: boolean)",
+          "doc": ""
+        },
+        {
+          "sig": "get colorA(): SolidColorInput | null",
+          "doc": ""
+        },
+        {
+          "sig": "set colorA(value: SolidColorInput | null)",
+          "doc": ""
+        },
+        {
+          "sig": "get colorB(): SolidColorInput | null",
+          "doc": ""
+        },
+        {
+          "sig": "set colorB(value: SolidColorInput | null)",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "NoiseTextureOptions",
+      "category": "textures",
+      "module": "textures/NoiseTexture",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "type?: NoiseTextureType",
+          "doc": "Blender 4.x noise algorithm. (default: \"fbm\")"
+        },
+        {
+          "sig": "w?: number",
+          "doc": "Blender's `W` evolution coordinate (morphs noise in place). (default: 0)"
+        },
+        {
+          "sig": "detail?: number",
+          "doc": "Fractional fractal detail count (`0..15`, matching Blender's Detail slider). `0` = base octave only, `1` = base + 1 octave, `5.2` = base + 5 full + 0.2 of the 6th. (default: 2)"
+        },
+        {
+          "sig": "octaves?: number",
+          "doc": "Alias for `detail`."
+        },
+        {
+          "sig": "lacunarity?: number",
+          "doc": "Frequency multiplier per octave. (default: 2.0)"
+        },
+        {
+          "sig": "roughness?: number",
+          "doc": "Amplitude multiplier per octave (`0..1`, Blender's Roughness). (default: 0.5)"
+        },
+        {
+          "sig": "gain?: number",
+          "doc": "Alias for `roughness`."
+        },
+        {
+          "sig": "distortion?: number",
+          "doc": "3D domain-warp distortion strength (matches Blender's Distortion slider). (default: 0)"
+        },
+        {
+          "sig": "normalize?: boolean",
+          "doc": "Normalize fractal output into `[0..1]` (matches Blender 4.x's Normalize checkbox). (default: true)"
+        },
+        {
+          "sig": "colorOutput?: boolean",
+          "doc": "Optional RGB 3-channel noise output (like Blender's `Color` socket). (default: false)"
+        },
+        {
+          "sig": "colorA?: SolidColorInput",
+          "doc": "Optional tint for low values (`0`)."
+        },
+        {
+          "sig": "colorB?: SolidColorInput",
+          "doc": "Optional tint for high values (`1`)."
+        }
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "NoiseTextureType",
+      "category": "textures",
+      "module": "textures/NoiseTexture",
+      "doc": "",
+      "example": "",
+      "signature": "\"value\" | \"perlin\" | \"fbm\" | \"ridged\" | \"multifractal\" | \"hybrid-multifractal\" | \"hetero-terrain\"",
+      "members": []
+    },
+    {
+      "kind": "class",
       "name": "Null",
       "category": "procedural",
       "module": "procedural/Null",
@@ -8792,6 +9578,16 @@
       "doc": "Offsets a closed 2D polygon outward (`distance > 0`) or inward (`distance < 0`).",
       "example": "",
       "signature": "(points: readonly Point2D[], distance?: number): Point2D[]",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "openPathBuilderModal",
+      "category": "ui",
+      "module": "ui/PathBuilder",
+      "doc": "Opens an interactive Adobe Pen Tool–inspired vector **Path Builder** modal inside Studio. Supports smooth & corner anchors, symmetric/broken Bezier handles (`Alt`), live preview, snap-to-grid, undo (`Ctrl+Z`), one-click `SvgPath` insertion, and TypeScript code copy.",
+      "example": "",
+      "signature": "(options: PathBuilderOptions): ",
       "members": []
     },
     {
@@ -9374,6 +10170,111 @@
       ]
     },
     {
+      "kind": "interface",
+      "name": "PathBuilderOptions",
+      "category": "ui",
+      "module": "ui/PathBuilder",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "onAddToScene: (result: PathBuilderResult) => void",
+          "doc": ""
+        },
+        {
+          "sig": "onClose?: () => void",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "PathBuilderResult",
+      "category": "ui",
+      "module": "ui/PathBuilder",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "d: string",
+          "doc": ""
+        },
+        {
+          "sig": "viewBox: [number, number, number, number]",
+          "doc": ""
+        },
+        {
+          "sig": "width: number",
+          "doc": ""
+        },
+        {
+          "sig": "height: number",
+          "doc": ""
+        },
+        {
+          "sig": "fill: string",
+          "doc": ""
+        },
+        {
+          "sig": "stroke: string",
+          "doc": ""
+        },
+        {
+          "sig": "lineWidth: number",
+          "doc": ""
+        },
+        {
+          "sig": "closed: boolean",
+          "doc": ""
+        },
+        {
+          "sig": "code: string",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "PathNode",
+      "category": "ui",
+      "module": "ui/PathBuilder",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "x: number",
+          "doc": ""
+        },
+        {
+          "sig": "y: number",
+          "doc": ""
+        },
+        {
+          "sig": "inX: number",
+          "doc": ""
+        },
+        {
+          "sig": "inY: number",
+          "doc": ""
+        },
+        {
+          "sig": "outX: number",
+          "doc": ""
+        },
+        {
+          "sig": "outY: number",
+          "doc": ""
+        },
+        {
+          "sig": "smooth: boolean",
+          "doc": ""
+        }
+      ]
+    },
+    {
       "kind": "function",
       "name": "pickExportDirectory",
       "category": "ui",
@@ -9475,6 +10376,84 @@
         {
           "sig": "plane?: \"xy\" | \"xz\"",
           "doc": "Target plane (`\"xy\"` or `\"xz\"`). (default: \"xy\")"
+        }
+      ]
+    },
+    {
+      "kind": "class",
+      "name": "Polygon",
+      "category": "shapes",
+      "module": "shapes/2D/Polygon",
+      "doc": "Arbitrary filled & stroked 2D **Polygon** with optional rounded corners (`cornerRadius`) — ideal for wedges, beams, sliced shapes, and custom arrows.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "points: Vec2[]",
+          "doc": ""
+        },
+        {
+          "sig": "readonly radius: NumberSignal<this>",
+          "doc": "Animatable corner radius signal (`poly.radius()`, `poly.radius(14)`, `yield* poly.radius(14, 0.5)`)."
+        },
+        {
+          "sig": "resolution: number",
+          "doc": ""
+        },
+        {
+          "sig": "padding: number",
+          "doc": ""
+        },
+        {
+          "sig": "constructor(options: PolygonOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "get cornerRadius(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set cornerRadius(value: number)",
+          "doc": ""
+        },
+        {
+          "sig": "setPoints(points: Vec2[]): this",
+          "doc": ""
+        },
+        {
+          "sig": "draw(ctx: GLContext, model: Matrix4, viewProj: Matrix4, worldOpacity?: number): void",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "PolygonOptions",
+      "category": "shapes",
+      "module": "shapes/2D/Polygon",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "points: Vec2[]",
+          "doc": "Vertices `[[x, y], ...]` in local space (+Y is up)."
+        },
+        {
+          "sig": "radius?: number",
+          "doc": "Optional corner rounding radius in local units (alias for `cornerRadius`). (default: 0)"
+        },
+        {
+          "sig": "cornerRadius?: number",
+          "doc": "Optional corner rounding radius in local units. (default: 0)"
+        },
+        {
+          "sig": "resolution?: number",
+          "doc": "Canvas raster resolution multiplier for crisp AA edges. (default: 1.5)"
+        },
+        {
+          "sig": "padding?: number",
+          "doc": "Extra padding around polygon bounds. (default: 12)"
         }
       ]
     },
@@ -9744,8 +10723,103 @@
           "doc": "Returns `true` when at least one effect or filter differs from its neutral default."
         },
         {
-          "sig": "static compositeMasked(ctx: GLContext, contentTex: WebGLTexture, maskTex: WebGLTexture, width: number, height: number, invertMask?: boolean): void",
-          "doc": "Composites `contentTex` masked by `maskTex` alpha onto the currently bound draw target."
+          "sig": "static compositeMasked(ctx: GLContext, contentTex: WebGLTexture, maskTex: WebGLTexture, width: number, height: number, invertMask?: boolean, maskChannel?: \"a...",
+          "doc": "Composites `contentTex` masked by `maskTex` (`alpha`, `luma`, or `red`) onto the currently bound draw target."
+        }
+      ]
+    },
+    {
+      "kind": "class",
+      "name": "ProceduralTexture",
+      "category": "textures",
+      "module": "textures/ProceduralTexture",
+      "doc": "Abstract base class for GPU-accelerated procedural textures. Numeric parameters (`scale`, `seed`, `speed`, `contrast`, `brightness`, `threshold`, `softness`) are callable `NumberSignal`s: - `tex.speed()` -> read current value - `tex.speed(0.5)` -> set immediately - `yield* tex.speed(1, 2)` -> tween over 2 seconds Outputs `vec4(vec3(v), v)` so every subclass works identically as: - a `mask` texture (`mask: tex`) - a normal `fill` (`fill: tex`) or `fillTexture` (`fillTexture: tex`)",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "readonly scale: NumberSignal<this>",
+          "doc": ""
+        },
+        {
+          "sig": "readonly seed: NumberSignal<this>",
+          "doc": ""
+        },
+        {
+          "sig": "readonly speed: NumberSignal<this>",
+          "doc": ""
+        },
+        {
+          "sig": "readonly contrast: NumberSignal<this>",
+          "doc": ""
+        },
+        {
+          "sig": "readonly brightness: NumberSignal<this>",
+          "doc": ""
+        },
+        {
+          "sig": "readonly threshold: NumberSignal<this>",
+          "doc": ""
+        },
+        {
+          "sig": "readonly softness: NumberSignal<this>",
+          "doc": ""
+        },
+        {
+          "sig": "constructor(options?: BaseProceduralTextureOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "get width(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set width(value: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get height(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set height(value: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get offset(): [number, number]",
+          "doc": ""
+        },
+        {
+          "sig": "set offset(value: [number, number])",
+          "doc": ""
+        },
+        {
+          "sig": "get invert(): boolean",
+          "doc": ""
+        },
+        {
+          "sig": "set invert(value: boolean)",
+          "doc": ""
+        },
+        {
+          "sig": "get wrap(): TextureWrap",
+          "doc": ""
+        },
+        {
+          "sig": "set wrap(value: TextureWrap)",
+          "doc": ""
+        },
+        {
+          "sig": "markDirty(): this",
+          "doc": "Forces regeneration on the next `render()` call."
+        },
+        {
+          "sig": "render(ctx: GLContext, timeSeconds?: number): WebGLTexture | null",
+          "doc": "Renders (or reuses cached) GPU texture for `ctx` at `timeSeconds`. Automatically detects signal changes and animates when `speed() !== 0`."
+        },
+        {
+          "sig": "dispose(): void",
+          "doc": "Releases GPU shader and framebuffer resources owned by this texture."
         }
       ]
     },
@@ -10265,31 +11339,23 @@
       "signature": "",
       "members": [
         {
+          "sig": "readonly width: NumberSignal<this>",
+          "doc": "Animatable width signal (`rect.width()`, `rect.width(300)`, `yield* rect.width(300, 0.5)`)."
+        },
+        {
+          "sig": "readonly height: NumberSignal<this>",
+          "doc": "Animatable height signal (`rect.height()`, `rect.height(200)`, `yield* rect.height(200, 0.5)`)."
+        },
+        {
+          "sig": "readonly radius: NumberSignal<this>",
+          "doc": "Animatable corner radius signal (`rect.radius()`, `rect.radius(24)`, `yield* rect.radius(24, 0.5)`)."
+        },
+        {
           "sig": "constructor(options?: RectOptions)",
           "doc": ""
         },
         {
-          "sig": "get width(): number",
-          "doc": ""
-        },
-        {
-          "sig": "set width(value: SignalProp<number>)",
-          "doc": ""
-        },
-        {
-          "sig": "get height(): number",
-          "doc": ""
-        },
-        {
-          "sig": "set height(value: SignalProp<number>)",
-          "doc": ""
-        },
-        {
-          "sig": "get radius(): number",
-          "doc": ""
-        },
-        {
-          "sig": "set radius(value: SignalProp<number>)",
+          "sig": "syncReactiveProps(): void",
           "doc": ""
         },
         {
@@ -11252,6 +12318,14 @@
           "doc": ""
         },
         {
+          "sig": "width: number",
+          "doc": "Logical canvas width in world pixels (used by `view.Left`, `view.Right`, etc.). (default: 1920)"
+        },
+        {
+          "sig": "height: number",
+          "doc": "Logical canvas height in world pixels (used by `view.Top`, `view.Bottom`, etc.). (default: 1080)"
+        },
+        {
           "sig": "add(...shapes: Shape[]): this",
           "doc": ""
         },
@@ -11413,6 +12487,50 @@
           "doc": "WebGL2 post-processing effects (`scene.effects.bloom(0.8, 0.5)`, `glitch`, `grain`, etc.)."
         },
         {
+          "sig": "readonly width: number",
+          "doc": "Logical scene resolution width in pixels (`1920` default)."
+        },
+        {
+          "sig": "readonly height: number",
+          "doc": "Logical scene resolution height in pixels (`1080` default)."
+        },
+        {
+          "sig": "readonly Center: AnchorSignal",
+          "doc": "Viewport anchor points derived from resolution (readable as `.x`/`.y`, callable as `()`, settable with `[x, y]` or `() => [x, y]`)."
+        },
+        {
+          "sig": "readonly Top: AnchorSignal",
+          "doc": ""
+        },
+        {
+          "sig": "readonly Bottom: AnchorSignal",
+          "doc": ""
+        },
+        {
+          "sig": "readonly Left: AnchorSignal",
+          "doc": ""
+        },
+        {
+          "sig": "readonly Right: AnchorSignal",
+          "doc": ""
+        },
+        {
+          "sig": "readonly TopLeft: AnchorSignal",
+          "doc": ""
+        },
+        {
+          "sig": "readonly TopRight: AnchorSignal",
+          "doc": ""
+        },
+        {
+          "sig": "readonly BottomLeft: AnchorSignal",
+          "doc": ""
+        },
+        {
+          "sig": "readonly BottomRight: AnchorSignal",
+          "doc": ""
+        },
+        {
           "sig": "background(color: SolidColorInput): SceneView",
           "doc": "Sets the scene background color (solid hex, rgb, or `Color`)."
         },
@@ -11427,6 +12545,14 @@
         {
           "sig": "transition(kind: TransitionKind, opts?: TransitionOptions): ThreadGenerator",
           "doc": "Runs any built-in scene transition by name (`\"fade\"`, `\"slide\"`, `\"wipe\"`, etc.)."
+        },
+        {
+          "sig": "fadeIn(duration?: number): ThreadGenerator",
+          "doc": "Shorthand for `scene.fadeTransition({ mode: \"in\", duration })`."
+        },
+        {
+          "sig": "fadeOut(duration?: number): ThreadGenerator",
+          "doc": "Shorthand for `scene.fadeTransition({ mode: \"out\", duration })`."
         },
         {
           "sig": "fadeTransition(opts?: TransitionOptions): ThreadGenerator",
@@ -11693,12 +12819,16 @@
           "doc": "Composite blend mode used when drawing this shape."
         },
         {
-          "sig": "mask: Shape | null",
-          "doc": "Optional mask shape clipping this shape via WebGL2 alpha masking."
+          "sig": "mask: MaskInput",
+          "doc": "Optional mask texture or shape clipping this shape via WebGL2 masking."
+        },
+        {
+          "sig": "maskChannel: MaskChannel | undefined",
+          "doc": "Optional override for which mask channel is sampled (`\"alpha\" | \"luma\" | \"red\"`)."
         },
         {
           "sig": "invertMask: boolean",
-          "doc": "Invert the mask alpha so the mask cuts a hole out of this shape."
+          "doc": "Invert the mask so it cuts a hole out of this shape."
         },
         {
           "sig": "shaders: ShaderInput",
@@ -11725,6 +12855,22 @@
           "doc": "Per-shape WebGL2 effects (`shape.fx.bloom(1, 0.5)`, `shape.fx.blur(0.6, 0.4)`, `shape.fx.glitch(0.5, 0.3)`). Applied ONLY to this shape, not the entire scene."
         },
         {
+          "sig": "static registerAnimateFactory(factory: (shape: Shape) => ShapeAnimateAPI): void",
+          "doc": "Registers the factory powering `shape.animate.*` (avoids circular import with `presets.ts`)."
+        },
+        {
+          "sig": "get animate(): ShapeAnimateAPI",
+          "doc": "Built-in animation presets bound directly to this shape: - `yield* box.animate.fadeIn(0.5)` - `yield* box.animate.popIn(0.6)` - `yield* box.animate.slideIn(\"left\", 120, 0.5)`"
+        },
+        {
+          "sig": "readonly fill: CallableSignal<FillInput, this>",
+          "doc": "Animatable fill color/gradient signal: - `shape.fill()` reads - `shape.fill(\"#38bdf8\")` sets immediately - `yield* shape.fill(\"#38bdf8\", 0.5, ease)` tweens smoothly"
+        },
+        {
+          "sig": "readonly stroke: CallableSignal<SolidColorInput, this>",
+          "doc": "Animatable stroke color signal: - `shape.stroke()` reads - `shape.stroke(\"#ffffff\")` sets immediately - `yield* shape.stroke(\"#ffffff\", 0.5, ease)` tweens smoothly"
+        },
+        {
           "sig": "lineWidth: number",
           "doc": ""
         },
@@ -11745,19 +12891,7 @@
           "doc": "Forces re-upload of `fillTexture` on the next draw (call only if you mutate a canvas texture in-place)."
         },
         {
-          "sig": "get fill(): FillInput",
-          "doc": ""
-        },
-        {
-          "sig": "set fill(value: SignalProp<FillInput>)",
-          "doc": ""
-        },
-        {
-          "sig": "get stroke(): SolidColorInput",
-          "doc": ""
-        },
-        {
-          "sig": "set stroke(value: SignalProp<SolidColorInput>)",
+          "sig": "syncReactiveProps(): void",
           "doc": ""
         },
         {
@@ -11829,76 +12963,191 @@
           "doc": ""
         },
         {
-          "sig": "moveTo(x: number, y: number, z?: number, duration?: number, ease?: EasingFn): ThreadGenerator",
-          "doc": "Smoothly tweens position `(x, y, z)` to the given coordinates."
+          "sig": "get Center(): {",
+          "doc": ""
         },
         {
-          "sig": "rotateTo(target: number | [number, number, number], duration?: number, ease?: EasingFn): ThreadGenerator",
-          "doc": "Smoothly tweens rotation in degrees (a single number targets Z; a tuple targets `[x, y, z]`)."
+          "sig": "(): [number, number]",
+          "doc": ""
         },
         {
-          "sig": "scaleTo(target: number, duration?: number, ease?: EasingFn): ThreadGenerator",
-          "doc": "Smoothly tweens uniform scale `(scale.x, scale.y, scale.z)` to `target`."
+          "sig": "(value: [number, number]): /*elided*/ any",
+          "doc": ""
         },
         {
-          "sig": "strokeTo(target: SolidColorInput, duration?: number, ease?: EasingFn): ThreadGenerator",
-          "doc": "Smoothly tweens solid `stroke` color to `target` using `Color.lerp()`."
+          "sig": "(getter: () => [number, number]): /*elided*/ any",
+          "doc": ""
         },
         {
-          "sig": "fillTo(target: SolidColorInput, duration?: number, ease?: EasingFn): ThreadGenerator",
-          "doc": "Smoothly tweens solid `fill` color to `target` using `Color.lerp()`."
+          "sig": "readonly x: number",
+          "doc": ""
         },
         {
-          "sig": "opacityTo(target: number, duration?: number, ease?: EasingFn): ThreadGenerator",
-          "doc": "Smoothly tweens `opacity` to `target`."
+          "sig": "readonly y: number",
+          "doc": ""
         },
         {
-          "sig": "flicker(intensity?: number, frequency?: number, seed?: number, duration?: number): ThreadGenerator",
-          "doc": "Deterministic opacity flicker (great for neon signs, holograms, glitches)."
+          "sig": "readonly 0: number",
+          "doc": ""
         },
         {
-          "sig": "colorCycle(speedDegPerSec?: number, duration?: number): ThreadGenerator",
-          "doc": "Smoothly cycles this shape's hue using `this.fx.hue`."
+          "sig": "readonly 1: number",
+          "doc": ""
         },
         {
-          "sig": "colorShift(to: SolidColorInput, duration?: number, ease?: EasingFn): ThreadGenerator",
-          "doc": "Smoothly shifts fill color from current (or `from`) to `to`."
+          "sig": "get Top(): {",
+          "doc": ""
         },
         {
-          "sig": "dissolveIn(duration?: number, ease?: EasingFn): ThreadGenerator",
-          "doc": "GPU noise-threshold dissolve reveal (`1 -> 0`) using `this.fx.dissolve`."
+          "sig": "(): [number, number]",
+          "doc": ""
         },
         {
-          "sig": "dissolveOut(duration?: number, ease?: EasingFn): ThreadGenerator",
-          "doc": "GPU noise-threshold dissolve exit (`0 -> 1`) using `this.fx.dissolve`."
+          "sig": "(value: [number, number]): /*elided*/ any",
+          "doc": ""
         },
         {
-          "sig": "reveal(distance?: number, duration?: number, ease?: EasingFn): ThreadGenerator",
-          "doc": "Smooth vertical/horizontal reveal combining slide + fade."
+          "sig": "(getter: () => [number, number]): /*elided*/ any",
+          "doc": ""
         },
         {
-          "sig": "wipe(mode?: \"in\" | \"out\", duration?: number, ease?: EasingFn): ThreadGenerator",
-          "doc": "Smooth horizontal scale wipe reveal/hide."
+          "sig": "readonly x: number",
+          "doc": ""
         },
         {
-          "sig": "subtract(other: Shape): this",
-          "doc": "Boolean **subtract** (`this − other`): cuts `other`'s silhouette cleanly out of this shape using WebGL2 masking."
+          "sig": "readonly y: number",
+          "doc": ""
         },
         {
-          "sig": "intersect(other: Shape): this",
-          "doc": "Boolean **intersect** (`this ∩ other`): keeps only the overlapping region between this shape and `other`."
+          "sig": "readonly 0: number",
+          "doc": ""
         },
         {
-          "sig": "clearBoolean(): this",
-          "doc": "Clears any active boolean mask (`subtract` / `intersect`) on this shape."
+          "sig": "readonly 1: number",
+          "doc": ""
         },
         {
-          "sig": "boolean(other: Shape, op: \"union\" | \"subtract\" | \"intersect\"): this",
-          "doc": "Applies a boolean operation (`\"union\"`, `\"subtract\"`, `\"intersect\"`) directly with another shape."
+          "sig": "get Bottom(): {",
+          "doc": ""
         },
         {
-          "sig": "abstract draw(ctx: GLContext, model: Matrix4, viewProj: Matrix4, worldOpacity?: number): void",
-          "doc": "Renders this shape using its computed world `model` matrix and `worldOpacity`."
+          "sig": "(): [number, number]",
+          "doc": ""
+        },
+        {
+          "sig": "(value: [number, number]): /*elided*/ any",
+          "doc": ""
+        },
+        {
+          "sig": "(getter: () => [number, number]): /*elided*/ any",
+          "doc": ""
+        },
+        {
+          "sig": "readonly x: number",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "ShapeAnimateAPI",
+      "category": "animation",
+      "module": "animation/presets",
+      "doc": "Bound animation presets exposed via `shape.animate.*`.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "fadeIn(duration?: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "fadeOut(duration?: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "popIn(duration?: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "popOut(duration?: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "pulse(scaleFactor?: number, duration?: number): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "slideIn(direction?: SlideDirection, distance?: number, duration?: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "slideOut(direction?: SlideDirection, distance?: number, duration?: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "bounce(height?: number, duration?: number): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "shake(intensity?: number, duration?: number): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "spin(degrees?: number, duration?: number, axis?: \"x\" | \"y\" | \"z\", ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "flipIn(duration?: number, axis?: \"x\" | \"y\"): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "flipOut(duration?: number, axis?: \"x\" | \"y\"): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "zoomIn(duration?: number): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "zoomOut(duration?: number): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "revealUp(distance?: number, duration?: number): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "revealDown(distance?: number, duration?: number): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "elasticPop(duration?: number): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "floatLoop(amplitude?: number, duration?: number, cycles?: number): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "orbit(radiusX: number, radiusY?: number, duration?: number, turns?: number, centerX?: number, centerY?: number): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "blurIn(duration?: number): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "glitchIn(duration?: number): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "drawBorderThenFill(duration?: number, strokeColor?: SolidColorInput): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "indicate(highlightColor?: SolidColorInput, scaleFactor?: number, duration?: number): ThreadGenerator",
+          "doc": ""
         }
       ]
     },
@@ -11928,12 +13177,16 @@
           "doc": "Optional UV repeat tiling `[rx, ry]` for `fillTexture`. (default: [1,) 1]"
         },
         {
-          "sig": "mask?: Shape | null",
-          "doc": "Optional mask shape whose alpha clips this shape via WebGL2 FBO masking."
+          "sig": "mask?: MaskInput",
+          "doc": "Optional mask texture or shape whose alpha/luminance clips this shape via WebGL2 FBO masking."
+        },
+        {
+          "sig": "maskChannel?: MaskChannel",
+          "doc": "Which channel to sample from `mask` (defaults to `\"alpha\"` for `Shape` and `\"luma\"` for textures)."
         },
         {
           "sig": "invertMask?: boolean",
-          "doc": "When `true`, cuts a hole using the mask shape instead of clipping inside it. (default: false)"
+          "doc": "When `true`, cuts a hole using the mask instead of clipping inside it. (default: false)"
         },
         {
           "sig": "shaders?: ShaderInput",
@@ -11948,8 +13201,8 @@
           "doc": "Optional 3D `Material` holding PBR/Phong texture maps (`albedoMap`, `normalMap`, `roughnessMap`, `metalnessMap`, `aoMap`, `emissiveMap`, `specularMap`, `alphaMap`)."
         },
         {
-          "sig": "fill?: SignalProp<FillInput>",
-          "doc": "Solid color (`\"#38bdf8\"`, `\"rgb(56,189,248)\"`), `Color.linear(...)`, `Color.radial(...)`, or reactive getter `() => Color.lerp(...)`."
+          "sig": "fill?: SignalProp<FillInput> | ProceduralTexture | Texture2D",
+          "doc": "Solid color (`\"#38bdf8\"`, `\"rgb(56,189,248)\"`), `Color.linear(...)`, `Color.radial(...)`, a `ProceduralTexture` / `Texture2D`, or reactive getter `() => Color.lerp(...)`."
         },
         {
           "sig": "stroke?: SignalProp<SolidColorInput>",
@@ -12029,14 +13282,26 @@
       ]
     },
     {
-      "kind": "class",
+      "kind": "interface",
       "name": "SignalVector3",
       "category": "animation",
       "module": "animation/signal",
-      "doc": "3D vector whose `.x`, `.y`, and `.z` properties are callable `Signal`s. Keeps `core/math/Vector.ts` untouched while enabling: - `yield* rect.position.x(200, 1.0)` (sequential) - `yield* rect.position.x(200, 1.0).to(0, 1.0)` (chained) - `yield rect.rotation.y(180, 1.0)` (parallel)",
+      "doc": "",
       "example": "",
       "signature": "",
       "members": [
+        {
+          "sig": "(): [number, number, number]",
+          "doc": "Reads the current `[x, y, z]` tuple."
+        },
+        {
+          "sig": "(value: Vec3Input): this",
+          "doc": "Sets provided axes immediately (`y` and `z` are optional and keep their current values)."
+        },
+        {
+          "sig": "(target: Vec3Input, duration: number, ease?: EasingFn): TweenGenerator<Vec3Input>",
+          "doc": "Tweens provided axes over `duration` seconds (`y` and `z` are optional and keep their current values)."
+        },
         {
           "sig": "readonly xSignal: Signal<number>",
           "doc": ""
@@ -12062,15 +13327,48 @@
           "doc": ""
         },
         {
-          "sig": "constructor(x?: number, y?: number, z?: number)",
-          "doc": ""
-        },
-        {
           "sig": "set(x: number, y: number, z: number): this",
           "doc": ""
         },
         {
           "sig": "toArray(): [number, number, number]",
+          "doc": ""
+        },
+        {
+          "sig": "save(): this",
+          "doc": "Saves the current `[x, y, z]` tuple onto an internal stack."
+        },
+        {
+          "sig": "restore(duration?: number, ease?: EasingFn): TweenGenerator<Vec3Input> | void",
+          "doc": "Restores the most recently saved `[x, y, z]` tuple immediately or tweens back over `duration` seconds."
+        }
+      ]
+    },
+    {
+      "kind": "const",
+      "name": "SignalVector3",
+      "category": "animation",
+      "module": "animation/signal",
+      "doc": "",
+      "example": "",
+      "signature": "SignalVector3Constructor",
+      "members": []
+    },
+    {
+      "kind": "interface",
+      "name": "SignalVector3Constructor",
+      "category": "animation",
+      "module": "animation/signal",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "new (x?: number, y?: number, z?: number): SignalVector3",
+          "doc": ""
+        },
+        {
+          "sig": "readonly prototype: SignalVector3",
           "doc": ""
         }
       ]
@@ -12444,6 +13742,249 @@
       ]
     },
     {
+      "kind": "class",
+      "name": "Spline",
+      "category": "shapes",
+      "module": "shapes/2D/Spline",
+      "doc": "Smooth **Catmull-Rom Spline** shape supporting filled/stroked open or closed curves, optional soft blur, and deterministic path sampling (`getPointAt`, `getTangentAt`, `getAngleAt`).",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "points: Vec2[]",
+          "doc": ""
+        },
+        {
+          "sig": "closed: boolean",
+          "doc": ""
+        },
+        {
+          "sig": "tension: number",
+          "doc": ""
+        },
+        {
+          "sig": "resolution: number",
+          "doc": ""
+        },
+        {
+          "sig": "blur: number",
+          "doc": ""
+        },
+        {
+          "sig": "padding: number",
+          "doc": ""
+        },
+        {
+          "sig": "gradient: SplineGradientOptions | null",
+          "doc": ""
+        },
+        {
+          "sig": "taper: boolean",
+          "doc": ""
+        },
+        {
+          "sig": "readonly phase: NumberSignal<this>",
+          "doc": "Animatable wave phase signal in radians: - `wave.phase()` reads the current phase - `wave.phase(Math.PI)` sets it immediately - `yield* wave.phase(Math.PI * 4, 2, Easing.linear)` animates it smoothly"
+        },
+        {
+          "sig": "readonly amplitude: NumberSignal<this>",
+          "doc": "Animatable wave peak amplitude signal (for `Spline.wave()`)."
+        },
+        {
+          "sig": "readonly frequency: NumberSignal<this>",
+          "doc": "Animatable wave cycle frequency signal (for `Spline.wave()`)."
+        },
+        {
+          "sig": "constructor(options: SplineOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "static wave(options?: SplineWaveOptions): Spline",
+          "doc": "Creates a smooth flowing sine wave `Spline` with optional gradient, fading ends, taper, and animatable `phase`/`amplitude`/`frequency` signals."
+        },
+        {
+          "sig": "syncReactiveProps(): void",
+          "doc": "Syncs any animated `phase`, `amplitude`, or `frequency` signal changes into `this.points`."
+        },
+        {
+          "sig": "getWaveConfig(): Readonly<SplineWaveConfig> | null",
+          "doc": "Returns the current wave configuration if created via `Spline.wave()`, or `null`."
+        },
+        {
+          "sig": "setPhase(phase: number): this",
+          "doc": "Updates the wave phase in radians and marks the spline dirty for re-rasterization. You can also call the animatable signal directly: `wave.phase(target, duration, ease)`."
+        },
+        {
+          "sig": "setWave(partial: Partial<SplineWaveConfig>): this",
+          "doc": "Updates any subset of wave parameters (`width`, `amplitude`, `frequency`, `phase`, `segments`)."
+        },
+        {
+          "sig": "animatePhase(speedRadPerSec?: number, duration?: number): ThreadGenerator",
+          "doc": "Deterministically scrolls the wave's `phase` at `speedRadPerSec` radians/second for `duration` seconds. Works identically in live playback and frame-by-frame export."
+        },
+        {
+          "sig": "phaseTo(targetPhase: number, duration: number, easing?: EasingFn): ThreadGenerator",
+          "doc": "Tweens the wave's `phase` from its current value to `targetPhase` over `duration` seconds."
+        },
+        {
+          "sig": "markDirty(): this",
+          "doc": "Marks the cached spline texture dirty so it re-rasterizes on next draw."
+        },
+        {
+          "sig": "setPoints(points: Vec2[]): this",
+          "doc": "Updates control points and marks the spline dirty."
+        },
+        {
+          "sig": "getPointAt(t: number): Vec2",
+          "doc": "Evaluates a point along the spline at normalized progress `t ∈ [0, 1]`."
+        },
+        {
+          "sig": "getTangentAt(t: number): Vec2",
+          "doc": "Returns the normalized direction tangent vector at `t ∈ [0, 1]`."
+        },
+        {
+          "sig": "getAngleAt(t: number): number",
+          "doc": "Returns the tangent orientation angle in degrees at `t ∈ [0, 1]`."
+        },
+        {
+          "sig": "draw(ctx: GLContext, model: Matrix4, viewProj: Matrix4, worldOpacity?: number): void",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "SplineGradientOptions",
+      "category": "shapes",
+      "module": "shapes/2D/Spline",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "start: SolidColorInput",
+          "doc": "Starting color at `t = 0`."
+        },
+        {
+          "sig": "end: SolidColorInput",
+          "doc": "Ending color at `t = 1`."
+        },
+        {
+          "sig": "mid?: SolidColorInput",
+          "doc": "Optional middle color at `t = 0.5`."
+        },
+        {
+          "sig": "fadeEnds?: boolean",
+          "doc": "Fade opacity smoothly to 0 at both ends of the curve. (default: false)"
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "SplineOptions",
+      "category": "shapes",
+      "module": "shapes/2D/Spline",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "points: Vec2[]",
+          "doc": "Control points `[[x, y], ...]` in local coordinates."
+        },
+        {
+          "sig": "closed?: boolean",
+          "doc": "Close the curve smoothly back to the first point. (default: false)"
+        },
+        {
+          "sig": "tension?: number",
+          "doc": "Catmull-Rom tension (`0` = tight linear, `0.5` = classic smooth, `1` = loose). (default: 0.5)"
+        },
+        {
+          "sig": "resolution?: number",
+          "doc": "Canvas raster resolution multiplier for crisp curves. (default: 1.5)"
+        },
+        {
+          "sig": "blur?: number",
+          "doc": "Extra blur radius in pixels (for soft bokeh, ribbons, or petals). (default: 0)"
+        },
+        {
+          "sig": "padding?: number",
+          "doc": "Optional canvas padding in pixels around control points. (default: 24)"
+        },
+        {
+          "sig": "gradient?: SplineGradientOptions",
+          "doc": "Optional gradient stroke/fill with optional fading ends."
+        },
+        {
+          "sig": "taper?: boolean",
+          "doc": "Taper ribbon width down to zero at both ends (`lineWidth` controls peak center width). (default: false)"
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "SplineWaveConfig",
+      "category": "shapes",
+      "module": "shapes/2D/Spline",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "width: number",
+          "doc": "Horizontal span of the wave in world units."
+        },
+        {
+          "sig": "amplitude: number",
+          "doc": "Peak vertical amplitude in world units."
+        },
+        {
+          "sig": "frequency: number",
+          "doc": "Number of full wave cycles across `width`."
+        },
+        {
+          "sig": "phase: number",
+          "doc": "Wave phase shift in radians."
+        },
+        {
+          "sig": "segments: number",
+          "doc": "Number of control points along the wave."
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "SplineWaveOptions",
+      "category": "shapes",
+      "module": "shapes/2D/Spline",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "width?: number",
+          "doc": "Horizontal span of the wave in world units. (default: 900)"
+        },
+        {
+          "sig": "amplitude?: number",
+          "doc": "Peak vertical amplitude in world units. (default: 48)"
+        },
+        {
+          "sig": "frequency?: number",
+          "doc": "Number of full wave cycles across `width`. (default: 2.5)"
+        },
+        {
+          "sig": "phase?: number",
+          "doc": "Wave phase shift in radians (animate to flow smoothly). (default: 0)"
+        },
+        {
+          "sig": "segments?: number",
+          "doc": "Number of control points along the wave. (default: 32)"
+        }
+      ]
+    },
+    {
       "kind": "function",
       "name": "splitGeometry",
       "category": "shapes",
@@ -12685,6 +14226,10 @@
         {
           "sig": "seek(timeSeconds: number): void",
           "doc": ""
+        },
+        {
+          "sig": "replaceScene(nameOrIndex: number | string, definition: SceneDefinition): void",
+          "doc": "Hot-reloads a single scene in-place without recreating Studio or GPU contexts."
         },
         {
           "sig": "destroy(): void",
@@ -13016,7 +14561,7 @@
       "module": "shapes/Shape",
       "doc": "",
       "example": "",
-      "signature": "HTMLCanvasElement | HTMLImageElement | ImageBitmap | null",
+      "signature": "Texture2D | ProceduralTexture | HTMLCanvasElement | HTMLImageElement | ImageBitmap | null",
       "members": []
     },
     {
@@ -13271,7 +14816,7 @@
         },
         {
           "sig": "resolution?: number",
-          "doc": "High-DPI rasterization scale. (default: 2)"
+          "doc": "High-DPI rasterization scale. (default: 3)"
         }
       ]
     },
@@ -13812,7 +15357,7 @@
         },
         {
           "sig": "getMatrix(): Matrix4",
-          "doc": "Builds and returns the local-to-parent 4x4 matrix. Order (applied right-to-left to vertices): `T(position) * Rz * Ry * Rx * S(scale) * T(-pivot)`"
+          "doc": "Builds and returns the local-to-parent 4x4 matrix. Order (applied right-to-left to vertices): `T(position) * T(pivot) * Rz * Ry * Rx * S(scale) * T(-pivot)` Because `T(pivot)` cancels `T(-pivot)` when rotation/scale are identity, `pivot` is completely independent of `position`: it only defines the local origin around which rotation and scaling occur."
         }
       ]
     },
@@ -13905,15 +15450,23 @@
       "signature": "",
       "members": [
         {
-          "sig": "width: number",
-          "doc": ""
+          "sig": "readonly width: NumberSignal<this>",
+          "doc": "Animatable base width signal (`tri.width()`, `tri.width(160)`, `yield* tri.width(160, 0.5)`)."
         },
         {
-          "sig": "height: number",
-          "doc": ""
+          "sig": "readonly height: NumberSignal<this>",
+          "doc": "Animatable height signal (`tri.height()`, `tri.height(140)`, `yield* tri.height(140, 0.5)`)."
+        },
+        {
+          "sig": "readonly radius: NumberSignal<this>",
+          "doc": "Animatable corner radius signal (`tri.radius()`, `tri.radius(12)`, `yield* tri.radius(12, 0.5)`)."
         },
         {
           "sig": "constructor(options?: TriangleOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "syncReactiveProps(): void",
           "doc": ""
         },
         {
@@ -13932,12 +15485,16 @@
       "signature": "",
       "members": [
         {
-          "sig": "width?: number",
+          "sig": "width?: SignalProp<number>",
           "doc": "Base width in world/CSS units (defaults to `100`)."
         },
         {
-          "sig": "height?: number",
+          "sig": "height?: SignalProp<number>",
           "doc": "Height in world/CSS units (defaults to `100`)."
+        },
+        {
+          "sig": "radius?: SignalProp<number>",
+          "doc": "Corner rounding radius in world/CSS units (defaults to `0`)."
         }
       ]
     },
@@ -14300,6 +15857,16 @@
           "doc": ""
         }
       ]
+    },
+    {
+      "kind": "type",
+      "name": "Vec3Input",
+      "category": "animation",
+      "module": "animation/signal",
+      "doc": "Input for `SignalVector3` calls: a uniform `number` (applies to all 3 axes) or `[x, y?, z?]` (omitted axes stay unchanged).",
+      "example": "",
+      "signature": "number | [x: number, y?: number, z?: number]",
+      "members": []
     },
     {
       "kind": "class",
@@ -14872,6 +16439,16 @@
       ]
     },
     {
+      "kind": "type",
+      "name": "VoronoiDistanceMetric",
+      "category": "textures",
+      "module": "textures/VoronoiTexture",
+      "doc": "",
+      "example": "",
+      "signature": "\"euclidean\" | \"manhattan\" | \"chebyshev\" | \"minkowski\"",
+      "members": []
+    },
+    {
       "kind": "interface",
       "name": "VoronoiOptions",
       "category": "procedural",
@@ -14899,6 +16476,126 @@
         {
           "sig": "plane?: \"xy\" | \"xz\"",
           "doc": "Target plane (`\"xy\"` or `\"xz\"`). (default: \"xy\")"
+        }
+      ]
+    },
+    {
+      "kind": "class",
+      "name": "VoronoiTexture",
+      "category": "textures",
+      "module": "textures/VoronoiTexture",
+      "doc": "Blender-inspired GPU **VoronoiTexture** (`distance`, `f2`, `smooth-f1`, `edge`, `cells`) with distance metrics (`euclidean`, `manhattan`, `chebyshev`, `minkowski`) and optional RGB cell color.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "constructor(options?: VoronoiTextureOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "get mode(): VoronoiTextureMode",
+          "doc": ""
+        },
+        {
+          "sig": "set mode(value: VoronoiTextureMode)",
+          "doc": ""
+        },
+        {
+          "sig": "get metric(): VoronoiDistanceMetric",
+          "doc": ""
+        },
+        {
+          "sig": "set metric(value: VoronoiDistanceMetric)",
+          "doc": ""
+        },
+        {
+          "sig": "get exponent(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set exponent(value: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get smoothness(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set smoothness(value: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get jitter(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set jitter(value: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get edgeWidth(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set edgeWidth(value: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get colorOutput(): boolean",
+          "doc": ""
+        },
+        {
+          "sig": "set colorOutput(value: boolean)",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "VoronoiTextureMode",
+      "category": "textures",
+      "module": "textures/VoronoiTexture",
+      "doc": "",
+      "example": "",
+      "signature": "\"distance\" | \"f2\" | \"smooth-f1\" | \"edge\" | \"cells\"",
+      "members": []
+    },
+    {
+      "kind": "interface",
+      "name": "VoronoiTextureOptions",
+      "category": "textures",
+      "module": "textures/VoronoiTexture",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "mode?: VoronoiTextureMode",
+          "doc": "Voronoi feature mode (matches Blender's Feature socket). (default: \"distance\")"
+        },
+        {
+          "sig": "metric?: VoronoiDistanceMetric",
+          "doc": "Distance metric (matches Blender's Distance socket). (default: \"euclidean\")"
+        },
+        {
+          "sig": "exponent?: number",
+          "doc": "Exponent used when `metric === \"minkowski\"`. (default: 0.5)"
+        },
+        {
+          "sig": "smoothness?: number",
+          "doc": "Smoothness factor used when `mode === \"smooth-f1\"`. (default: 0.25)"
+        },
+        {
+          "sig": "jitter?: number",
+          "doc": "Feature-point randomness within each grid cell (`0..1`, Blender's Randomness). (default: 1)"
+        },
+        {
+          "sig": "edgeWidth?: number",
+          "doc": "Edge border width used in `\"edge\"` mode. (default: 0.08)"
+        },
+        {
+          "sig": "colorOutput?: boolean",
+          "doc": "Output per-cell random RGB color (like Blender's `Color` socket). (default: false)"
         }
       ]
     },
@@ -15044,6 +16741,158 @@
       "doc": "Applies a sinusoidal wave displacement along Y (great for flags, water, ribbons).",
       "example": "",
       "signature": "(geom: MeshGeometry, amplitude: number, frequency?: number, phase?: number): MeshGeometry",
+      "members": []
+    },
+    {
+      "kind": "class",
+      "name": "WaveTexture",
+      "category": "textures",
+      "module": "textures/WaveTexture",
+      "doc": "Blender-inspired GPU **WaveTexture** (`bands` / `rings`, `sin` / `saw` / `triangle`) with domain-warp `distortion` and optional tint colors.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "constructor(options?: WaveTextureOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "get type(): WaveTextureType",
+          "doc": ""
+        },
+        {
+          "sig": "set type(value: WaveTextureType)",
+          "doc": ""
+        },
+        {
+          "sig": "get profile(): WaveTextureProfile",
+          "doc": ""
+        },
+        {
+          "sig": "set profile(value: WaveTextureProfile)",
+          "doc": ""
+        },
+        {
+          "sig": "get direction(): WaveTextureDirection",
+          "doc": ""
+        },
+        {
+          "sig": "set direction(value: WaveTextureDirection)",
+          "doc": ""
+        },
+        {
+          "sig": "get distortion(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set distortion(value: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get detail(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set detail(value: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get phaseOffset(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set phaseOffset(value: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get colorA(): SolidColorInput | null",
+          "doc": ""
+        },
+        {
+          "sig": "set colorA(value: SolidColorInput | null)",
+          "doc": ""
+        },
+        {
+          "sig": "get colorB(): SolidColorInput | null",
+          "doc": ""
+        },
+        {
+          "sig": "set colorB(value: SolidColorInput | null)",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "WaveTextureDirection",
+      "category": "textures",
+      "module": "textures/WaveTexture",
+      "doc": "",
+      "example": "",
+      "signature": "\"x\" | \"y\" | \"diagonal\"",
+      "members": []
+    },
+    {
+      "kind": "interface",
+      "name": "WaveTextureOptions",
+      "category": "textures",
+      "module": "textures/WaveTexture",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "type?: WaveTextureType",
+          "doc": "Wave layout (`\"bands\"` or `\"rings\"`). (default: \"bands\")"
+        },
+        {
+          "sig": "profile?: WaveTextureProfile",
+          "doc": "Wave profile (`\"sin\"`, `\"saw\"`, or `\"triangle\"`). (default: \"sin\")"
+        },
+        {
+          "sig": "direction?: WaveTextureDirection",
+          "doc": "Direction for `\"bands\"` mode (`\"x\"`, `\"y\"`, or `\"diagonal\"`). (default: \"x\")"
+        },
+        {
+          "sig": "distortion?: number",
+          "doc": "Noise distortion amount (matches Blender's Distortion slider). (default: 0)"
+        },
+        {
+          "sig": "detail?: number",
+          "doc": "Distortion detail octaves (`1..6`). (default: 2)"
+        },
+        {
+          "sig": "phaseOffset?: number",
+          "doc": "Phase offset in radians. (default: 0)"
+        },
+        {
+          "sig": "colorA?: SolidColorInput",
+          "doc": "Optional tint for low values (`0`)."
+        },
+        {
+          "sig": "colorB?: SolidColorInput",
+          "doc": "Optional tint for high values (`1`)."
+        }
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "WaveTextureProfile",
+      "category": "textures",
+      "module": "textures/WaveTexture",
+      "doc": "",
+      "example": "",
+      "signature": "\"sin\" | \"saw\" | \"triangle\"",
+      "members": []
+    },
+    {
+      "kind": "type",
+      "name": "WaveTextureType",
+      "category": "textures",
+      "module": "textures/WaveTexture",
+      "doc": "",
+      "example": "",
+      "signature": "\"bands\" | \"rings\"",
       "members": []
     },
     {
@@ -15241,6 +17090,44 @@
       "example": "",
       "signature": "{ readonly RENDER_ATTACHMENT: 16",
       "members": []
+    },
+    {
+      "kind": "class",
+      "name": "WhiteNoiseTexture",
+      "category": "textures",
+      "module": "textures/WhiteNoiseTexture",
+      "doc": "Blender-inspired GPU **WhiteNoiseTexture** generating deterministic per-pixel hash noise (film grain, static, dithering masks).",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "constructor(options?: WhiteNoiseTextureOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "get colorOutput(): boolean",
+          "doc": ""
+        },
+        {
+          "sig": "set colorOutput(value: boolean)",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "WhiteNoiseTextureOptions",
+      "category": "textures",
+      "module": "textures/WhiteNoiseTexture",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "colorOutput?: boolean",
+          "doc": "Output per-pixel random RGB color instead of grayscale. (default: false)"
+        }
+      ]
     },
     {
       "kind": "function",

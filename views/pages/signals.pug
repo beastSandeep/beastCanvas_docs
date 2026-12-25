@@ -73,17 +73,45 @@ yield* circle.scale(1.5, 0.3);
 yield* circle.scale.restore(0.4); // smoothly returns to saved value`)
 
   h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") SignalVector3 &amp; createRef
-  +code("ts", `import { createRef, SignalVector3, Circle } from "beast-canvas";
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    code.inline SignalVector3
+    |  is directly callable (used by
+    code.inline position
+    | ,
+    code.inline rotation
+    | ,
+    code.inline scale
+    | , and
+    code.inline pivot
+    | ). Pass a partial tuple
+    code.inline [x, y?, z?]
+    |  to update only the axes you specify, or a single number for uniform assignment (such as
+    code.inline box.scale(2)
+    | ).
+  +code("ts", `import { createRef, SignalVector3, Circle, Rect, Easing } from "beast-canvas";
 
-// 3D position with callable .x, .y, .z signals
+// 3D vector with callable tuple, uniform, and per-axis signals
 const pos = new SignalVector3(0, 100, 0);
-pos.set(120, 40, -80);
+pos();                               // [0, 100, 0]
+pos([120, 40]);                      // sets x=120, y=40 (z unchanged)
+pos([120, 40, -80]);                 // sets x, y, z
+yield* pos([320, 180], 0.8, Easing.easeOutCubic);
 yield* pos.y(220, 0.6);
 
-// Typed ref for holding a node created inline
+// Uniform scale shorthand
+const box = new Rect({ width: 120, height: 120, fill: "#38bdf8" });
+box.scale(2);                        // sets x=2, y=2, z=2
+yield* box.scale(1.25, 0.5);
+
+// Callable appearance signals (reactive getters still supported in options)
+yield* box.opacity(0.25, 0.4);
+yield* box.fill("#f472b6", 0.5);
+yield* box.stroke("#ffffff", 0.5);
+
+// Typed ref passed directly via the ref option
 const hero = createRef<Circle>();
-hero(new Circle({ radius: 80, fill: "#38bdf8" }));
-view.add(hero());`)
+view.add(new Circle({ ref: hero, radius: 80, fill: "#38bdf8" }));
+hero().opacity(0.8);`)
 
   h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Signal Helper Functions
   +table(
@@ -93,7 +121,8 @@ view.add(hero());`)
       ["createSignal(() => expr)", "() => T", "Computed signal re-evaluated lazily every read."],
       ["createNumberSignal(init)", "NumberSignal", "Numeric signal optimized for scalar interpolation."],
       ["createRef<T>()", "Reference<T>", "Typed reference holder for nodes inside scenes."],
-      ["SignalVector3", "class", "3D vector with callable .x, .y, .z signals and .set()."],
+      ["SignalVector3", "class", "Callable 3D vector supporting vec(), vec([x, y?, z?]), vec(n), vec(target, dur, ease?), .x/.y/.z, .to(), .wait(), and .save()/.restore()."],
+      ["Shape Signals", "properties", "Callable opacity(), fill(), stroke(), Rect/Triangle width()/height()/radius(), Circle/Polygon radius(), Spline wave phase()/amplitude()/frequency(), and LensFlare intensity()/radius()."],
       ["save() / restore(dur?)", "Signal methods", "Push/pop value stack immediately or smoothly over time."],
     ]
   )

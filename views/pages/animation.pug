@@ -197,20 +197,79 @@ block content
           requestAnimationFrame(draw);
         })();
 
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Bound Presets (shape.animate.*)
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3")
+    | Every
+    code.inline Shape
+    |  exposes 23 built-in animation presets directly via
+    code.inline shape.animate.*
+    |  with zero extra imports:
+    code.inline fadeIn
+    | ,
+    code.inline fadeOut
+    | ,
+    code.inline popIn
+    | ,
+    code.inline popOut
+    | ,
+    code.inline pulse
+    | ,
+    code.inline slideIn
+    | ,
+    code.inline slideOut
+    | ,
+    code.inline bounce
+    | ,
+    code.inline shake
+    | ,
+    code.inline spin
+    | ,
+    code.inline flipIn
+    | ,
+    code.inline flipOut
+    | ,
+    code.inline zoomIn
+    | ,
+    code.inline zoomOut
+    | ,
+    code.inline revealUp
+    | ,
+    code.inline revealDown
+    | ,
+    code.inline elasticPop
+    | ,
+    code.inline floatLoop
+    | ,
+    code.inline orbit
+    | ,
+    code.inline blurIn
+    | ,
+    code.inline glitchIn
+    | ,
+    code.inline drawBorderThenFill
+    | , and
+    code.inline indicate
+    | .
+  +code("ts", `yield* box.animate.fadeIn(0.5);
+yield* box.animate.popIn(0.6);`)
+
   h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Flow Control
-  +code("ts", `import { all, sequence, chain, waitFor, waitUntil, Rect } from "beast-canvas";
+  +code("ts", `import { all, delay, sequence, chain, waitFor, waitUntil, Rect } from "beast-canvas";
 
 const a = new Rect({ x: -200, width: 100, height: 100, fill: "#38bdf8" });
 const b = new Rect({ x: 200, width: 100, height: 100, fill: "#f472b6" });
 
-// Run in parallel
-yield* all(a.position.y(120, 0.8), b.position.y(-120, 0.8));
+// Run in parallel (with overlapping delay)
+yield* all(
+  a.position.y(120, 0.8),
+  delay(0.2, b.position.y(-120, 0.8)),
+);
 
 // Staggered sequence (0.2s apart)
 yield* sequence(0.2, a.rotation.z(90, 0.6), b.rotation.z(-90, 0.6));
 
-// Sequential chain
-yield* chain(a.opacityTo(0.2, 0.4), waitFor(0.2), a.opacityTo(1, 0.4));
+// Sequential chain using callable opacity()
+yield* chain(a.opacity(0.2, 0.4), waitFor(0.2), a.opacity(1, 0.4));
 
 // Named draggable timeline marker (stored in .meta)
 yield* waitUntil("drop");`)

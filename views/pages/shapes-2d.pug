@@ -63,12 +63,32 @@ block content
 
 const card = new Rect({ width: 320, height: 180, radius: 22, fill: "#1e293b", stroke: "#38bdf8", lineWidth: 2 });
 const dot  = new Circle({ x: -120, radius: 36, fill: "#f472b6" });
-const tri  = new Triangle({ x: 120, width: 90, height: 80, fill: "#4ade80" });
+const tri  = new Triangle({ x: 120, width: 90, height: 80, radius: 10, fill: "#4ade80" }); // SDF rounded corners
+const poly = new Polygon({ points: [[-50, -50], [50, -50], [0, 50]], radius: 0, fill: "#c41537" }); // ear-clipped WebGL mesh
 const seg  = new Line({ from: [-200, -140], to: [200, -140], stroke: "#fde047", lineWidth: 4 });
 const arc  = new BezierCurve({ p0: [-160, 0], p1: [-60, 120], p2: [60, -120], p3: [160, 0], stroke: "#38bdf8", lineWidth: 3 });
 
-const group = new Group({ name: "hero-group" }).add(card, dot, tri);
-scene.add(group, seg, arc);`)
+// Group accepts children directly; shape geometry props are callable signals
+const group = new Group({ name: "hero-group", children: [card, dot, tri, poly] });
+scene.add(group, seg, arc);
+
+yield* all(
+  card.height(220, 0.6),
+  tri.radius(18, 0.6),
+  poly.radius(12, 0.6),
+);`)
+
+  h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Rendering &amp; Quality Notes
+  +table(
+    ["Shape", "Update"],
+    [
+      ["Rect / Circle / Triangle", "Callable width(), height(), and radius() signals with zero-size early returns (no 1px sliver when height is 0). Triangle supports SDF rounded corners."],
+      ["Polygon", "Callable radius() (cornerRadius alias) that auto-marks dirty. Default resolution 2.5 (max 4). Straight-edge solid fills (radius <= 0.1, no stroke) render via ear-clipped gl.TRIANGLES with zero diagonal seam."],
+      ["Spline", "Default fill is transparent for clean stroke-only curves. Animatable wave phase(), amplitude(), and frequency() signals."],
+      ["SvgPath", "Default resolution 3 (cap 4096), scale-aware oversampling, and WebGL2 premultiplied-alpha mipmaps (LINEAR_MIPMAP_LINEAR) for crisp edges with zero dark fringe."],
+      ["Boolean / Masks", "Recursive world-matrix drawMaskTree() supports Group masks, and un-premultiplied masking/compositing eliminates 1px dark outlines."],
+    ],
+  )
 
   h2(class="text-xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Fluent Txt Methods
   +code("ts", `import { Txt } from "beast-canvas";

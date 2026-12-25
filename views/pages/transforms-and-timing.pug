@@ -54,6 +54,9 @@ block content
     [
       ["box.position.x()", "Reads the current X value as a plain number.", "No"],
       ["box.position.x(200)", "Teleports X immediately to 200 on this frame.", "No"],
+      ["box.position([200, 100])", "Sets X and Y immediately (Z unchanged). Partial tuple [x, y?, z?].", "No"],
+      ["box.position([200, 100, 0], 1.0)", "Smoothly animates provided axes together over 1.0 second.", "Yes"],
+      ["box.scale(2)", "Uniform scale shorthand (sets x=2, y=2, z=2).", "No"],
       ["box.position.set(200, 100, 0)", "Teleports X, Y, and Z immediately in one call.", "No"],
       ["box.position.toArray()", "Returns [x, y, z] as a standard 3-element array.", "No"],
       ["box.position.x(200, 1.0)", "Smoothly animates X from where it is now to 200 over 1.0 second.", "Yes"],
@@ -82,47 +85,42 @@ export default makeScene("move-basics", function* (view) {
   // ------------------------------------------------------------------
   // PART 3: MOVING X, Y, AND Z AT THE SAME TIME
   // ------------------------------------------------------------------
-  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") 3. Moving X, Y, and Z Together (Diagonal &amp; 3D Motion)
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") 3. Moving X, Y, and Z Together, Pivots &amp; Anchors
   p(class="text-sm text-slate-600 dark:text-slate-400 mb-3 leading-relaxed")
-    | To move diagonally in 2D or smoothly through 3D space (the equivalent of animating
-    code.inline [x, y, z]
-    | ), pass all three axis tweens into
-    code.inline yield* all(...)
-    | . They start on the exact same frame and finish together:
+    | Call
+    code.inline box.position([x, y?, z?], duration, ease)
+    |  directly on any
+    code.inline SignalVector3
+    |  to animate multiple axes together without wrapping three separate axis calls. Positive
+    code.inline rotation.z
+    |  rotates 
+    strong clockwise
+    |  (matching CSS, SVG, and Motion Canvas), and
+    code.inline pivot
+    |  is fully independent of translation (
+    code.inline T(pos) * T(pivot) * R * S * T(-pivot)
+    | ).
   +code("ts", `import { all, Easing } from "beast-canvas";
 
-// Move to [320, 180, -120] over 1.0 second while rotating and scaling
+// Move to [320, 180, -120] over 1.0 second while rotating clockwise & scaling uniformly
 yield* all(
-  box.position.x(320, 1.0, Easing.easeInOutCubic),
-  box.position.y(180, 1.0, Easing.easeInOutCubic),
-  box.position.z(-120, 1.0, Easing.easeInOutCubic),
+  box.position([320, 180, -120], 1.0, Easing.easeInOutCubic),
   box.rotation.z(90, 1.0, Easing.easeOutCubic),
-  box.scale.x(1.3, 1.0),
-  box.scale.y(1.3, 1.0),
-);`)
+  box.scale(1.3, 1.0),
+);
 
-  h3(class="text-lg font-semibold text-slate-900 dark:text-white mt-6 mb-2") Optional Helper: Write Your Own moveTo([x, y, z], time)
-  p(class="text-sm text-slate-600 dark:text-slate-400 mb-3 leading-relaxed")
-    | If you move vectors constantly and love array syntax, drop this 4-line helper into your project's
-    code.inline utils.ts
-    | :
-  +code("ts", `import { all, Easing, EasingFn, Node } from "beast-canvas";
+// Resolution-aware view anchors & matching shape anchors
+const rightEdge = view.Right.x;       // static numeric read
+const [cx, cy] = view.Center();       // dynamic read
+box.Right([300, 0]);                  // moves box so its RIGHT edge sits at [300, 0]
+box.Top(() => other.Bottom());        // reactive anchor binding
 
-export function* moveTo(
-  node: Node,
-  [x, y, z = node.position.z()]: [number, number, number?],
-  duration: number,
-  ease: EasingFn = Easing.easeInOutCubic,
-) {
-  yield* all(
-    node.position.x(x, duration, ease),
-    node.position.y(y, duration, ease),
-    node.position.z(z, duration, ease),
-  );
-}
-
-// Usage inside any scene:
-yield* moveTo(box, [300, 150, 0], 1.2);`)
+// Follow a BezierCurve or Spline with automatic clockwise orientation
+yield* pointer.followPath(curve, 1.2, {
+  ease: Easing.easeOutCubic,
+  orient: true,
+  angleOffset: 90,
+});`)
 
   // ------------------------------------------------------------------
   // PART 4: CHAINING & WAIT ON A SINGLE AXIS
@@ -173,8 +171,9 @@ yield* all(
     ["Helper", "Exact Behavior", "When to Use It"],
     [
       ["waitFor(seconds)", "Pauses the current sequence cleanly for that many seconds.", "Breathing room between beats, holding a title card on screen."],
-      ["all(...tasks)", "Starts every task together and waits until the LONGEST one finishes.", "Moving X/Y/Z together, animating multiple objects at once."],
-      ["any(...tasks)", "Starts every task together and stops as soon as the FIRST one finishes.", "Racing two animations or ending a loop when a cue completes."],
+      ["all(...tasks)", "Starts every task together and waits until the LONGEST one finishes (ignores undefined/null/false).", "Moving multiple objects at once, conditional child filters."],
+      ["any(...tasks)", "Starts every task together and stops as soon as the FIRST one finishes (ignores undefined/null/false).", "Racing two animations or ending a loop when a cue completes."],
+      ["delay(seconds, task)", "Waits seconds before starting task (pairs cleanly inside all()).", "Overlapping handoffs and staggered reveals without breaking parallel execution."],
       ["chain(...tasks)", "Runs tasks strictly one after another (1 → 2 → 3).", "Step-by-step choreography, fade-in → hold → fade-out."],
       ["sequence(gap, ...tasks)", "Starts each task staggered by gap seconds, overlapping as they run.", "Cascading cards, typing letters, wave entrances across a row."],
       ["loop(count, i => task)", "Repeats a task factory count times (pass Infinity to run forever).", "Repeating pulses, background breathing, tick cycles."],
@@ -225,7 +224,9 @@ yield* all(
     ["Curve", "Feel / Personality", "Best For"],
     [
       ["Easing.linear", "Constant robotic speed from start to finish.", "Progress bars, continuous spins, scrolling tickers."],
-      ["Easing.easeInQuad / easeInCubic", "Starts slow, accelerates into the end.", "Objects exiting off-screen or falling under gravity."],
+      ["Easing.easeIn / easeOut / easeInOut", "Convenient aliases for smooth cubic ease curves.", "General motion defaults."],
+      ["Easing.easeInSine / easeOutSine / easeInOutSine", "Gentle sinusoidal acceleration and deceleration.", "Ambient drifts, subtle fades, breathing loops."],
+      ["Easing.easeInBack / easeInQuint / easeInCirc / easeInElastic", "Anticipation pull-back and sharp launch curves (with exact analytical derivatives).", "Snappy exits, springy launches, handoffs into easeOut."],
       ["Easing.easeOutQuad / easeOutCubic", "Starts fast, brakes smoothly to a stop.", "Entrances, UI panels sliding in, snapping to attention."],
       ["Easing.easeInOutQuad / easeInOutCubic", "Smooth takeoff AND smooth landing.", "Camera moves, repositioning elements on screen."],
       ["Easing.easeOutBack", "Overshoots past the target, then pulls back.", "Playful pops, icons appearing, button reveals."],
