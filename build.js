@@ -51,6 +51,7 @@ const PAGES = [
   { file: "best-practices", out: "best-practices.html", title: "Techniques, Do's & Don'ts", section: "Studio, Guides & API" },
   { file: "api-guide", out: "api-guide.html", title: "API Guide", section: "API", hideSidebar: true },
   { file: "api-reference", out: "api-reference.html", title: "Full Symbol Index", section: "Studio, Guides & API" },
+  { file: "changelog", out: "changelog.html", title: "Changelog", section: "Studio, Guides & API" },
   { file: "about", out: "about.html", title: "About Beast Canvas", section: "Studio, Guides & API" },
 ];
 

@@ -1,0 +1,87 @@
+extends ../layout
+
+block content
+  div(class="mb-8")
+    div(class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 mb-3")
+      span Release Notes
+      span ·
+      span 2026-12-27
+    h1(class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white mb-3") Changelog
+    p(class="text-base text-slate-600 dark:text-slate-400 leading-relaxed")
+      | Complete record of recent Beast Canvas engine, color, texture, interpolation, WebGPU compute, and Studio updates.
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") 1. Color Engine, Gradient Interpolation, Morph &amp; Gradient Text
+  ul(class="list-disc pl-6 space-y-1.5 text-sm text-slate-700 dark:text-slate-300")
+    li
+      strong Unified #[code Color] class:
+      |  accepts #[code new Color(r, g, b, a?)], hex (#rgb/#rgba/#rrggbb/#rrggbbaa), #[code rgb()/rgba()], #[code hsl()/hsla()], #[code hsv()/hsva()], #[code oklch()], #[code oklab()], #[code transparent], all 148 CSS named colors, and nested #[code color-mix()]. #[code parseColor()] delegates directly to #[code Color.toRGBA()].
+    li
+      strong Signal-style tween overloads:
+      |  #[code withAlpha()], #[code saturate()], #[code desaturate()], #[code lighten()], #[code darken()], #[code hue()], #[code hueRotate()] (true signed full-angle rotation including 360°), #[code contrast()], #[code brightness()], #[code grayscale()], #[code invert()], and #[code mix()] are wired onto every shape's #[code shape.fill.*] and #[code shape.stroke.*].
+    li
+      strong Smooth gradient interpolation:
+      |  #[code Gradient.sampleAt()], #[code Gradient.lerp()], and #[code Color.lerpFill()] support solid &harr; solid, gradient &harr; gradient (even mismatched stop counts), and solid &harr; gradient promotion in #[code oklch] by default.
+    li
+      strong Gradient #[code Txt] &amp; callable #[code text]:
+      |  #[code Txt.text] is now a callable signal and supports #[code Color.linear()] and #[code Color.radial()] fills.
+    li
+      strong #[code Morph] class:
+      |  arc-length resampled shape-to-shape morphing with circular alignment, #[code trackFrom: true], and auto-inferred parent.
+    li
+      strong Anti-banding dithering:
+      |  permanent 1-LSB Interleaved Gradient Noise (IGN) dithering inside #[code Rect], #[code Circle], #[code Triangle], and #[code Polygon] gradient shaders.
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") 2. Interpolation Class, Log Camera Zoom &amp; VecLike Helpers
+  ul(class="list-disc pl-6 space-y-1.5 text-sm text-slate-700 dark:text-slate-300")
+    li
+      strong #[code Interpolation]:
+      |  centralizes #[code clamp], #[code clamp01], #[code lerp], #[code logLerp], #[code inverseLerp], #[code remap], #[code smoothstep], #[code angle], #[code vec2], #[code vec3], #[code value()], custom easing registry (#[code registerEasing], #[code getEasing], #[code bezier], #[code spring], #[code steps], #[code reverse], #[code mirror], #[code compose]), and universal #[code Interpolation.tween()].
+    li
+      strong Logarithmic camera zoom:
+      |  #[code Camera.zoomTo()], #[code Camera.zoomBy()], and #[code Camera.reset()] use #[code Interpolation.logLerp()] for uniform perceptual zoom speed.
+    li
+      strong #[code vecLike.ts]:
+      |  adds #[code Vec2Like], #[code Vec3Like], #[code Vec4Like], #[code toVec2/3/4], #[code vec2/3/4Like], and #[code isVec2/3/4Like] helpers across #[code Node], #[code Line], #[code BezierCurve], #[code Polygon], and #[code Spline].
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") 3. Perlin Noise (2002), WebGPU Compute &amp; #[code random()]
+  ul(class="list-disc pl-6 space-y-1.5 text-sm text-slate-700 dark:text-slate-300")
+    li
+      strong Ken Perlin Improved Noise (2002):
+      |  added official #[code PERLIN_PERM_256], #[code buildPerlinPermTable(seed)], C&sup2; quintic fade, unit-length 2D gradients scaled by &radic;2, and 3D #[code perlinNoise3D()] in #[code procedural/state.ts].
+    li
+      strong #[code PerlinNoiseTexture] (WebGL2 + WebGPU compute):
+      |  supports Blender-style continuous #[code detail] and scrubbable #[code w] signals, cached color RGBA tuples, 2D fast path when #[code z == 0], default #[code 256&times;256] FBO, and WGSL #[code @compute @workgroup_size(8, 8)] methods (#[code initWebGPU], #[code dispatchComputeWebGPU], #[code computeWebGPU]).
+    li
+      strong #[code ProceduralTexture] FBO fix:
+      |  saves #[code prevFbo] before creating/resizing the offscreen #[code Framebuffer] so MSAA blits never overwrite procedural texture fills, and replaces #[code JSON.stringify] signature checks with a fast string key.
+    li
+      strong #[code WebGPUContext]:
+      |  adds optional #[code mapAsync], #[code getMappedRange], #[code unmap], #[code copyBufferToBuffer], and #[code WebGPUBufferUsage.MAP_READ].
+    li
+      strong #[code shape.animate.random()] &amp; #[code createRefArray()]:
+      |  deterministic infinite daemon ambient float backed by zero-allocation CPU #[code seededNoise2D()] (no WebGPU, no cache thrashing), plus Motion Canvas-style #[code createRefArray&lt;T&gt;()] and daemon flag propagation in #[code all()].
+
+  +code("ts", `const noise = new PerlinNoiseTexture({
+  scale: 4,
+  detail: 4.5,
+  distortion: 0.8,
+  w: 0,
+  colorA: "oklch(0.18 0.04 260)",
+  colorB: "#38bdf8",
+});
+yield* noise.w(3.0, 5.0, Easing.easeInOutCubic);
+
+// WebGPU compute readback (when WebGPUContext is available):
+const rgbaPixels = await noise.computeWebGPU(gpuCtx, 1.5);`)
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") 4. Blend Mode #[code "difference"], Studio Modularization &amp; Playground
+  ul(class="list-disc pl-6 space-y-1.5 text-sm text-slate-700 dark:text-slate-300")
+    li
+      strong #[code BlendMode "difference"]:
+      |  added photographic negative inversion (#[code 1 - dst] for white text) in #[code Shape.ts] and #[code Renderer.ts], with #[code uPremultiply] in #[code Txt.ts] for clean antialiased edges and fades.
+    li
+      strong Studio modularization:
+      |  raised default #[code maxMeasureSeconds] from #[code 20] to #[code 120] and extracted #[code ui/studio/{types, icons, helpers, styles, dom}.ts] from #[code Studio.ts].
+    li
+      strong Playground examples:
+      |  updated #[code 20-color-showcase.ts] into 9 standalone beat generators with a custom Shadertoy #[code KaleidoscopeTexture], live sRGB vs OKLCH readouts, unified #[code exitBeat()] cross-dissolves, and #[code "difference"] caption text; added #[code 21-circumcircle.ts] with reactive black/white theme and floating dots.

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-25T08:57:20.217Z",
-  "total": 576,
-  "documented": 294,
+  "generatedAt": "2026-12-27T12:55:18.146Z",
+  "total": 635,
+  "documented": 326,
   "categories": [
     "animation",
     "buffer",
@@ -1021,20 +1021,20 @@
       "signature": "",
       "members": [
         {
-          "sig": "p0?: [number, number]",
-          "doc": "Start point `[x, y]` in local space (defaults to `[-120, -40]`)."
+          "sig": "p0?: Vec2Like",
+          "doc": "Start point (`[x, y]`, `{ x, y }`, `Vector2`, or scalar). Defaults to `[-120, -40]`."
         },
         {
-          "sig": "p1?: [number, number]",
-          "doc": "First control handle `[x, y]` in local space (defaults to `[-50, 90]`)."
+          "sig": "p1?: Vec2Like",
+          "doc": "First control handle. Defaults to `[-50, 90]`."
         },
         {
-          "sig": "p2?: [number, number]",
-          "doc": "Second control handle `[x, y]` in local space (defaults to `[50, -90]`)."
+          "sig": "p2?: Vec2Like",
+          "doc": "Second control handle. Defaults to `[50, -90]`."
         },
         {
-          "sig": "p3?: [number, number]",
-          "doc": "End point `[x, y]` in local space (defaults to `[120, 40]`)."
+          "sig": "p3?: Vec2Like",
+          "doc": "End point. Defaults to `[120, 40]`."
         },
         {
           "sig": "lineWidth?: number",
@@ -1063,7 +1063,7 @@
       "module": "shapes/Shape",
       "doc": "",
       "example": "",
-      "signature": "\"normal\" | \"add\" | \"multiply\" | \"screen\" | \"subtract\" | \"darken\" | \"lighten\" | \"xor\" | \"source-in\" | \"source-out\" | \"destination-in\" | \"destination-out\"",
+      "signature": "\"normal\" | \"add\" | \"multiply\" | \"screen\" | \"subtract\" | \"darken\" | \"lighten\" | \"difference\" | \"xor\" | \"source-in\" | \"source-out\" | \"destination-in\" | \"destination-out\"",
       "members": []
     },
     {
@@ -1385,6 +1385,16 @@
     },
     {
       "kind": "function",
+      "name": "buildPerlinPermTable",
+      "category": "procedural",
+      "module": "procedural/state",
+      "doc": "Builds a doubled 512-entry permutation table (`seed = 0` gives canonical Perlin table).",
+      "example": "",
+      "signature": "(seed?: number): Uint8Array",
+      "members": []
+    },
+    {
+      "kind": "function",
       "name": "buildSvgPathD",
       "category": "ui",
       "module": "ui/PathBuilder",
@@ -1518,12 +1528,16 @@
           "doc": "Aims the camera at a 3D world point (overrides `rotation`)."
         },
         {
-          "sig": "moveTo(x: number, y: number, z?: number, duration?: number, ease?: EasingFn): ThreadGenerator",
+          "sig": "moveTo(x: number, y: number, z?: number, duration?: number, ease?: EasingInput): ThreadGenerator",
           "doc": "Smoothly tweens camera position `(x, y, z)` over `duration` seconds."
         },
         {
-          "sig": "zoomTo(value: number, duration?: number, ease?: EasingFn): ThreadGenerator",
-          "doc": "Smoothly tweens `zoom` (orthographic) or `fov` (perspective) over `duration` seconds."
+          "sig": "zoomTo(value: number, duration?: number, ease?: EasingInput): ThreadGenerator",
+          "doc": "Smoothly tweens `zoom` (orthographic) or `fov` (perspective) over `duration` seconds using logarithmic interpolation: `exp(lerp(log(z0), log(z1), t))`. Produces uniform perceived zoom speed across any zoom range."
+        },
+        {
+          "sig": "zoomBy(factor: number, duration?: number, ease?: EasingInput): ThreadGenerator",
+          "doc": "Multiplies current zoom smoothly by `factor` using logarithmic interpolation (e.g. `yield* camera.zoomBy(2, 0.8)` zooms 2× closer cleanly)."
         },
         {
           "sig": "lookAtTo(x: number, y: number, z?: number, duration?: number, ease?: EasingFn): ThreadGenerator",
@@ -2469,16 +2483,24 @@
       "name": "Color",
       "category": "core",
       "module": "core/Color",
-      "doc": "Unified Color helper for creating solid colors and gradients. Examples: Color.solid(\"#3b82f6\") Color.rgba(255, 100, 50, 200) Color.linear({ angle: 45, stops: [{ offset: 0, color: \"#06b6d4\" }, { offset: 1, color: \"#3b82f6\" }] }) Color.radial({ radius: 0.6, stops: [{ offset: 0, color: \"#fde047\" }, { offset: 1, color: \"#f43f5e\" }] })",
+      "doc": "Unified `Color` class supporting every modern CSS color format, color-space conversion, `color-mix()`, CSS named colors, immutable manipulation methods, and GPU gradient factories. ```ts new Color(\"#38bdf8\") new Color(255, 100, 50) // auto-detects 0..255 or 0..1 new Color(255, 100, 50, 0.8) new Color(\"hsl(210 80% 55% / 90%)\") new Color(\"hsv(210, 75%, 95%)\") new Color(\"oklch(0.72 0.16 240)\") new Color(\"color-mix(in oklch, crimson 40%, skyblue)\") new Color(\"rebeccapurple\") ```",
       "example": "",
       "signature": "",
       "members": [
+        {
+          "sig": "static readonly NAMED_COLORS: Readonly<Record<string, string>>",
+          "doc": ""
+        },
         {
           "sig": "readonly rgba: RGBA",
           "doc": ""
         },
         {
           "sig": "constructor(input: SolidColorInput)",
+          "doc": ""
+        },
+        {
+          "sig": "constructor(r: number, g: number, b: number, a?: number)",
           "doc": ""
         },
         {
@@ -2498,20 +2520,172 @@
           "doc": ""
         },
         {
-          "sig": "withAlpha(alpha: number): Color",
-          "doc": "Returns a copy of this color with a new alpha `[0..1]`."
-        },
-        {
           "sig": "toRGBA(): RGBA",
           "doc": "Returns a normalized `[r, g, b, a]` tuple in `0..1`."
         },
         {
+          "sig": "toRGB255(): RGBA",
+          "doc": "Returns `[r, g, b, a]` with RGB in `0..255` and alpha in `0..1`."
+        },
+        {
+          "sig": "toHex(includeAlpha?: boolean): string",
+          "doc": "Returns `#rrggbb` (or `#rrggbbaa` when `includeAlpha` is `true` or alpha `< 1`)."
+        },
+        {
+          "sig": "toRGBString(): string",
+          "doc": "Returns a CSS `rgb(...)` or `rgba(...)` string."
+        },
+        {
+          "sig": "toCSS(): string",
+          "doc": "Alias for `toRGBString()`."
+        },
+        {
+          "sig": "toHSL(): [number, number, number, number]",
+          "doc": "Converts to `[h, s, l, a]` (`h` in `0..360`, `s/l/a` in `0..1`)."
+        },
+        {
+          "sig": "toHSV(): [number, number, number, number]",
+          "doc": "Converts to `[h, s, v, a]` (`h` in `0..360`, `s/v/a` in `0..1`)."
+        },
+        {
+          "sig": "toOKLAB(): [number, number, number, number]",
+          "doc": "Converts to OKLab `[L, a, b, alpha]`."
+        },
+        {
+          "sig": "toOKLCH(): [number, number, number, number]",
+          "doc": "Converts to OKLCH `[L, C, H, alpha]` (`H` in `0..360`)."
+        },
+        {
+          "sig": "luminance(): number",
+          "doc": "WCAG 2.1 relative luminance (`0` = black, `1` = white)."
+        },
+        {
+          "sig": "contrastRatio(other: SolidColorInput): number",
+          "doc": "WCAG 2.1 contrast ratio against another color (`1..21`)."
+        },
+        {
+          "sig": "clone(): Color",
+          "doc": "Returns a copy of this color."
+        },
+        {
+          "sig": "equals(other: SolidColorInput, eps?: number): boolean",
+          "doc": "True if two colors match within `eps` per channel."
+        },
+        {
+          "sig": "toString(): string",
+          "doc": ""
+        },
+        {
+          "sig": "withAlpha(alpha: number): Color",
+          "doc": "Sets alpha `[0..1]` (returns a new `Color`, or tweens in place when `duration` is passed)."
+        },
+        {
+          "sig": "withAlpha(alpha: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "saturate(amount: number): Color",
+          "doc": "Shifts HSL saturation by `amount` (returns a new `Color`, or tweens in place when `duration` is passed)."
+        },
+        {
+          "sig": "saturate(amount: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "desaturate(amount: number): Color",
+          "doc": "Lowers HSL saturation by `amount` (returns a new `Color`, or tweens in place when `duration` is passed)."
+        },
+        {
+          "sig": "desaturate(amount: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "lighten(amount: number): Color",
+          "doc": "Increases HSL lightness by `amount` (returns a new `Color`, or tweens in place when `duration` is passed)."
+        },
+        {
+          "sig": "lighten(amount: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "darken(amount: number): Color",
+          "doc": "Decreases HSL lightness by `amount` (returns a new `Color`, or tweens in place when `duration` is passed)."
+        },
+        {
+          "sig": "darken(amount: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "hueRotate(degrees: number): Color",
+          "doc": "Rotates HSL hue by `degrees`: - `color.hueRotate(30)` returns a new rotated `Color` (immutable, chainable). - `yield* color.hueRotate(360, 2, Easing.easeInOutCubic)` smoothly rotates this `Color` in place."
+        },
+        {
+          "sig": "hueRotate(degrees: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "hue(degrees: number): Color",
+          "doc": "Sets HSL hue directly to `degrees` (`0..360`) (returns a new `Color`, or tweens in place when `duration` is passed)."
+        },
+        {
+          "sig": "hue(degrees: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "contrast(factor: number): Color",
+          "doc": "Scales RGB contrast around mid-gray (`1` = unchanged) (returns a new `Color`, or tweens in place when `duration` is passed)."
+        },
+        {
+          "sig": "contrast(factor: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "brightness(factor: number): Color",
+          "doc": "Scales RGB brightness (`1` = unchanged) (returns a new `Color`, or tweens in place when `duration` is passed)."
+        },
+        {
+          "sig": "brightness(factor: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "grayscale(): Color",
+          "doc": "Converts to grayscale using perceptual luminance weights (returns a new `Color`, or tweens in place when `duration` is passed)."
+        },
+        {
+          "sig": "grayscale(duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "invert(): Color",
+          "doc": "Returns the RGB inverse (returns a new `Color`, or tweens in place when `duration` is passed)."
+        },
+        {
+          "sig": "invert(duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "mix(other: SolidColorInput, t?: number, space?: ColorSpace): Color",
+          "doc": "Mixes this color with `other` (`t` in `[0, 1]`, defaults to `srgb`, or tweens in place when `duration` is passed)."
+        },
+        {
+          "sig": "mix(other: SolidColorInput, t: number, duration: number, ease?: EasingFn, space?: ColorSpace): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "tweenTo(target: SolidColorInput, duration: number, onUpdate: (color: Color) => void, ease?: EasingFn, space?: ColorSpace): ThreadGenerator",
+          "doc": "Tweens from this color to `target`, invoking `onUpdate(color)` each frame."
+        },
+        {
           "sig": "static solid(input: SolidColorInput): Color",
-          "doc": "Creates a solid `Color` from hex string, `[0..1]`, or `[0..255]` tuple."
+          "doc": "Creates a solid `Color` from any `SolidColorInput`."
         },
         {
           "sig": "static hex(value: string): Color",
-          "doc": "Creates a solid `Color` from a hex string (`#rgb`, `#rrggbb`, `#rrggbbaa`)."
+          "doc": "Creates a solid `Color` from a hex string (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`)."
+        },
+        {
+          "sig": "static named(name: string): Color",
+          "doc": "Looks up a standard CSS named color (e.g. `\"cornflowerblue\"`)."
         },
         {
           "sig": "static rgb(r: number, g: number, b: number): Color",
@@ -2520,6 +2694,22 @@
         {
           "sig": "static rgba(r: number, g: number, b: number, a: number): Color",
           "doc": "Creates a solid `Color` from RGBA channels (`0..1` or `0..255`)."
+        },
+        {
+          "sig": "static hsl(h: number, s: number, l: number, a?: number): Color",
+          "doc": "Creates a solid `Color` from HSL (`h` in `0..360`, `s/l` in `0..1` or `0..100`)."
+        },
+        {
+          "sig": "static hsv(h: number, s: number, v: number, a?: number): Color",
+          "doc": "Creates a solid `Color` from HSV (`h` in `0..360`, `s/v` in `0..1` or `0..100`)."
+        },
+        {
+          "sig": "static oklab(L: number, a: number, b: number, alpha?: number): Color",
+          "doc": "Creates a solid `Color` from OKLab (`L` in `0..1`, `a/b` typically `-0.4..0.4`)."
+        },
+        {
+          "sig": "static oklch(L: number, C: number, H: number, alpha?: number): Color",
+          "doc": "Creates a solid `Color` from OKLCH (`L` in `0..1`, `C >= 0`, `H` in `0..360`)."
         },
         {
           "sig": "static linear(options: LinearGradientOptions): LinearGradient",
@@ -2531,19 +2721,11 @@
         },
         {
           "sig": "static toRGBA(input: SolidColorInput): RGBA",
-          "doc": "Resolves any `SolidColorInput` to a normalized `[r, g, b, a]` tuple."
+          "doc": "Resolves any `SolidColorInput` (`Color`, string, or `Vec4Like`) to a normalized `[r, g, b, a]` tuple in `0..1`."
         },
         {
-          "sig": "static lerp(from: SolidColorInput, to: SolidColorInput, t: number): Color",
-          "doc": "Smoothly interpolates between two solid colors (`t` clamped to `[0, 1]`)."
-        },
-        {
-          "sig": "static toFillUniforms(fill: FillInput): Record<string, UniformValue>",
-          "doc": "Converts a `FillInput` (solid or gradient) into shader uniforms for any shape."
-        },
-        {
-          "sig": "static hasAlpha(fill: FillInput): boolean",
-          "doc": "True if a `FillInput` has any alpha `< 1`."
+          "sig": "static mix(from: SolidColorInput, to: SolidColorInput, t?: number, space?: ColorSpace): Color",
+          "doc": "Mixes two colors in `srgb`, `hsl`, `oklch`, or `oklab` space (`t` clamped to `[0, 1]`)."
         }
       ]
     },
@@ -2552,9 +2734,9 @@
       "name": "Color",
       "category": "types.d.ts",
       "module": "types",
-      "doc": "Flexible user color input: float/byte tuple or hex string.",
+      "doc": "",
       "example": "",
-      "signature": "[number, number, number, number] | string",
+      "signature": "ColorLike",
       "members": []
     },
     {
@@ -2588,6 +2770,16 @@
       ]
     },
     {
+      "kind": "type",
+      "name": "ColorLike",
+      "category": "core",
+      "module": "core/vecLike",
+      "doc": "Flexible color input built on top of `Vec4Like` (also accepts any CSS color string).",
+      "example": "",
+      "signature": "Vec4Like | string",
+      "members": []
+    },
+    {
       "kind": "function",
       "name": "colorSignal",
       "category": "animation",
@@ -2595,6 +2787,39 @@
       "doc": "Convenience decorator for color signals (stores a normalized `SolidColorInput` value).",
       "example": "",
       "signature": "(defaultColor?: SolidColorInput): any",
+      "members": []
+    },
+    {
+      "kind": "interface",
+      "name": "ColorSignal",
+      "category": "core",
+      "module": "core/Color",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "(): Color",
+          "doc": "Reads the current `Color` instance."
+        },
+        {
+          "sig": "(value: SolidColorInput): void",
+          "doc": "Sets the color immediately."
+        },
+        {
+          "sig": "(value: SolidColorInput, duration: number, ease?: EasingFn, space?: ColorSpace): ThreadGenerator",
+          "doc": "Smoothly tweens to `value` over `duration` seconds."
+        }
+      ]
+    },
+    {
+      "kind": "type",
+      "name": "ColorSpace",
+      "category": "core",
+      "module": "core/Color",
+      "doc": "Supported interpolation color spaces for `Color.mix()` / `color-mix()`.",
+      "example": "",
+      "signature": "\"srgb\" | \"hsl\" | \"oklch\" | \"oklab\"",
       "members": []
     },
     {
@@ -2606,6 +2831,141 @@
       "example": "",
       "signature": "[number, number, number, number]",
       "members": []
+    },
+    {
+      "kind": "interface",
+      "name": "ColorTweenMethods",
+      "category": "core",
+      "module": "core/Color",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "r(): number",
+          "doc": "Read/set/tween red channel (`0..1`)."
+        },
+        {
+          "sig": "r(value: number): void",
+          "doc": ""
+        },
+        {
+          "sig": "r(value: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "g(): number",
+          "doc": "Read/set/tween green channel (`0..1`)."
+        },
+        {
+          "sig": "g(value: number): void",
+          "doc": ""
+        },
+        {
+          "sig": "g(value: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "b(): number",
+          "doc": "Read/set/tween blue channel (`0..1`)."
+        },
+        {
+          "sig": "b(value: number): void",
+          "doc": ""
+        },
+        {
+          "sig": "b(value: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "a(): number",
+          "doc": "Read/set/tween alpha channel (`0..1`)."
+        },
+        {
+          "sig": "a(value: number): void",
+          "doc": ""
+        },
+        {
+          "sig": "a(value: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "hue(): number",
+          "doc": "Read/set/tween HSL hue (`0..360`)."
+        },
+        {
+          "sig": "hue(degrees: number): void",
+          "doc": ""
+        },
+        {
+          "sig": "hue(degrees: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "saturate(amount: number): Color",
+          "doc": "Shift saturation by `amount` immediately or smoothly over `duration` seconds."
+        },
+        {
+          "sig": "saturate(amount: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "desaturate(amount: number): Color",
+          "doc": "Decrease saturation by `amount` immediately or smoothly over `duration` seconds."
+        },
+        {
+          "sig": "desaturate(amount: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "lighten(amount: number): Color",
+          "doc": "Lighten by `amount` immediately or smoothly over `duration` seconds."
+        },
+        {
+          "sig": "lighten(amount: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "darken(amount: number): Color",
+          "doc": "Darken by `amount` immediately or smoothly over `duration` seconds."
+        },
+        {
+          "sig": "darken(amount: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "contrast(factor: number): Color",
+          "doc": "Adjust contrast around mid-gray (`1` = unchanged) immediately or over `duration` seconds."
+        },
+        {
+          "sig": "contrast(factor: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "brightness(factor: number): Color",
+          "doc": "Adjust brightness (`1` = unchanged) immediately or over `duration` seconds."
+        },
+        {
+          "sig": "brightness(factor: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "hueRotate(degrees: number): Color",
+          "doc": "Rotate hue by `degrees` immediately or smoothly over `duration` seconds."
+        },
+        {
+          "sig": "hueRotate(degrees: number, duration: number, ease?: EasingFn): ThreadGenerator",
+          "doc": ""
+        },
+        {
+          "sig": "mix(other: SolidColorInput, t?: number, space?: ColorSpace): Color",
+          "doc": "Mix toward `other` by `t` immediately or smoothly over `duration` seconds."
+        },
+        {
+          "sig": "mix(other: SolidColorInput, t: number, duration: number, ease?: EasingFn, space?: ColorSpace): ThreadGenerator",
+          "doc": ""
+        }
+      ]
     },
     {
       "kind": "function",
@@ -2988,6 +3348,16 @@
     },
     {
       "kind": "function",
+      "name": "createColorSignal",
+      "category": "core",
+      "module": "core/Color",
+      "doc": "Creates a reactive, tweenable `ColorSignal` with channel and perceptual adjustment tweens: `c.r()`, `c.g()`, `c.b()`, `c.a()`, `c.hue()`, `c.saturate()`, `c.contrast()`, `c.lighten()`, `c.darken()`, `c.brightness()`, `c.hueRotate()`, and `c.mix()`.",
+      "example": "",
+      "signature": "(initial: SolidColorInput): ColorSignal",
+      "members": []
+    },
+    {
+      "kind": "function",
       "name": "createCustomGeometry",
       "category": "shapes",
       "module": "shapes/3D/deform",
@@ -3160,6 +3530,16 @@
       "doc": "Creates a lightweight typed reference holder (`createRef<Rect>()`).",
       "example": "",
       "signature": "(): Reference<T>",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "createRefArray",
+      "category": "animation",
+      "module": "animation/signal",
+      "doc": "Creates a `ReferenceArray<T>` that collects every node assigned via `ref: arr`.",
+      "example": "",
+      "signature": "(): ReferenceArray<T>",
       "members": []
     },
     {
@@ -3530,6 +3910,16 @@
           "doc": "Specular shininess exponent (defaults to `40`)."
         }
       ]
+    },
+    {
+      "kind": "type",
+      "name": "DaemonThreadGenerator",
+      "category": "animation",
+      "module": "animation/Thread",
+      "doc": "",
+      "example": "",
+      "signature": "ThreadGenerator & { __daemon?: boolean",
+      "members": []
     },
     {
       "kind": "class",
@@ -4065,6 +4455,26 @@
       "doc": "",
       "example": "",
       "signature": "(t: number) => number",
+      "members": []
+    },
+    {
+      "kind": "type",
+      "name": "EasingInput",
+      "category": "animation",
+      "module": "animation/Interpolation",
+      "doc": "",
+      "example": "",
+      "signature": "EasingFn | EasingName | (string & {})",
+      "members": []
+    },
+    {
+      "kind": "type",
+      "name": "EasingName",
+      "category": "animation",
+      "module": "animation/Interpolation",
+      "doc": "",
+      "example": "",
+      "signature": "keyof typeof Easing",
       "members": []
     },
     {
@@ -4982,6 +5392,16 @@
     },
     {
       "kind": "function",
+      "name": "formatTime",
+      "category": "ui",
+      "module": "ui/studio/helpers",
+      "doc": "",
+      "example": "",
+      "signature": "(sec: number): string",
+      "members": []
+    },
+    {
+      "kind": "function",
       "name": "fragmentMesh",
       "category": "shapes",
       "module": "shapes/transform/meshOps",
@@ -5383,6 +5803,26 @@
       "doc": "Returns WebGL2 uniform dictionary for Blinn-Phong 3D lighting + shadows + IBL + view mode.",
       "example": "",
       "signature": "(ctx: GLContext, viewModeOverride?: ViewMode | null): Record<string, UniformValue>",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "getShapeIcon",
+      "category": "ui",
+      "module": "ui/studio/icons",
+      "doc": "",
+      "example": "",
+      "signature": "(typeName: string): string",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "getShapeNumericProps",
+      "category": "ui",
+      "module": "ui/studio/helpers",
+      "doc": "",
+      "example": "",
+      "signature": "(shape: Shape): ",
       "members": []
     },
     {
@@ -5833,6 +6273,18 @@
         {
           "sig": "destroy(): void",
           "doc": ""
+        },
+        {
+          "sig": "mapAsync?(mode: number, offset?: number, size?: number): Promise<void>",
+          "doc": ""
+        },
+        {
+          "sig": "getMappedRange?(offset?: number, size?: number): ArrayBuffer",
+          "doc": ""
+        },
+        {
+          "sig": "unmap?(): void",
+          "doc": ""
         }
       ]
     },
@@ -5894,6 +6346,10 @@
         },
         {
           "sig": "}): GPUComputePassEncoderLike",
+          "doc": ""
+        },
+        {
+          "sig": "copyBufferToBuffer?(source: GPUBufferLike, sourceOffset: number, destination: GPUBufferLike, destinationOffset: number, size: number): void",
           "doc": ""
         },
         {
@@ -6332,6 +6788,14 @@
         {
           "sig": "toUniforms(): Record<string, UniformValue>",
           "doc": "Packs stops into flat typed arrays matching the per-shape GLSL gradient uniforms."
+        },
+        {
+          "sig": "sampleAt(t: number, space?: ColorSpace): Color",
+          "doc": "Samples this gradient at normalized position `t` in `[0, 1]`."
+        },
+        {
+          "sig": "static lerp(a: Gradient, b: Gradient, t: number, space?: ColorSpace): Gradient",
+          "doc": "Smoothly interpolates between two gradients (matching or mismatched stop counts), interpolating stop offsets, stop colors, and linear/radial geometry."
         }
       ]
     },
@@ -6749,6 +7213,16 @@
       "members": []
     },
     {
+      "kind": "const",
+      "name": "ICONS",
+      "category": "ui",
+      "module": "ui/studio/icons",
+      "doc": "Crisp inline SVG icons matching Motion Canvas's minimal dark rail.",
+      "example": "",
+      "signature": "{ video: string",
+      "members": []
+    },
+    {
       "kind": "type",
       "name": "ImageSource",
       "category": "shapes",
@@ -6946,6 +7420,16 @@
       "doc": "Sets the default initial value for a `@signal()` property on a custom `Shape` subclass. Works with **both** TC39 Stage 3 decorators (Vite 7 / esbuild) and legacy TypeScript `experimentalDecorators`. ```ts class EnergyTorus extends Torus { @initial(0) @signal() public readonly spinBoost!: CallableSignal<number>; } ```",
       "example": "",
       "signature": "(value: T): any",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "injectStyles",
+      "category": "ui",
+      "module": "ui/studio/styles",
+      "doc": "",
+      "example": "",
+      "signature": "(): void",
       "members": []
     },
     {
@@ -7147,6 +7631,248 @@
       ]
     },
     {
+      "kind": "class",
+      "name": "Interpolation",
+      "category": "animation",
+      "module": "animation/Interpolation",
+      "doc": "Centralized `Interpolation` class for Beast Canvas. Used internally and by scene authors for: - Scalar, logarithmic (`logLerp`), angular, vector (`vec2`/`vec3`), and smart `value()` interpolation - Built-in & custom user-defined easing functions (`registerEasing`, `bezier`, `spring`, `steps`, `mirror`, `reverse`) - A universal `Interpolation.tween(...)` generator for any property ```ts // Logarithmic camera zoom (feels uniform at every scale!) const z = Interpolation.logLerp(0.5, 4.0, t); // Register your own easing function globally Interpolation.registerEasing(\"snappy\", Interpolation.bezier(0.2, 0.9, 0.1, 1)); const y = Interpolation.remap(progress, 0, 1, -200, 200, \"snappy\"); ```",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "static readonly Easing: {",
+          "doc": "Direct access to all built-in normalized easing curves."
+        },
+        {
+          "sig": "readonly linear: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeInQuad: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeOutQuad: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeInOutQuad: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeInCubic: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeOutCubic: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeInOutCubic: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeOutBack: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeInBack: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeInOutBack: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeOutElastic: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeInElastic: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeInSine: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeOutSine: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeInOutSine: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeInQuint: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeInCirc: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeIn: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeOut: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeInOut: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeOutExpo: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeInExpo: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeInOutExpo: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeOutQuint: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeInOutQuint: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeOutCirc: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly easeInOutCirc: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "readonly smoothstep: (t: number) => number",
+          "doc": ""
+        },
+        {
+          "sig": "static clamp(value: number, min: number, max: number): number",
+          "doc": "Clamps `value` into `[min, max]`."
+        },
+        {
+          "sig": "static clamp01(t: number): number",
+          "doc": "Clamps `t` into `[0, 1]`."
+        },
+        {
+          "sig": "static lerp(from: number, to: number, t: number): number",
+          "doc": "Standard linear interpolation: `from + (to - from) * t`."
+        },
+        {
+          "sig": "static logLerp(from: number, to: number, t: number): number",
+          "doc": "Logarithmic interpolation ideal for camera zoom and perceptual scaling: `exp(lerp(log(from), log(to), t))`. Produces uniform perceived speed across orders of magnitude (unlike linear `lerp`)."
+        },
+        {
+          "sig": "static inverseLerp(from: number, to: number, value: number): number",
+          "doc": "Computes the normalized factor `t` where `lerp(from, to, t) === value`."
+        },
+        {
+          "sig": "static remap(value: number, inMin: number, inMax: number, outMin: number, outMax: number, easing?: EasingInput): number",
+          "doc": "Maps `value` from `[inMin, inMax]` into `[outMin, outMax]`, optionally shaped by an easing curve."
+        },
+        {
+          "sig": "static smoothstep(edge0: number, edge1: number, x: number): number",
+          "doc": "Smooth Hermite interpolation between `edge0` and `edge1`."
+        },
+        {
+          "sig": "static angle(fromDeg: number, toDeg: number, t: number): number",
+          "doc": "Shortest-arc angular interpolation in degrees (handles `350° -> 10°` cleanly)."
+        },
+        {
+          "sig": "static vec2(from: readonly [number, number], to: readonly [number, number], t: number): [number, number]",
+          "doc": "Linearly interpolates two 2D vectors/tuples."
+        },
+        {
+          "sig": "static vec3(from: readonly [number, number, number], to: readonly [number, number, number], t: number): [number, number, number]",
+          "doc": "Linearly interpolates two 3D vectors/tuples."
+        },
+        {
+          "sig": "static value<T extends number | readonly number[]>(from: T, to: T, t: number, easing?: EasingInput): T",
+          "doc": "Smart interpolator for numbers or equal-length numeric tuples (position, scale, rotation, RGBA). Pass an optional `easing` to shape `t` before interpolating."
+        },
+        {
+          "sig": "static registerEasing(name: string, fn: EasingFn, derivative?: EasingFn): EasingFn",
+          "doc": "Registers a custom named easing function globally so it can be referenced anywhere via `Interpolation.getEasing(name)`, `Interpolation.ease(t, name)`, or `Interpolation.tween(...)`."
+        },
+        {
+          "sig": "static listCustomEasings(): string[]",
+          "doc": "Returns all custom easing names registered via `Interpolation.registerEasing()`."
+        },
+        {
+          "sig": "static getEasing(input?: EasingInput): EasingFn",
+          "doc": "Resolves an easing function from a function, custom registry name, or built-in `Easing` name."
+        },
+        {
+          "sig": "static ease(t: number, easing?: EasingInput): number",
+          "doc": "Evaluates an easing function or name at clamped progress `t` in `[0, 1]`."
+        },
+        {
+          "sig": "static customEasing(fn: EasingFn, derivative?: EasingFn): EasingFn",
+          "doc": "Wraps a user-defined easing function and optionally registers its derivative."
+        },
+        {
+          "sig": "static bezier(x1: number, y1: number, x2: number, y2: number): EasingFn",
+          "doc": "Creates a CSS-style cubic-bezier easing curve (`cubicBezier(x1, y1, x2, y2)`)."
+        },
+        {
+          "sig": "static spring(options?: SpringOptions): EasingFn",
+          "doc": "Creates a damped harmonic spring easing curve."
+        },
+        {
+          "sig": "static steps(count: number, mode?: \"start\" | \"end\"): EasingFn",
+          "doc": "Creates a stepped easing function with `count` discrete jumps."
+        },
+        {
+          "sig": "static reverse(easing: EasingInput): EasingFn",
+          "doc": "Reverses an easing curve (turns ease-in into ease-out and vice versa)."
+        },
+        {
+          "sig": "static mirror(easing: EasingInput): EasingFn",
+          "doc": "Mirrors an easing curve into a symmetric in-out pair."
+        },
+        {
+          "sig": "static compose(inner: EasingInput, outer: EasingInput): EasingFn",
+          "doc": "Composes two easings (`outer(inner(t))`)."
+        },
+        {
+          "sig": "static tween(from: number, to: number, duration: number, onUpdate: (value: number) => void, options?: InterpolationTweenOptions): ThreadGenerator",
+          "doc": "Universal generator tween for any scalar property: supports `\"linear\"`, `\"log\"` (camera zoom / perceptual scale), and `\"angle\"` (shortest arc)."
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "InterpolationTweenOptions",
+      "category": "animation",
+      "module": "animation/Interpolation",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "ease?: EasingInput",
+          "doc": "Easing function, built-in `Easing` name, or custom name registered via `Interpolation.registerEasing()`."
+        },
+        {
+          "sig": "mode?: \"linear\" | \"log\" | \"angle\"",
+          "doc": "Interpolation mode for scalar tweens (`\"linear\"`, `\"log\"`, or `\"angle\"`). (default: \"linear\")"
+        },
+        {
+          "sig": "onComplete?: () => void",
+          "doc": "Optional callback fired once when the tween reaches `to`."
+        }
+      ]
+    },
+    {
       "kind": "function",
       "name": "irisTransition",
       "category": "scene",
@@ -7174,6 +7900,46 @@
       "doc": "Returns `true` when the browser supports the native File System Access API.",
       "example": "",
       "signature": "(): boolean",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "isNormalizedEntry",
+      "category": "ui",
+      "module": "ui/studio/helpers",
+      "doc": "",
+      "example": "",
+      "signature": "(input: StudioSceneInput): input is StudioSceneEntry",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "isVec2Like",
+      "category": "core",
+      "module": "core/vecLike",
+      "doc": "True if `value` can be converted to a 2D vector via `toVec2()` / `vec2Like()`.",
+      "example": "",
+      "signature": "(value: unknown): value is Vec2Like",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "isVec3Like",
+      "category": "core",
+      "module": "core/vecLike",
+      "doc": "True if `value` can be converted to a 3D vector via `toVec3()` / `vec3Like()`.",
+      "example": "",
+      "signature": "(value: unknown): value is Vec3Like",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "isVec4Like",
+      "category": "core",
+      "module": "core/vecLike",
+      "doc": "True if `value` can be converted to a 4D vector via `toVec4()` / `vec4Like()`.",
+      "example": "",
+      "signature": "(value: unknown): value is Vec4Like",
       "members": []
     },
     {
@@ -8121,16 +8887,16 @@
       "signature": "",
       "members": [
         {
-          "sig": "from?: SignalProp<Vec2>",
-          "doc": "Start point `[x, y]` in local space (or reactive getter `() => [x, y]`)."
+          "sig": "from?: SignalProp<Vec2Like>",
+          "doc": "Start point (`[x, y]`, `{ x, y }`, `Vector2`, scalar, or reactive getter)."
         },
         {
-          "sig": "to?: SignalProp<Vec2>",
-          "doc": "End point `[x, y]` in local space (or reactive getter `() => [x, y]`)."
+          "sig": "to?: SignalProp<Vec2Like>",
+          "doc": "End point (`[x, y]`, `{ x, y }`, `Vector2`, scalar, or reactive getter)."
         },
         {
-          "sig": "points?: Vec2[]",
-          "doc": "Optional multi-point polyline (`[[-360, 60], [200, 60], [240, -60]]`)."
+          "sig": "points?: Vec2Like[]",
+          "doc": "Optional multi-point polyline accepting any `Vec2Like` entries."
         },
         {
           "sig": "start?: SignalProp<number>",
@@ -8330,12 +9096,52 @@
     },
     {
       "kind": "function",
+      "name": "makeCardSection",
+      "category": "ui",
+      "module": "ui/studio/dom",
+      "doc": "",
+      "example": "",
+      "signature": "(title: string): HTMLDivElement",
+      "members": []
+    },
+    {
+      "kind": "function",
       "name": "makeScene",
       "category": "scene",
       "module": "scene/makeScene",
       "doc": "Creates a Motion Canvas-style scene definition. ```ts export default makeScene(function* (scene) { const box = new Rect({ width: 160, height: 100, radius: 16, fill: \"#38bdf8\" }); scene.add(box); yield* box.position.x(180, 1.0); // sequential yield box.rotation.z(90, 0.8); // parallel }); ```",
       "example": "",
       "signature": "(run: SceneGeneratorFn): SceneDefinition",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "makeSliderRow",
+      "category": "ui",
+      "module": "ui/studio/dom",
+      "doc": "",
+      "example": "",
+      "signature": "(options: SliderRowOptions): HTMLDivElement",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "makeToggleRow",
+      "category": "ui",
+      "module": "ui/studio/dom",
+      "doc": "",
+      "example": "",
+      "signature": "(options: ToggleRowOptions): HTMLDivElement",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "markDaemon",
+      "category": "animation",
+      "module": "animation/Thread",
+      "doc": "Marks a generator as a background/daemon task (e.g. `duration: Infinity` ambient float) so parent threads finish as soon as the main scene and non-daemon children complete.",
+      "example": "",
+      "signature": "(gen: ThreadGenerator): ThreadGenerator",
       "members": []
     },
     {
@@ -8742,6 +9548,16 @@
       ]
     },
     {
+      "kind": "function",
+      "name": "measureScene",
+      "category": "ui",
+      "module": "ui/studio/helpers",
+      "doc": "Dry-runs a scene generator up to `maxSeconds` to compute its timeline duration and events. Emits a warning if the generator hits `maxSeconds` without an explicit `duration`.",
+      "example": "",
+      "signature": "(definition: SceneDefinition, fps: number, maxSeconds: number, tracker: TimeEventTracker): ",
+      "members": []
+    },
+    {
       "kind": "type",
       "name": "MediaFit",
       "category": "shapes",
@@ -9008,6 +9824,61 @@
       ]
     },
     {
+      "kind": "class",
+      "name": "Morph",
+      "category": "animation",
+      "module": "animation/Morph",
+      "doc": "`Morph` smoothly interpolates one closed 2D shape or polygon contour into another using closed arc-length resampling and optimal circular vertex alignment so shapes never twist or pop during transformation. ```ts // Managed Morph instance: const m = new Morph({ from: tri, to: waveRibbon, samples: 64, fill: \"#c41537\" }); view.add(m.shape); yield* m.play(0.45, { ease: Easing.easeInOutCubic }); // Zero-boilerplate static helper: yield* Morph.to(rect, circle, 0.6, { parent: view, ease: Easing.easeInOutCubic }); ```",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "readonly shape: Polygon",
+          "doc": "Live GPU-rendered `Polygon` displaying the interpolated shape."
+        },
+        {
+          "sig": "readonly progress: NumberSignal",
+          "doc": "Reactive progress signal in `[0, 1]`."
+        },
+        {
+          "sig": "readonly samples: number",
+          "doc": "Uniform number of vertices in both resampled contours."
+        },
+        {
+          "sig": "constructor(options: MorphOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "setProgress(t: number): void",
+          "doc": "Updates the displayed polygon immediately to normalized progress `t` in `[0, 1]`."
+        },
+        {
+          "sig": "setTargets(from: MorphTarget, to: MorphTarget, worldSpace?: boolean): void",
+          "doc": "Replaces the source and target contours on this live `Morph` instance."
+        },
+        {
+          "sig": "play(duration?: number, options?: MorphPlayOptions): ThreadGenerator",
+          "doc": "Smoothly animates the morph progress over `duration` seconds."
+        },
+        {
+          "sig": "static extractContour(target: MorphTarget, samples?: number, worldSpace?: boolean): Vec2[]",
+          "doc": "Extracts a closed contour polygon from any supported `Shape` or raw vertex array. When `worldSpace` is `true`, vertices are transformed via `shape.localToWorld()`."
+        },
+        {
+          "sig": "static resampleContour(points: Vec2[], count: number): Vec2[]",
+          "doc": "Resamples a closed contour to exactly `count` vertices evenly spaced by arc length."
+        },
+        {
+          "sig": "static alignContours(from: Vec2[], to: Vec2[]): Vec2[]",
+          "doc": "Rotates `to`'s starting vertex index to minimize total squared vertex distance to `from` so shapes morph cleanly without twisting inside-out."
+        },
+        {
+          "sig": "static to(from: Shape, to: Shape, duration?: number, options?: MorphToOptions): ThreadGenerator",
+          "doc": "Zero-boilerplate helper that morphs one `Shape` directly into another in world space. Automatically hides `from` (and `to` during the transition), plays the morph, reveals `to`, and cleans up the temporary morph polygon."
+        }
+      ]
+    },
+    {
       "kind": "function",
       "name": "morphGeometry",
       "category": "shapes",
@@ -9018,6 +9889,72 @@
       "members": []
     },
     {
+      "kind": "interface",
+      "name": "MorphOptions",
+      "category": "animation",
+      "module": "animation/Morph",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "from: MorphTarget",
+          "doc": "Source shape or contour polygon vertices."
+        },
+        {
+          "sig": "to: MorphTarget",
+          "doc": "Target shape or contour polygon vertices."
+        },
+        {
+          "sig": "samples?: number",
+          "doc": "Uniform vertex count after closed arc-length resampling. (default: 64)"
+        },
+        {
+          "sig": "worldSpace?: boolean",
+          "doc": "Transform extracted shape contours into world coordinates. (default: true)"
+        },
+        {
+          "sig": "align?: boolean",
+          "doc": "Align target contour vertex winding/start index to prevent twisting. (default: true)"
+        },
+        {
+          "sig": "initialProgress?: number",
+          "doc": "Optional starting morph progress in `[0, 1]`. (default: 0)"
+        },
+        {
+          "sig": "trackFrom?: boolean",
+          "doc": "Re-sample the `from` shape's live world contour every frame so morphing follows moving/rotating sources. (default: false)"
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "MorphPlayOptions",
+      "category": "animation",
+      "module": "animation/Morph",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "from?: number",
+          "doc": "Starting progress value. Defaults to current `progress()`."
+        },
+        {
+          "sig": "to?: number",
+          "doc": "Target progress value. (default: 1)"
+        },
+        {
+          "sig": "ease?: EasingFn",
+          "doc": "Easing function applied over `0..1`. (default: Easing.easeInOutCubic)"
+        },
+        {
+          "sig": "onUpdate?: (t: number) => void",
+          "doc": "Optional per-frame callback with eased progress `t`."
+        }
+      ]
+    },
+    {
       "kind": "function",
       "name": "morphPolygons",
       "category": "shapes",
@@ -9025,6 +9962,93 @@
       "doc": "Smoothly morphs between any two 2D polygons (auto-resamples if vertex counts differ).",
       "example": "",
       "signature": "(polyA: readonly Point2D[], polyB: readonly Point2D[], t: number): Point2D[]",
+      "members": []
+    },
+    {
+      "kind": "type",
+      "name": "MorphTarget",
+      "category": "animation",
+      "module": "animation/Morph",
+      "doc": "",
+      "example": "",
+      "signature": "Shape | Vec2[]",
+      "members": []
+    },
+    {
+      "kind": "interface",
+      "name": "MorphToOptions",
+      "category": "animation",
+      "module": "animation/Morph",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "samples?: number",
+          "doc": "Uniform vertex count after closed arc-length resampling. (default: 64)"
+        },
+        {
+          "sig": "ease?: EasingFn",
+          "doc": "Easing function applied over `0..1`. (default: Easing.easeInOutCubic)"
+        },
+        {
+          "sig": "parent?: {",
+          "doc": "Explicit parent container/scene view to host the temporary morph polygon."
+        },
+        {
+          "sig": "add: (...nodes: Shape[]) => unknown",
+          "doc": ""
+        },
+        {
+          "sig": "remove?: (...nodes: Shape[]) => unknown",
+          "doc": ""
+        },
+        {
+          "sig": "fill?: FillInput",
+          "doc": "Override fill during the morph. Defaults to `from`'s fill."
+        },
+        {
+          "sig": "stroke?: SolidColorInput",
+          "doc": "Override stroke during the morph. Defaults to `from`'s stroke."
+        },
+        {
+          "sig": "lineWidth?: number",
+          "doc": "Override lineWidth during the morph. Defaults to `from`'s lineWidth."
+        },
+        {
+          "sig": "blendMode?: PolygonOptions[\"blendMode\"]",
+          "doc": "Override blendMode during the morph. Defaults to `from`'s blendMode."
+        },
+        {
+          "sig": "hideFrom?: boolean",
+          "doc": "Hide `from` while morphing and keep it hidden after completion. (default: true)"
+        },
+        {
+          "sig": "revealTo?: boolean",
+          "doc": "Hide `to` while morphing and reveal it at completion. (default: true)"
+        },
+        {
+          "sig": "removeOnComplete?: boolean",
+          "doc": "Remove the temporary morph polygon after completion. (default: true)"
+        },
+        {
+          "sig": "trackFrom?: boolean",
+          "doc": "Re-sample the `from` shape's live world contour every frame so morphing follows moving/rotating sources. (default: false)"
+        },
+        {
+          "sig": "onUpdate?: (t: number) => void",
+          "doc": "Optional callback fired each frame with eased progress `t`."
+        }
+      ]
+    },
+    {
+      "kind": "const",
+      "name": "NAMED_COLORS",
+      "category": "core",
+      "module": "core/Color",
+      "doc": "",
+      "example": "",
+      "signature": "Readonly<Record<string, string>>",
       "members": []
     },
     {
@@ -9208,12 +10232,12 @@
           "doc": "Shorthand alias for `rotationZ` in degrees. (default: 0)"
         },
         {
-          "sig": "scale?: Vec3Input | Vector3",
-          "doc": "Uniform scale multiplier, `[sx, sy?, sz?]`, or 3D `Vector3`. (default: 1)"
+          "sig": "scale?: Vec3Like",
+          "doc": "Uniform scale multiplier, `[sx, sy?, sz?]`, `{ x, y?, z? }`, or 3D `Vector3`. (default: 1)"
         },
         {
-          "sig": "pivot?: Vec3Input | Vector3",
-          "doc": "Local pivot (`[px, py?, pz?]`, uniform `number`, or `Vector3`) around which rotation and scaling occur. (default: (0,) 0, 0)"
+          "sig": "pivot?: Vec3Like",
+          "doc": "Local pivot (`[px, py?, pz?]`, uniform `number`, `{ x, y?, z? }`, or `Vector3`) around which rotation and scaling occur. (default: (0,) 0, 0)"
         },
         {
           "sig": "opacity?: SignalProp<number>",
@@ -9536,6 +10560,49 @@
       "members": []
     },
     {
+      "kind": "interface",
+      "name": "NormalizedScene",
+      "category": "ui",
+      "module": "ui/studio/types",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "name: string",
+          "doc": ""
+        },
+        {
+          "sig": "definition: SceneDefinition",
+          "doc": ""
+        },
+        {
+          "sig": "duration: number",
+          "doc": ""
+        },
+        {
+          "sig": "startTime: number",
+          "doc": ""
+        },
+        {
+          "sig": "endTime: number",
+          "doc": ""
+        },
+        {
+          "sig": "color: string",
+          "doc": ""
+        },
+        {
+          "sig": "tracker: TimeEventTracker",
+          "doc": ""
+        },
+        {
+          "sig": "events: TimeEventRecord[]",
+          "doc": ""
+        }
+      ]
+    },
+    {
       "kind": "class",
       "name": "Null",
       "category": "procedural",
@@ -9683,9 +10750,9 @@
       "name": "parseColor",
       "category": "utils.d.ts",
       "module": "utils",
-      "doc": "",
+      "doc": "Parses any color string (`#hex`, `rgb()`, `rgba()`, `hsl()`, `hsla()`, `hsv()`, `oklch()`, `oklab()`, `color-mix()`, named) or tuple into normalized `[r, g, b, a]`.",
       "example": "",
-      "signature": "(input: Color): RGBA",
+      "signature": "(input: Color | ColorClass): RGBA",
       "members": []
     },
     {
@@ -10275,6 +11342,186 @@
       ]
     },
     {
+      "kind": "const",
+      "name": "PERLIN_PERM_256",
+      "category": "procedural",
+      "module": "procedural/state",
+      "doc": "Official 256-entry Ken Perlin Improved Noise permutation table (2002).",
+      "example": "",
+      "signature": "readonly number[]",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "perlinFbm",
+      "category": "procedural",
+      "module": "procedural/state",
+      "doc": "Deterministic multi-octave fractal Perlin noise returning approximately `[-1, 1]`.",
+      "example": "",
+      "signature": "(x: number, y: number, seed?: number, octaves?: number, lacunarity?: number, persistence?: number): number",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "perlinNoise1D",
+      "category": "procedural",
+      "module": "procedural/state",
+      "doc": "Deterministic 1D Ken Perlin Improved gradient noise returning `[-1, 1]`.",
+      "example": "",
+      "signature": "(x: number, seed?: number): number",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "perlinNoise2D",
+      "category": "procedural",
+      "module": "procedural/state",
+      "doc": "Deterministic 2D Ken Perlin Improved gradient noise returning `[-1, 1]`.",
+      "example": "",
+      "signature": "(x: number, y: number, seed?: number): number",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "perlinNoise3D",
+      "category": "procedural",
+      "module": "procedural/state",
+      "doc": "Deterministic 3D Ken Perlin Improved gradient noise (2002) returning `[-1, 1]`.",
+      "example": "",
+      "signature": "(x: number, y: number, z: number, seed?: number): number",
+      "members": []
+    },
+    {
+      "kind": "class",
+      "name": "PerlinNoiseTexture",
+      "category": "textures",
+      "module": "textures/PerlinNoiseTexture",
+      "doc": "GPU **PerlinNoiseTexture** using classic **Ken Perlin Improved Noise (2002)** (C² quintic fade `6t⁵ - 15t⁴ + 10t³`, 12 edge 3D gradients, multi-octave FBM, domain warp). - **WebGL2 (default):** Renders directly as `fill: new PerlinNoiseTexture({ ... })` at 60fps. - **WebGPU compute:** Call `initWebGPU(gpuCtx)` / `computeWebGPU(gpuCtx, time)` to execute the WGSL `@compute @workgroup_size(8, 8)` shader using the official 512-entry permutation table.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "readonly detail: NumberSignal<this>",
+          "doc": "Blender-style continuous detail signal (`0..8`, smoothly blends the top octave)."
+        },
+        {
+          "sig": "readonly w: NumberSignal<this>",
+          "doc": "Blender-style time/W coordinate signal (scrubbable & tweenable via `yield* tex.w(...)`)."
+        },
+        {
+          "sig": "constructor(options?: PerlinNoiseTextureOptions)",
+          "doc": ""
+        },
+        {
+          "sig": "get octaves(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set octaves(v: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get lacunarity(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set lacunarity(v: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get roughness(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set roughness(v: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get distortion(): number",
+          "doc": ""
+        },
+        {
+          "sig": "set distortion(v: number)",
+          "doc": ""
+        },
+        {
+          "sig": "get colorA(): SolidColorInput | null",
+          "doc": ""
+        },
+        {
+          "sig": "set colorA(v: SolidColorInput | null)",
+          "doc": ""
+        },
+        {
+          "sig": "get colorB(): SolidColorInput | null",
+          "doc": ""
+        },
+        {
+          "sig": "set colorB(v: SolidColorInput | null)",
+          "doc": ""
+        },
+        {
+          "sig": "initWebGPU(gpuCtx: WebGPUContext): boolean",
+          "doc": "Initializes the WebGPU WGSL compute pipeline for this texture. Returns `false` if compute is unavailable."
+        },
+        {
+          "sig": "dispatchComputeWebGPU(gpuCtx: WebGPUContext, timeSeconds?: number): GPUBufferLike | null",
+          "doc": "Dispatches the WGSL compute shader (`8×8` workgroups) into the GPU output buffer."
+        },
+        {
+          "sig": "computeWebGPU(gpuCtx: WebGPUContext, timeSeconds?: number): Promise<Uint8ClampedArray | null>",
+          "doc": "Runs the WebGPU compute shader and reads back packed RGBA8 pixels (`width * height * 4`)."
+        },
+        {
+          "sig": "dispose(): void",
+          "doc": ""
+        }
+      ]
+    },
+    {
+      "kind": "interface",
+      "name": "PerlinNoiseTextureOptions",
+      "category": "textures",
+      "module": "textures/PerlinNoiseTexture",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "octaves?: number",
+          "doc": "Number of FBM octaves (`1..8`). (default: 4)"
+        },
+        {
+          "sig": "detail?: number",
+          "doc": "Blender-style continuous detail (`0..8`, overrides `octaves` with smooth fractional octave blend)."
+        },
+        {
+          "sig": "w?: number",
+          "doc": "Blender-style 4D/time `W` coordinate offset (animatable via `yield* tex.w(...)`). (default: 0)"
+        },
+        {
+          "sig": "lacunarity?: number",
+          "doc": "Frequency multiplier between consecutive octaves. (default: 2.02)"
+        },
+        {
+          "sig": "roughness?: number",
+          "doc": "Amplitude persistence between consecutive octaves (`0..1`). (default: 0.5)"
+        },
+        {
+          "sig": "distortion?: number",
+          "doc": "Subtle UV domain distortion amount for flowing smoke/liquid look. (default: 0)"
+        },
+        {
+          "sig": "colorA?: SolidColorInput",
+          "doc": "Optional low-value color (enables color ramp mapping when paired with `colorB`)."
+        },
+        {
+          "sig": "colorB?: SolidColorInput",
+          "doc": "Optional high-value color (enables color ramp mapping when paired with `colorA`)."
+        }
+      ]
+    },
+    {
       "kind": "function",
       "name": "pickExportDirectory",
       "category": "ui",
@@ -10436,8 +11683,8 @@
       "signature": "",
       "members": [
         {
-          "sig": "points: Vec2[]",
-          "doc": "Vertices `[[x, y], ...]` in local space (+Y is up)."
+          "sig": "points: Vec2Like[]",
+          "doc": "Vertices in local space (+Y is up), accepting `[x, y]`, `{ x, y }`, `Vector2`, or scalars."
         },
         {
           "sig": "radius?: number",
@@ -11170,6 +12417,75 @@
       ]
     },
     {
+      "kind": "function",
+      "name": "random",
+      "category": "animation",
+      "module": "animation/presets",
+      "doc": "Deterministic, organic wandering/floating animation driven by `seededNoise2D()`. Safe for timeline scrubbing and frame-by-frame exports. ```ts yield glowA.animate.random(); yield glowB.animate.random({ duration: 60, range: [240, 150], speed: 0.25, scaleAmount: 0.14 }); ```",
+      "example": "",
+      "signature": "(shape: Shape, options?: RandomAnimateOptions): ThreadGenerator",
+      "members": []
+    },
+    {
+      "kind": "interface",
+      "name": "RandomAnimateOptions",
+      "category": "animation",
+      "module": "animation/presets",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "duration?: number",
+          "doc": "Total duration in seconds. Defaults to `Infinity` for ambient background floating (fork with `yield`)."
+        },
+        {
+          "sig": "range?: Vec2Like",
+          "doc": "Max ± drift `[rx, ry]` or uniform radius via `Vec2Like` (overrides `rangeX`/`rangeY`)."
+        },
+        {
+          "sig": "rangeX?: number",
+          "doc": "Max ±X drift in pixels around the starting position (full 1920px canvas width by default). (default: 960)"
+        },
+        {
+          "sig": "rangeY?: number",
+          "doc": "Max ±Y drift in pixels around the starting position (full 1080px canvas height by default). (default: 540)"
+        },
+        {
+          "sig": "speed?: number",
+          "doc": "Noise speed multiplier (lower = slower, dreamier drift). (default: 0.5)"
+        },
+        {
+          "sig": "ease?: EasingInput",
+          "doc": "Easing curve applied to each noise waypoint transition and edge ramp. (default: Easing.easeInOutQuad)"
+        },
+        {
+          "sig": "rangeZ?: number",
+          "doc": "Optional max ±Z depth drift in pixels. (default: 0)"
+        },
+        {
+          "sig": "scaleAmount?: number",
+          "doc": "Optional breathing scale factor (`0.06` = ±6%). (default: 0.06)"
+        },
+        {
+          "sig": "rotationAmount?: number",
+          "doc": "Optional gentle rotation sway in degrees. (default: 0)"
+        },
+        {
+          "sig": "opacityAmount?: number",
+          "doc": "Optional subtle opacity shimmer (`0.1` = ±10%). (default: 0)"
+        },
+        {
+          "sig": "seed?: number",
+          "doc": "Deterministic seed (defaults to a hash of `shape.name`)."
+        },
+        {
+          "sig": "fadeEdges?: boolean",
+          "doc": "Smoothly ramp drift in/out at start & end so it returns cleanly to base state. (default: true)"
+        }
+      ]
+    },
+    {
       "kind": "class",
       "name": "RandomEffector",
       "category": "procedural",
@@ -11890,6 +13206,16 @@
       "members": []
     },
     {
+      "kind": "function",
+      "name": "resolveContainer",
+      "category": "ui",
+      "module": "ui/studio/helpers",
+      "doc": "",
+      "example": "",
+      "signature": "(container?: HTMLElement | string): HTMLElement",
+      "members": []
+    },
+    {
       "kind": "interface",
       "name": "ResolvedGradientStop",
       "category": "core",
@@ -11961,9 +13287,9 @@
     {
       "kind": "type",
       "name": "RGBA",
-      "category": "types.d.ts",
-      "module": "types",
-      "doc": "",
+      "category": "core",
+      "module": "core/Color",
+      "doc": "Normalized internal 4-channel color tuple in `[0..1]`.",
       "example": "",
       "signature": "[number, number, number, number]",
       "members": []
@@ -12334,6 +13660,16 @@
           "doc": "Removes a shape from the root of the scene."
         }
       ]
+    },
+    {
+      "kind": "const",
+      "name": "SCENE_COLORS",
+      "category": "ui",
+      "module": "ui/studio/types",
+      "doc": "",
+      "example": "",
+      "signature": "string[]",
+      "members": []
     },
     {
       "kind": "interface",
@@ -12863,12 +14199,12 @@
           "doc": "Built-in animation presets bound directly to this shape: - `yield* box.animate.fadeIn(0.5)` - `yield* box.animate.popIn(0.6)` - `yield* box.animate.slideIn(\"left\", 120, 0.5)`"
         },
         {
-          "sig": "readonly fill: CallableSignal<FillInput, this>",
-          "doc": "Animatable fill color/gradient signal: - `shape.fill()` reads - `shape.fill(\"#38bdf8\")` sets immediately - `yield* shape.fill(\"#38bdf8\", 0.5, ease)` tweens smoothly"
+          "sig": "readonly fill: CallableSignal<FillInput, this> & ColorTweenMethods",
+          "doc": "Animatable fill color/gradient signal with direct channel & perceptual tweens: - `shape.fill()` reads - `shape.fill(\"#38bdf8\")` sets immediately - `yield* shape.fill(\"#38bdf8\", 0.5, ease)` tweens smoothly - `yield* shape.fill.hue(220, 0.6)` / `.saturate()` / `.contrast()` / `.r()` / `.g()` / `.mix()`"
         },
         {
-          "sig": "readonly stroke: CallableSignal<SolidColorInput, this>",
-          "doc": "Animatable stroke color signal: - `shape.stroke()` reads - `shape.stroke(\"#ffffff\")` sets immediately - `yield* shape.stroke(\"#ffffff\", 0.5, ease)` tweens smoothly"
+          "sig": "readonly stroke: CallableSignal<SolidColorInput, this> & ColorTweenMethods",
+          "doc": "Animatable stroke color signal with direct channel & perceptual tweens: - `shape.stroke()` reads - `shape.stroke(\"#ffffff\")` sets immediately - `yield* shape.stroke(\"#ffffff\", 0.5, ease)` tweens smoothly - `yield* shape.stroke.hue(220, 0.6)` / `.saturate()` / `.contrast()` / `.r()` / `.g()` / `.mix()`"
         },
         {
           "sig": "lineWidth: number",
@@ -13130,6 +14466,10 @@
           "doc": ""
         },
         {
+          "sig": "random(options?: RandomAnimateOptions): ThreadGenerator",
+          "doc": ""
+        },
+        {
           "sig": "orbit(radiusX: number, radiusY?: number, duration?: number, turns?: number, centerX?: number, centerY?: number): ThreadGenerator",
           "doc": ""
         },
@@ -13222,6 +14562,16 @@
       "doc": "Shears vertices linearly along X and Z proportional to height Y.",
       "example": "",
       "signature": "(geom: MeshGeometry, amountX: number, amountZ?: number): MeshGeometry",
+      "members": []
+    },
+    {
+      "kind": "type",
+      "name": "SidebarTab",
+      "category": "ui",
+      "module": "ui/studio/types",
+      "doc": "",
+      "example": "",
+      "signature": "\"video\" | \"camera\" | \"hierarchy\" | \"inspector\" | \"generator\" | \"curves\" | \"debug\" | \"shortcuts\"",
       "members": []
     },
     {
@@ -13404,6 +14754,53 @@
       "members": []
     },
     {
+      "kind": "interface",
+      "name": "SliderRowOptions",
+      "category": "ui",
+      "module": "ui/studio/dom",
+      "doc": "",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "label: string",
+          "doc": ""
+        },
+        {
+          "sig": "get: () => number",
+          "doc": ""
+        },
+        {
+          "sig": "set: (value: number) => void",
+          "doc": ""
+        },
+        {
+          "sig": "min: number",
+          "doc": ""
+        },
+        {
+          "sig": "max: number",
+          "doc": ""
+        },
+        {
+          "sig": "step?: number",
+          "doc": ""
+        },
+        {
+          "sig": "readoutWidth?: number",
+          "doc": ""
+        },
+        {
+          "sig": "onChange?: () => void",
+          "doc": ""
+        },
+        {
+          "sig": "registerUpdater?: (fn: () => void) => void",
+          "doc": ""
+        }
+      ]
+    },
+    {
       "kind": "function",
       "name": "slideTransition",
       "category": "scene",
@@ -13543,9 +14940,9 @@
       "name": "SolidColorInput",
       "category": "core",
       "module": "core/Color",
-      "doc": "Any solid color representation accepted by `Color` and shape props.",
+      "doc": "Any solid color representation accepted by `Color` and shape props (built on `ColorLike` / `Vec4Like`).",
       "example": "",
-      "signature": "Color | RGBA | [number, number, number] | SuggestedColor | (string & {})",
+      "signature": "Color | ColorLike | SuggestedColor | (string & {})",
       "members": []
     },
     {
@@ -13889,8 +15286,8 @@
       "signature": "",
       "members": [
         {
-          "sig": "points: Vec2[]",
-          "doc": "Control points `[[x, y], ...]` in local coordinates."
+          "sig": "points: Vec2Like[]",
+          "doc": "Control points in local coordinates, accepting `[x, y]`, `{ x, y }`, `Vector2`, or scalars."
         },
         {
           "sig": "closed?: boolean",
@@ -14165,7 +15562,7 @@
       "kind": "interface",
       "name": "StudioAudioConfig",
       "category": "ui",
-      "module": "ui/Studio",
+      "module": "ui/studio/types",
       "doc": "",
       "example": "",
       "signature": "",
@@ -14196,7 +15593,7 @@
       "kind": "type",
       "name": "StudioAudioInput",
       "category": "ui",
-      "module": "ui/Studio",
+      "module": "ui/studio/types",
       "doc": "",
       "example": "",
       "signature": "string | AudioTrack | StudioAudioConfig",
@@ -14206,7 +15603,7 @@
       "kind": "interface",
       "name": "StudioHandle",
       "category": "ui",
-      "module": "ui/Studio",
+      "module": "ui/studio/types",
       "doc": "",
       "example": "",
       "signature": "",
@@ -14372,7 +15769,7 @@
       "kind": "interface",
       "name": "StudioOptions",
       "category": "ui",
-      "module": "ui/Studio",
+      "module": "ui/studio/types",
       "doc": "",
       "example": "",
       "signature": "",
@@ -14451,7 +15848,7 @@
         },
         {
           "sig": "maxMeasureSeconds?: number",
-          "doc": "Max seconds to dry-measure a scene generator for timeline length (defaults to `20`)."
+          "doc": "Max seconds to dry-measure a scene generator for timeline length (defaults to `120`)."
         }
       ]
     },
@@ -14459,7 +15856,7 @@
       "kind": "interface",
       "name": "StudioSceneEntry",
       "category": "ui",
-      "module": "ui/Studio",
+      "module": "ui/studio/types",
       "doc": "",
       "example": "",
       "signature": "",
@@ -14478,7 +15875,7 @@
       "kind": "type",
       "name": "StudioSceneInput",
       "category": "ui",
-      "module": "ui/Studio",
+      "module": "ui/studio/types",
       "doc": "",
       "example": "",
       "signature": "SceneDefinition | StudioSceneEntry",
@@ -14499,9 +15896,9 @@
       "name": "SuggestedColor",
       "category": "core",
       "module": "core/Color",
-      "doc": "Curated palette suggestions surfaced in IDE autocomplete (any CSS hex/rgb string is still accepted).",
+      "doc": "Curated palette suggestions surfaced in IDE autocomplete (any CSS color string is still accepted).",
       "example": "",
-      "signature": "\"#38bdf8\" | \"#7dd3fc\" | \"#818cf8\" | \"#a855f7\" | \"#c084fc\" | \"#f472b6\" | \"#f43f5e\" | \"#ef4444\" | \"#f59e0b\" | \"#fde68a\" | \"#4ade80\" | \"#22d3ee\" | \"#e2e8f0\" | \"#f8fafc\" | \"#0f172a\" | ",
+      "signature": "\"#38bdf8\" | \"#7dd3fc\" | \"#818cf8\" | \"#a855f7\" | \"#c084fc\" | \"#f472b6\" | \"#f43f5e\" | \"#e91515\" | \"#f59e0b\" | \"#fde68a\" | \"#4ade80\" | \"#22d3ee\" | \"#e2e8f0\" | \"#f8fafc\" | \"#0f172a\" | ",
       "members": []
     },
     {
@@ -15153,12 +16550,16 @@
       "signature": "",
       "members": [
         {
+          "sig": "readonly daemon: boolean",
+          "doc": ""
+        },
+        {
           "sig": "constructor(taskOrFactory: ThreadGenerator | (() => ThreadGenerator))",
           "doc": ""
         },
         {
           "sig": "get finished(): boolean",
-          "doc": "True when the main generator and all forked parallel child threads have completed."
+          "doc": "True when the main generator and all non-daemon parallel child threads have completed."
         },
         {
           "sig": "cancel(): void",
@@ -15257,6 +16658,37 @@
       ]
     },
     {
+      "kind": "interface",
+      "name": "ToggleRowOptions",
+      "category": "ui",
+      "module": "ui/studio/dom",
+      "doc": "Shared DOM micro-builders for Beast Canvas Studio drawers and inspectors. Keeps toggle rows, labeled range sliders, and card sections DRY across tabs.",
+      "example": "",
+      "signature": "",
+      "members": [
+        {
+          "sig": "label: string",
+          "doc": ""
+        },
+        {
+          "sig": "checked: boolean",
+          "doc": ""
+        },
+        {
+          "sig": "onChange: (checked: boolean) => void",
+          "doc": ""
+        },
+        {
+          "sig": "title?: string",
+          "doc": ""
+        },
+        {
+          "sig": "showStateText?: boolean",
+          "doc": "Shows `\"On\"` / `\"Off\"` text beside the checkbox. (default: false)"
+        }
+      ]
+    },
+    {
       "kind": "class",
       "name": "Torus",
       "category": "shapes",
@@ -15329,6 +16761,36 @@
           "doc": "Specular shininess exponent (defaults to `56`)."
         }
       ]
+    },
+    {
+      "kind": "function",
+      "name": "toVec2",
+      "category": "core",
+      "module": "core/vecLike",
+      "doc": "Converts any `Vec2Like` input into a `[x, y]` tuple.",
+      "example": "",
+      "signature": "(input: Vec2Like, fallback?: readonly [number, number]): [number, number]",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "toVec3",
+      "category": "core",
+      "module": "core/vecLike",
+      "doc": "Converts any `Vec3Like` input into a `[x, y, z]` tuple.",
+      "example": "",
+      "signature": "(input: Vec3Like, fallback?: readonly [number, number, number]): [number, number, number]",
+      "members": []
+    },
+    {
+      "kind": "function",
+      "name": "toVec4",
+      "category": "core",
+      "module": "core/vecLike",
+      "doc": "Converts any `Vec4Like` input into a `[x, y, z, w]` tuple.",
+      "example": "",
+      "signature": "(input: Vec4Like, fallback?: readonly [number, number, number, number]): [number, number, number, number]",
+      "members": []
     },
     {
       "kind": "class",
@@ -15617,6 +17079,10 @@
       "signature": "",
       "members": [
         {
+          "sig": "readonly text: CallableSignal<string, this>",
+          "doc": "Animatable text signal: - `txt.text()` reads current string - `txt.text(\"Hello!\")` sets immediately - `yield* txt.text(\"Hello!\", 0.6)` smoothly reveals/typewrites to the new string"
+        },
+        {
           "sig": "fontSize: number",
           "doc": ""
         },
@@ -15661,11 +17127,7 @@
           "doc": "Lists unique installed system font family names via the Chromium Local Font Access API (`window.queryLocalFonts()`). Returns a safe cross-platform fallback list if unsupported or if permission is declined."
         },
         {
-          "sig": "get text(): string",
-          "doc": ""
-        },
-        {
-          "sig": "set text(value: SignalProp<string>)",
+          "sig": "syncReactiveProps(): void",
           "doc": ""
         },
         {
@@ -15756,8 +17218,8 @@
           "doc": "Horizontal text alignment for multi-line text (defaults to `\"center\"`)."
         },
         {
-          "sig": "fill?: SignalProp<SolidColorInput>",
-          "doc": "Solid text color or reactive getter (`() => ...`). Defaults to `\"#ffffff\"`."
+          "sig": "fill?: SignalProp<FillInput>",
+          "doc": "Solid color, `Color.linear(...)` / `Color.radial(...)` gradient, or reactive getter (`() => ...`). Defaults to `\"#ffffff\"`."
         },
         {
           "sig": "padding?: number",
@@ -15836,6 +17298,26 @@
       "members": []
     },
     {
+      "kind": "const",
+      "name": "vec2Like",
+      "category": "core",
+      "module": "core/vecLike",
+      "doc": "Alias for `toVec2()`.",
+      "example": "",
+      "signature": "typeof toVec2",
+      "members": []
+    },
+    {
+      "kind": "type",
+      "name": "Vec2Like",
+      "category": "core",
+      "module": "core/vecLike",
+      "doc": "Flexible 2D vector input: scalar, `[x, y?]`, `{ x, y? }`, or `Vector2`.",
+      "example": "",
+      "signature": "number | readonly [number, number?] | { x: number",
+      "members": []
+    },
+    {
       "kind": "interface",
       "name": "Vec3",
       "category": "procedural",
@@ -15866,6 +17348,46 @@
       "doc": "Input for `SignalVector3` calls: a uniform `number` (applies to all 3 axes) or `[x, y?, z?]` (omitted axes stay unchanged).",
       "example": "",
       "signature": "number | [x: number, y?: number, z?: number]",
+      "members": []
+    },
+    {
+      "kind": "const",
+      "name": "vec3Like",
+      "category": "core",
+      "module": "core/vecLike",
+      "doc": "Alias for `toVec3()`.",
+      "example": "",
+      "signature": "typeof toVec3",
+      "members": []
+    },
+    {
+      "kind": "type",
+      "name": "Vec3Like",
+      "category": "core",
+      "module": "core/vecLike",
+      "doc": "Flexible 3D vector input: scalar, `[x, y?, z?]`, `{ x, y?, z? }`, or `Vector3`.",
+      "example": "",
+      "signature": "number | readonly [number, number?, number?] | { x: number",
+      "members": []
+    },
+    {
+      "kind": "const",
+      "name": "vec4Like",
+      "category": "core",
+      "module": "core/vecLike",
+      "doc": "Alias for `toVec4()`.",
+      "example": "",
+      "signature": "typeof toVec4",
+      "members": []
+    },
+    {
+      "kind": "type",
+      "name": "Vec4Like",
+      "category": "core",
+      "module": "core/vecLike",
+      "doc": "Flexible 4D vector/color input: scalar, `[x, y?, z?, w?]`, `{ x, y?, z?, w? }`, `{ r, g, b, a? }`, or `Vector4`.",
+      "example": "",
+      "signature": "number | readonly [number, number?, number?, number?] | { x: number",
       "members": []
     },
     {
@@ -15930,6 +17452,16 @@
           "doc": ""
         }
       ]
+    },
+    {
+      "kind": "type",
+      "name": "Vector2Like",
+      "category": "core",
+      "module": "core/vecLike",
+      "doc": "Aliases matching the original commented names in `types.ts`.",
+      "example": "",
+      "signature": "Vec2Like",
+      "members": []
     },
     {
       "kind": "class",
@@ -15997,6 +17529,16 @@
           "doc": ""
         }
       ]
+    },
+    {
+      "kind": "type",
+      "name": "Vector3Like",
+      "category": "core",
+      "module": "core/vecLike",
+      "doc": "",
+      "example": "",
+      "signature": "Vec3Like",
+      "members": []
     },
     {
       "kind": "class",
@@ -16068,6 +17610,16 @@
           "doc": ""
         }
       ]
+    },
+    {
+      "kind": "type",
+      "name": "Vector4Like",
+      "category": "core",
+      "module": "core/vecLike",
+      "doc": "",
+      "example": "",
+      "signature": "Vec4Like",
+      "members": []
     },
     {
       "kind": "class",
@@ -16912,7 +18464,7 @@
       "module": "core/WebGPUContext",
       "doc": "Standard WebGPU bit flags (avoids depending on global `GPUBufferUsage` / `GPUTextureUsage`).",
       "example": "",
-      "signature": "{ readonly COPY_SRC: 4",
+      "signature": "{ readonly MAP_READ: 1",
       "members": []
     },
     {
