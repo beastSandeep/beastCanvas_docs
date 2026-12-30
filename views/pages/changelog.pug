@@ -5,7 +5,7 @@ block content
     div(class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 mb-3")
       span Release Notes
       span ·
-      span 2026-12-27
+      span 2026-12-30
     h1(class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white mb-3") Changelog
     p(class="text-base text-slate-600 dark:text-slate-400 leading-relaxed")
       | Complete record of recent Beast Canvas engine, color, texture, interpolation, WebGPU compute, and Studio updates.
@@ -85,3 +85,27 @@ const rgbaPixels = await noise.computeWebGPU(gpuCtx, 1.5);`)
     li
       strong Playground examples:
       |  updated #[code 20-color-showcase.ts] into 9 standalone beat generators with a custom Shadertoy #[code KaleidoscopeTexture], live sRGB vs OKLCH readouts, unified #[code exitBeat()] cross-dissolves, and #[code "difference"] caption text; added #[code 21-circumcircle.ts] with reactive black/white theme and floating dots.
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") 5. ShaderTexture, Pen-Tool Path, Smart Motion Blur &amp; Studio Upgrades (2026-12-30)
+  ul(class="list-disc pl-6 space-y-1.5 text-sm text-slate-700 dark:text-slate-300")
+    li
+      strong #[code ShaderTexture] &amp; deterministic #[code GLContext.time]:
+      |  added WebGL2 GLSL ES 3.00 #[code ShaderTexture] helper with automatic header/standard uniforms and static/reactive custom uniforms; switched shape shader time to deterministic #[code ctx.time] so exports match preview speed.
+    li
+      strong Code-first Pen Tool #[code Path] &amp; #[code strokeWidth]:
+      |  added #[code Path] supporting mixed anchor points, per-vertex corner #[code radius], relative #[code in/out] handles, #[code mode: "symmetric"], auto-smooth Catmull-Rom, SVG #[code data/d], fluent builder methods, trim signals, and #[code getPointAtPercentage(t)] returning #[code Vector2] position/normal. Renamed #[code lineWidth] &rarr; #[code strokeWidth] across the library.
+    li
+      strong Reactive #[code Node] props &amp; #[code Vector2] fix:
+      |  added reactive #[code position] (#[code Vec2Like | Vec3Like | getter]) and #[code rotation]/#[code rotationZ] getters on #[code Node], and fixed #[code toVec3()]/#[code isVec3Like()] in #[code vecLike.ts] to handle #[code Vector2] instances properly.
+    li
+      strong Upgraded #[code PathBuilder] &amp; 5-digit ranged frame export:
+      |  rebuilt #[code PathBuilder] with mirror symmetry, flips, corner radius slider, Undo/Redo, and 5 copyable code formats. Frame exports now start from the actual start frame with 5-digit zero-padding.
+    li
+      strong Velocity-based Motion Blur (all 34 effects are callable #[code NumberSignal]s):
+      |  added GPU directional/radial motion blur with #[code motionBlur] (default #[code 0]), #[code motionBlurAngle], #[code motionBlurSamples], #[code motionBlurRadial], #[code motionBlurForAll] (default #[code false]), #[code motionBlurShutter] (default #[code 18]), #[code motionBlurThreshold] (default #[code 0.0008]), and #[code motionBlurMax] (default #[code 1]). Fixed per-shape #[code shape.fx.setMotionBlur()] velocity blur in #[code Renderer.ts].
+    li
+      strong Dedicated Post-FX &amp; Effects tab + Anti-Aliasing + Easing Curves:
+      |  added dedicated #[code effects] rail tab with #[code Animation], #[code On Pause], and #[code Render] toggles, per-scene #[code effectsByScene] #[code .meta] sync, dbl-click reset, Ctrl/Shift fine control, and typed inputs. Renamed WebGL2/FBO to #[strong Anti-Aliasing] with separate #[code View AA] (default #[code FXAA]) and #[code Render AA] (default #[code SSAA 2&times;]), fixed MSAA blit error, and kept depth test &amp; alpha blend always on. Upgraded #[code Easing Curves] with 19 presets, auto-zooming Y range, exact cubic-bezier math, live tracker dot, and ready-to-paste Beast Canvas code exports.
+    li
+      strong Playground examples:
+      |  added #[code 22-path-showcase.ts] and #[code 23-motion-blur-showcase.ts] (6-beat motion blur showcase).
