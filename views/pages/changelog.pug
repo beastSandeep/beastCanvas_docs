@@ -5,7 +5,7 @@ block content
     div(class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 mb-3")
       span Release Notes
       span ·
-      span 2026-12-30
+      span 2026-12-31
     h1(class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white mb-3") Changelog
     p(class="text-base text-slate-600 dark:text-slate-400 leading-relaxed")
       | Complete record of recent Beast Canvas engine, color, texture, interpolation, WebGPU compute, and Studio updates.
@@ -109,3 +109,18 @@ const rgbaPixels = await noise.computeWebGPU(gpuCtx, 1.5);`)
     li
       strong Playground examples:
       |  added #[code 22-path-showcase.ts] and #[code 23-motion-blur-showcase.ts] (6-beat motion blur showcase).
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") 6. CSS Flexbox Layout, Callable Layout Signals &amp; Official Brand Logo (2026-12-31)
+  ul(class="list-disc pl-6 space-y-1.5 text-sm text-slate-700 dark:text-slate-300")
+    li
+      strong Pure CSS Flexbox Engine (#[code flexLayout.ts]):
+      |  shared by both #[code Group({ layout: true })] and #[code Layout] with #[code direction] (#[code row | row-reverse | column | column-reverse]), #[code gap] (#[code number | [col, row]]), #[code padding] shorthand, #[code width/height], #[code justifyContent], #[code alignItems], #[code alignContent], #[code wrap], #[code offsetX/offsetY] anchors, and recursive nested flex reflow.
+    li
+      strong Callable #[code LayoutSignal]s &amp; #[code grow]/#[code margin]:
+      |  #[code direction], #[code justifyContent], #[code alignItems], #[code alignContent], and #[code wrap] are now callable signals (e.g. #[code yield* flex.justifyContent("space-between", 0.55)], #[code yield* flex.direction("column", 0.7)]). Added #[code animateLayout()] on #[code Group] plus callable #[code grow] signal and CSS #[code margin] shorthand on #[code Node].
+    li
+      strong Official Beast Canvas Logo &amp; Starter CLI:
+      |  created #[code 26-beast-canvas-logo.ts] (3-turn OKLCH primary-cube + seamless ultraviolet-magenta outer wire loop + custom WebGL2 GLSL plasma laser shader). Captured a real WebGL2 #[code logo.png] snapshot and applied it across Studio (embedded 128&times;128 PNG), Playground favicon, Docs header/favicon, and #[code create-beast-canvas] default #[code starter] template.
+    li
+      strong Tests &amp; Playground:
+      |  added #[code tests/layout.test.mjs] (6 tests, #[strong 80/80] total passing), #[code 24-motion-canvas-star.ts], unified #[code 25-layout-showcase.ts], and #[code 26-beast-canvas-logo.ts].

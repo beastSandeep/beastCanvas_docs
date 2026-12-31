@@ -11,9 +11,9 @@ fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
 // Copy the official Beast Canvas logo for header & favicon
-const logoSrc = path.join(__dirname, "..", "playground", "public", "logo.jpg");
+const logoSrc = path.join(__dirname, "..", "playground", "public", "logo.png");
 if (fs.existsSync(logoSrc)) {
-  fs.copyFileSync(logoSrc, path.join(outDir, "logo.jpg"));
+  fs.copyFileSync(logoSrc, path.join(outDir, "logo.png"));
 }
 
 const apiData = JSON.parse(fs.readFileSync(path.join(__dirname, "api-data.json"), "utf-8"));
