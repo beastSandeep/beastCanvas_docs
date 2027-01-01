@@ -5,7 +5,7 @@ block content
     div(class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 mb-3")
       span Release Notes
       span ·
-      span 2026-12-31
+      span 2027-01-01
     h1(class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white mb-3") Changelog
     p(class="text-base text-slate-600 dark:text-slate-400 leading-relaxed")
       | Complete record of recent Beast Canvas engine, color, texture, interpolation, WebGPU compute, and Studio updates.
@@ -124,3 +124,21 @@ const rgbaPixels = await noise.computeWebGPU(gpuCtx, 1.5);`)
     li
       strong Tests &amp; Playground:
       |  added #[code tests/layout.test.mjs] (6 tests, #[strong 80/80] total passing), #[code 24-motion-canvas-star.ts], unified #[code 25-layout-showcase.ts], and #[code 26-beast-canvas-logo.ts].
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") 7. Polar Coordinates (#[code node.polar.*]), Full Signal Migration &amp; Constructor JSDoc (2027-01-01)
+  ul(class="list-disc pl-6 space-y-1.5 text-sm text-slate-700 dark:text-slate-300")
+    li
+      strong Built-in Polar Coordinates on #[code Transform] (#[code node.polar.*]):
+      |  integrated directly into #[code Transform] with #[code position] as the single source of truth (no standalone class). Exposes lazy callable signals #[code r], #[code tX] (aliases #[code theta]/#[code t]), and #[code tY] (alias #[code phi]), optional #[code center] offset, #[code set()], #[code toCartesian()], #[code fromCartesian()], #[code toObject()], plus pure helpers #[code polarToCartesian()] and #[code cartesianToPolar()]. Uses #[code SyncedPolarSignal] so concurrent #[code all()] tweens avoid #[code atan2] wrap-around and preserve cached angles across #[code r === 0].
+    li
+      strong Library-wide Callable #[code NumberSignal] Migration:
+      |  converted numeric properties to callable signals across #[code Camera] (#[code fov], #[code near], #[code far], #[code zoom], #[code orthoNear], #[code orthoFar]), #[code Shape] (#[code strokeWidth]), #[code Light] / #[code AreaLight] (#[code intensity], #[code radius], #[code falloff], #[code coneAngle], #[code coneSoftness], #[code shadowBias], #[code width], #[code height]), #[code Group] (#[code offsetX], #[code offsetY]), 2D shapes (#[code Txt], #[code Line], #[code BezierCurve], #[code Spline], #[code LensFlare], #[code Code], #[code Latex], #[code Video]), and 3D shapes (#[code Cube], #[code Sphere], #[code Torus], #[code Cylinder], #[code Mesh3D], #[code InstancedMesh], #[code GridFloor]). Updated #[code BBox.ts], #[code Renderer.ts], #[code WebGPURenderer.ts], #[code presets.ts], #[code cameraTab.ts], #[code generatorTab.ts], and #[code Studio.ts].
+    li
+      strong Removed Redundant #[code *To()] Helpers:
+      |  removed #[code lookAtTo()]/#[code moveTo()] on #[code Camera], #[code intensityTo()]/#[code radiusTo()] on #[code Light], and deprecated #[code moveTo()]/#[code rotateTo()]/#[code scaleTo()]/#[code strokeTo()]/#[code fillTo()]/#[code opacityTo()] on #[code Shape] in favor of native callable signals.
+    li
+      strong Constructor JSDoc Across 109 Constructors:
+      |  generated accurate JSDoc (own + inherited options and defaults) across 69 files / 108 constructors plus hand-authored #[code GradientTexture] JSDoc so VS Code hover displays every prop immediately.
+    li
+      strong Tests, Fixes &amp; Playground:
+      |  added #[code tests/polar.test.mjs] (5 tests, #[strong 85/85] total passing), uniform #[code SSAA 2&times;] export scaling in #[code Renderer.ts], folder picker error display in #[code Studio.ts], and new showcases #[code 27-polar-showcase.ts], #[code 28-grid-showcase.ts] (6-beat polar-driven #[code CircleField] lattice wave), and #[code 29-happy-new-year-2027.ts] (6-act New Year celebration with launch-rocket double-ring polar fireworks).
