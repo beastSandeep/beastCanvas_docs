@@ -142,3 +142,30 @@ hero().opacity(0.8);`)
   )
 
   +callout("Why Signals Stay Deterministic", "Because signals are evaluated from explicit time deltas driven by the scene generator, jumping straight to frame 240 produces the exact same result as playing frames 0 through 240 in order.", "tip")
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Chainable #[code .also(...tasks)]
+  p(class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-3")
+    | Every signal tween returned by #[code .to()] or #[code .wait()] supports #[code .also(...tasks)] to run other animations in parallel with the immediately preceding step (exact #[code all()] semantics). Falsy entries (#[code undefined], #[code null], #[code false]) are safely ignored.
+  +code("ts", `yield* box.position([200, 100], 1)
+  .also(box.opacity(1, 0.6), label.scale(1.15, 0.8))
+  .wait(0.5)
+  .to([0, 0], 1)
+  .also(box.opacity(0, 1));`)
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") Reactive Effects (#[code createEffect] &amp; #[code createDeferredEffect])
+  p(class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-3")
+    | Use #[code createEffect()] to react immediately when any tracked signal changes, or #[code createDeferredEffect()] to batch multiple signal updates and run once per frame before rendering. Both return an #[code unsubscribe()] cleanup function.
+  +code("ts", `import { createSignal, createEffect, createDeferredEffect } from "beast-canvas";
+
+const radius = createSignal(1);
+const stop = createEffect(() => {
+  console.log("radius changed:", radius());
+});
+
+const stopDeferred = createDeferredEffect(() => {
+  console.log("batched once per frame:", radius());
+});
+
+radius(2);
+stop();
+stopDeferred();`)
