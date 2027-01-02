@@ -5,7 +5,7 @@ block content
     div(class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 mb-3")
       span Release Notes
       span ·
-      span 2027-01-01
+      span 2027-01-02
     h1(class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white mb-3") Changelog
     p(class="text-base text-slate-600 dark:text-slate-400 leading-relaxed")
       | Complete record of recent Beast Canvas engine, color, texture, interpolation, WebGPU compute, and Studio updates.
@@ -142,3 +142,21 @@ const rgbaPixels = await noise.computeWebGPU(gpuCtx, 1.5);`)
     li
       strong Tests, Fixes &amp; Playground:
       |  added #[code tests/polar.test.mjs] (5 tests, #[strong 85/85] total passing), uniform #[code SSAA 2&times;] export scaling in #[code Renderer.ts], folder picker error display in #[code Studio.ts], and new showcases #[code 27-polar-showcase.ts], #[code 28-grid-showcase.ts] (6-beat polar-driven #[code CircleField] lattice wave), and #[code 29-happy-new-year-2027.ts] (6-act New Year celebration with launch-rocket double-ring polar fireworks).
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-3") 8. Repeater Family (#[code Cloner] Removed), Effect &amp; Field Signals, Disposal &amp; Hollow Rings (2027-01-02)
+  ul(class="list-disc pl-6 space-y-1.5 text-sm text-slate-700 dark:text-slate-300")
+    li
+      strong Removed #[code Cloner] &rarr; #[code Repeater] Family:
+      |  renamed #[code Cloner.ts] &rarr; #[code Repeater.ts], #[code layout] &rarr; #[code pattern] (freeing #[code layout] exclusively for CSS Flexbox), and #[code Grid] &rarr; #[code GridRepeater]. Added handy shortcuts #[code CircleRepeater], #[code LineRepeater], #[code SpiralRepeater], and #[code ScatterRepeater], plus easy #[code children?: Shape[]] input alongside #[code createItem]. Added built-in #[code fillIn()] and #[code drainOut()] choreography helpers.
+    li
+      strong Signal-First #[code Effect] &amp; #[code Field] API:
+      |  converted #[code Effect.strength] and every numeric property across all 8 #[code Field] classes (#[code CircleField], #[code BoxField], #[code LineField], #[code GradientField], #[code NoiseField], #[code WaveField], #[code CurveField], #[code CustomField]) into callable #[code NumberSignal]s. Added #[code name], #[code ease], #[code skipZero], #[code colorSpace: "srgb" | "oklch"], reusable zero-allocation #[code scratchCtx], and #[code getEffect()]/#[code removeEffect()]/#[code toggleEffect()] on #[code Repeater].
+    li
+      strong Hollow Shockwave Rings &amp; Intuitive Multiplicative #[code scale]:
+      |  added #[code CircleField.ringWidth] (#[code NumberSignal]) for true hollow expanding shockwave rings. Updated #[code Effect.evaluate()] so #[code scale] blends multiplicatively when #[code blend === "add"] (#[code scale: 1] = unchanged, #[code 1.35] = +35%, #[code 0] = 0&times;) and updated #[code RandomEffector] to multiplicative scaling.
+    li
+      strong Scene Graph Disposal:
+      |  added recursive, idempotent #[code dispose()] on #[code Node], #[code Shape] (releasing owned #[code fillTexture], #[code material], and texture #[code mask]), and #[code Scene]. Wired #[code scene.dispose()] into #[code Studio.ts] #[code loadScene()].
+    li
+      strong Tests &amp; Playground:
+      |  expanded tests to #[strong 87/87] passing (covering #[code Effect.strength], named effect management, #[code skipZero], #[code ease], #[code oklch], #[code children[]], and specialized repeaters). Rewrote #[code 28-grid-showcase.ts] with zero manual #[code createSignal()] calls and added a Beat 7 double-shell 3D heart finale using custom #[code Repeater] &rarr; custom #[code Field] &rarr; custom #[code Effect].

@@ -7,7 +7,7 @@ block content
       span Procedural MoGraph
       span ·
       span Interactive Demos
-    h1(class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white mb-3") Fields, Cloners, Null &amp; Drivers
+    h1(class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white mb-3") Fields, Repeaters, Null &amp; Drivers
     p(class="text-base text-slate-600 dark:text-slate-400 leading-relaxed")
       | Build complex Cinema 4D MoGraph-style procedural animations with deterministic evaluation:
       strong(class="text-slate-900 dark:text-white")  immutable base state
@@ -87,15 +87,15 @@ block content
 
   h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-4") Quick Example
   +code("ts", `import {
-  CircleField, FieldStack, Grid, NoiseField, Null, Rect, makeScene,
+  CircleField, FieldStack, GridRepeater, NoiseField, Null, Rect, makeScene,
 } from "beast-canvas";
 
 export default makeScene("my-mograph", function* (scene) {
   const control = new Null({ name: "controller" });
-  const grid = new Grid({
+  const grid = new GridRepeater({
     rows: 10,
     columns: 16,
-    gap: 56,
+    gap: 56, // center-to-center spacing
     createItem: () => new Rect({ width: 32, height: 32, radius: 8, fill: "#1e3a5f" }),
   });
 
@@ -104,20 +104,20 @@ export default makeScene("my-mograph", function* (scene) {
   const stack = new FieldStack().add(radial, 0.9).multiply(noise, 0.6);
 
   grid.addEffect({
+    name: "pulse",
     field: stack,
-    scale: 1.6,
+    strength: 1,       // callable NumberSignal!
+    scale: 1.6,        // multiplicative when blend === "add" (1 = unchanged)
     rotation: 90,
     color: "#38bdf8",
-    blend: "replace",
+    colorSpace: "oklch",
+    blend: "add",
   });
 
   scene.add(grid, control);
-  let t = 0;
-  while (t < 8) {
-    control.position.set(Math.sin(t * 1.2) * 320, Math.cos(t * 2.4) * 140, 0);
-    grid.evaluate({ time: t, frame: Math.round(t * 60), fps: 60 });
-    t += yield;
-  }
+  yield* grid.fillIn(1.6);
+  yield* control.position([320, 140, 0], 1.5);
+  yield* grid.drainOut(1.6);
 });`)
 
   h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-4") Core Classes
@@ -144,7 +144,7 @@ export default makeScene("my-mograph", function* (scene) {
           td(class="px-4 py-2.5 font-mono text-sky-500") Null
           td(class="px-4 py-2.5") Zero-draw-call transformable controller node with live Studio HUD diamond gizmos.
         tr
-          td(class="px-4 py-2.5 font-mono text-sky-500") Cloner / Grid
+          td(class="px-4 py-2.5 font-mono text-sky-500") Repeater / GridRepeater
           td(class="px-4 py-2.5") Generates grid, line, circle, spiral, curve, seeded random, or custom layouts + InstancedMesh sync.
         tr
           td(class="px-4 py-2.5 font-mono text-sky-500") Driver / DriverGroup / Modifier

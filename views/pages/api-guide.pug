@@ -38,7 +38,7 @@ block content
           ["Cut one 2D shape out of another", "shape.subtract(cutter)", "Supports union, subtract, and intersect directly on Shape."],
           ["Bend, twist, or morph a 3D mesh", "mesh.bend(...) / mesh.morphTo(...)", "Deformers and morphing live right on Mesh3D — no separate helper module needed."],
           ["Create an iPhone-style refracting glass sphere", "new GlassMaterial({...})", "Blurs and refracts the real live scene behind the object using destinationTexture."],
-          ["Make 1,000+ cubes wave or react to a controller", "Grid + Field + InstancedMesh", "Evaluates math on a reusable pool of states and draws everything in a single GPU draw call."],
+          ["Make 1,000+ cubes wave or react to a controller", "GridRepeater + Field + InstancedMesh", "Evaluates math on a reusable pool of states and draws everything in a single GPU draw call."],
           ["Point a camera or crystal at a moving target", "node.lookAt(target)", "Attaches a live constraint that updates automatically every frame."],
           ["Orbit or pan the camera from code", "camera.orbitBy() / camera.panBy()", "Moves the camera smoothly around its target; pairs with the Studio Orbit & Reset buttons."],
         ]
@@ -314,7 +314,7 @@ view.add(orb);`)
       h2(class="text-2xl font-bold text-slate-900 dark:text-white mb-2") Procedural Animation (MoGraph)
       p(class="text-sm text-slate-600 dark:text-slate-400 mb-5")
         | Inspired by Cinema 4D MoGraph and Geometry Nodes. Instead of animating 500 objects by hand, you combine three simple pieces: a 
-        strong Cloner/Grid
+        strong Repeater/GridRepeater
         | , a 
         strong Field
         |  (where influence happens), and an 
@@ -325,7 +325,7 @@ view.add(orb);`)
         ["Building Block", "Simple Analogy", "Examples"],
         [
           ["Null", "An invisible handle you move around to control everything else.", "new Null({ position: [0, 0, 0] })"],
-          ["Grid / Cloner", "A copy machine that lays out items in rows, columns, layers, or spirals.", "new Grid({ rows: 20, columns: 20, gap: 40 })"],
+          ["Repeater / GridRepeater", "Arranges items in a pattern (grid, line, circle, spiral, scatter, etc.) using `createItem` or `children[]`.", "new GridRepeater({ rows: 20, columns: 20, gap: 40 })"],
           ["Field", "A heat map returning 0 (no effect) to 1 (full effect) at every position.", "CircleField, BoxField, LineField, GradientField, NoiseField, WaveField, CurveField, CustomField"],
           ["FieldStack", "Combines multiple fields using math (add, subtract, multiply, min, max, invert).", "new FieldStack().add(wave).multiply(circle)"],
           ["Effect / Effector (14)", "Says what to change when a field is active (scale, rotate, color, push, pull).", "Attractor, Repulsor, ProximityEffector, PushEffector, PullEffector, ScaleEffector, RotationEffector, ColorEffector, RandomEffector, PlainEffector, DelayEffector, StepEffector, ShaderEffector, InheritanceEffector"],
@@ -345,7 +345,7 @@ const field = new CircleField({
 });
 
 // 3. Create a 20x20 grid and apply the effect
-const grid = new Grid({ rows: 20, columns: 20, gap: 36 });
+const grid = new GridRepeater({ rows: 20, columns: 20, gap: 36 });
 grid.addEffect({
   field,
   scale: 1.7,

@@ -267,3 +267,38 @@ yield* waitFor(3.0);
 cancel(spinTask);`)
 
   +callout("Golden Rule for Timeline Scrubbing", "Avoid Date.now() or performance.now() inside scenes. Always rely on dt (from yield or play) and seeded random (useRandom / createSeededRandom) so jumping straight to 0:15 produces the exact same frame as playing from 0:00.", "tip")
+
+  h2(class="text-2xl font-bold text-slate-900 dark:text-white mt-10 mb-3") Polar &amp; Spherical Coordinates (node.polar.*)
+  p(class="text-sm text-slate-600 dark:text-slate-400 mb-4 leading-relaxed")
+    | Every
+    code.inline Node
+    | ,
+    code.inline Shape
+    | ,
+    code.inline Group
+    | ,
+    code.inline Light
+    | , and
+    code.inline Camera
+    |  includes a lazy
+    code.inline polar
+    |  accessor backed by
+    code.inline position
+    |  as the single source of truth — no extra class to import.
+  +code("ts", `const orb = new Circle({
+  radius: 22,
+  fill: "#38bdf8",
+  polar: { r: 220, tX: 0, tY: 0 }, // optional center: [cx, cy, cz]
+});
+view.add(orb);
+
+// Animate distance (r), XY anticlockwise angle (tX / theta / t), and YZ tilt (tY / phi)
+yield* all(
+  orb.polar.tX(360, 2.4, Easing.linear),
+  orb.polar.r(120, 1.2).to(260, 1.2),
+  orb.polar.tY(45, 1.2).to(-45, 1.2),
+);
+
+// Always synced with Cartesian position:
+orb.position.set(0, 100, 100);
+console.log(orb.polar.tX(), orb.polar.tY()); // 90, 45`)
